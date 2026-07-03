@@ -140,6 +140,7 @@
     --container-narrow: 48rem;
     --container-pad: clamp(1rem, .6rem + 2vw, 2rem);
     --gutter: var(--space-7);
+    --vui-grid-col-gap: clamp(.5rem, 2vw, var(--gutter));
     --hud-edge: clamp(.5rem, .5rem + .5vw, 1rem);
     --frame-header-h: 60px;
     --bp-s: 36rem;
@@ -891,7 +892,8 @@
   }
 
   .vui-grid {
-    gap: var(--gutter);
+    row-gap: var(--gutter);
+    column-gap: var(--vui-grid-col-gap);
     grid-template-columns: repeat(12, minmax(0, 1fr));
     display: grid;
   }
@@ -901,6 +903,7 @@
     --col-m: initial;
     --col-l: initial;
     grid-column: span var(--col-s, 12);
+    min-inline-size: 0;
   }
 
   .vui-s1 {

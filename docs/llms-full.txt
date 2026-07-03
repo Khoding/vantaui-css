@@ -134,18 +134,20 @@ A bare `<section>` is a titled **zone**: leading hairline divider, generous bloc
 
 `vui-row` (+ `vui-row--wrap`) · `vui-col` · `vui-stack` (vertical rhythm, gap `--space-5`) · `vui-cluster` (wrapping horizontal) · `vui-center` (grid place-items center) · `vui-between` (space-between row) · `vui-spacer` (`flex:1 1 auto`).
 
-## Auto grid
+## Auto grid (prefer this)
 
-`vui-autogrid` (+ `vui-autogrid--fit`); control min track with `style="--vui-min: 16rem"`.
+`vui-autogrid` (+ `vui-autogrid--fit`); control min track with `style="--vui-min: 16rem"`. The recommended default for responsive grids: breakpoint-free and overflow-proof (columns flow from `--vui-min`, collapse to one full-width column on narrow screens). Reach for it before the 12-column grid.
 
-## 12-column grid
+## 12-column grid (escape hatch for asymmetric layouts)
 
-`vui-grid` wrapping children with span classes `vui-s1…vui-s12`, `vui-m1…vui-m12`, `vui-l1…vui-l12`. Children stack full-width on mobile, opt into spans at each breakpoint up.
+Use only for hand-counted, asymmetric spans (e.g. a 4/8 split) the auto grid can't express; prefer `vui-autogrid` for symmetric grids. `vui-grid` wrapping children with span classes `vui-s1…vui-s12`, `vui-m1…vui-m12`, `vui-l1…vui-l12`. Children stack full-width on mobile, opt into spans at each breakpoint up.
+
+Overflow-proof: the column gap is a collapsing token `--vui-grid-col-gap` (default `clamp(0.5rem, 2vw, var(--gutter))`) so 12 fixed tracks can't force a min-width overflow; row gap keeps the full `--gutter`, and grid items get `min-inline-size: 0`.
 
 ```html
 <div class="vui-grid">
-  <article class="vui-s12 vui-m6 vui-l4">…</article>
-  <article class="vui-s12 vui-m6 vui-l8">…</article>
+  <article class="vui-s12 vui-m8">main</article>
+  <article class="vui-s12 vui-m4">aside</article>
 </div>
 <div class="vui-autogrid" style="--vui-min: 16rem">… cards …</div>
 ```

@@ -1,16 +1,21 @@
 /* ============================================================
    Layout system (responsive-first)
-   Container, content section, flex helpers, a 12-column mobile-first
-   grid, a zero-config auto grid, and breakpoint show/hide utilities.
+   Container, content section, flex helpers, a zero-config auto grid,
+   a 12-column mobile-first grid, and breakpoint show/hide utilities.
 
    Breakpoints (min-width, mobile-first):
      s  36rem / 576px      m  48rem / 768px
      l  64rem / 1024px     xl 80rem / 1280px
 
-   Grid columns stack on the smallest screen and opt into columns at
-   larger breakpoints, the BeerCSS way: <div class="vui-grid">
-     <div class="vui-s12 vui-m6 vui-l4">…</div> …
-   </div>
+   Reach for .vui-autogrid first: it's breakpoint-free (columns flow from
+   a --vui-min track) and can never force a min-width overflow. The
+   12-column .vui-grid is the explicit escape hatch for asymmetric /
+   editorial layouts that need hand-counted spans, the BeerCSS way:
+     <div class="vui-grid">
+       <div class="vui-s12 vui-m6 vui-l4">…</div> …
+     </div>
+   It's overflow-proof too — its column gap collapses on narrow viewports
+   (--vui-grid-col-gap) so 12 fixed tracks can't impose a hard min width.
    ============================================================ */
 
 /* ---------- Container ----------
@@ -165,10 +170,18 @@
 }
 
 /* ---------- 12-column grid ---------- */
+/* An explicit ESCAPE HATCH for asymmetric / editorial layouts (e.g. a 4/8
+   split). For most responsive grids reach for .vui-autogrid first — it's
+   breakpoint-free and can't overflow. When you DO need column counting, this
+   grid is overflow-proof: 12 fixed tracks would otherwise impose a hard min
+   width from their 11 column-gaps alone (11 × --gutter), so the column gap is
+   a collapsing token (--vui-grid-col-gap) that shrinks on narrow viewports.
+   Row gap keeps the full --gutter for stacked items. */
 .vui-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--gutter);
+  column-gap: var(--vui-grid-col-gap);
+  row-gap: var(--gutter);
 }
 /* Direct children span full width by default (stack on mobile), then
    opt into smaller spans at each breakpoint. Span logic is centralised:
@@ -179,12 +192,17 @@
    children of ANY grid nested inside it — making bare .vui-s12 rows silently
    span 4 and pile onto one line (and overflow). Resetting the three span vars
    to the guaranteed-invalid value on every grid item walls each grid off: a
-   child's span comes only from its own s/m/l classes, else the var() fallback. */
+   child's span comes only from its own s/m/l classes, else the var() fallback.
+
+   min-inline-size:0 lets an item shrink below its content's min-content size
+   (grid items default to min-width:auto), so wide/nowrap content scrolls
+   inside the item instead of forcing the whole grid — and page — wider. */
 .vui-grid > * {
   --col-s: initial;
   --col-m: initial;
   --col-l: initial;
   grid-column: span var(--col-s, 12);
+  min-inline-size: 0;
 }
 
 .vui-s1 {

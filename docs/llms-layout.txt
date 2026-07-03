@@ -51,24 +51,30 @@ Reach for these first; the atomic flex utilities below are the escape hatch.
 - `vui-between`: space-between row, centered.
 - `vui-spacer`: `flex: 1 1 auto` (pushes siblings apart).
 
-## Auto grid (zero-config, responsive)
+## Auto grid (zero-config, responsive — prefer this)
 
-- `vui-autogrid`: cards flow and wrap; control the min track with `style="--vui-min: 16rem"`. Add `vui-autogrid--fit` to stretch the last row.
+The recommended default for responsive grids. Breakpoint-free and overflow-proof: columns flow from a single `--vui-min` track size and collapse to one full-width column on narrow screens, so it can never force a min-width overflow. Reach for it before the 12-column grid — most layouts (card walls, panel pairs, stat strips) need no column counting at all.
+
+- `vui-autogrid`: cards flow and wrap; control the min track with `style="--vui-min: 16rem"`. Add `vui-autogrid--fit` to stretch the last (partial) row to fill.
 
 ```html
 <div class="vui-autogrid" style="--vui-min: 16rem">… cards …</div>
 ```
 
-## 12-column grid
+## 12-column grid (escape hatch for asymmetric layouts)
+
+Use this only when you need hand-counted, *asymmetric* spans (e.g. a 4/8 editorial split) that the auto grid can't express. For symmetric card/panel grids, prefer `vui-autogrid` above.
 
 `vui-grid` wraps children that carry span classes. Children span full width by default (stack on mobile) and opt into spans at each breakpoint up: `vui-s1…vui-s12`, `vui-m1…vui-m12`, `vui-l1…vui-l12`.
 
 ```html
 <div class="vui-grid">
-  <article class="vui-s12 vui-m6 vui-l4">…</article>
-  <article class="vui-s12 vui-m6 vui-l8">…</article>
+  <article class="vui-s12 vui-m8">main</article>
+  <article class="vui-s12 vui-m4">aside</article>
 </div>
 ```
+
+It is overflow-proof: 12 fixed tracks would otherwise impose a hard min width from their column gaps alone, so the column gap is a collapsing token — `--vui-grid-col-gap` (default `clamp(0.5rem, 2vw, var(--gutter))`) — that shrinks on narrow viewports, while the row gap keeps the full `--gutter`. Grid items also get `min-inline-size: 0`, so wide/nowrap content scrolls inside the item instead of widening the page.
 
 ## Show / hide (hide-only, preserves natural display)
 
