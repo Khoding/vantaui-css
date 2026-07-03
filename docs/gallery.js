@@ -792,23 +792,10 @@
     /* ---------------- LAYOUT ---------------- */
     {
       group: 'Layout',
-      id: 'grid',
-      title: '12-column grid',
-      blurb:
-        'Mobile-first like BeerCSS: children stack on the smallest screen, then opt into spans with <code>vui-s* / vui-m* / vui-l*</code> (small / medium / large breakpoints).',
-      examples: [
-        {
-          resize: true,
-          code: '<div class="vui-grid">\n  <article class="vui-s12 vui-m6 vui-l4">A</article>\n  <article class="vui-s12 vui-m6 vui-l4">B</article>\n  <article class="vui-s12 vui-m12 vui-l4">C</article>\n</div>',
-        },
-      ],
-    },
-    {
-      group: 'Layout',
       id: 'autogrid',
       title: 'Auto grid',
       blurb:
-        '<code>vui-autogrid</code> is the responsive-by-default card flow: it fits as many cards as the space allows at your <code>--vui-min</code> width, and reflows to a single full-width card on a phone without using breakpoints. Add <code>--fit</code> so a short last row stretches to fill.',
+        'The recommended default for responsive grids. <code>vui-autogrid</code> is a responsive-by-default card flow: it fits as many cards as the space allows at your <code>--vui-min</code> width, and reflows to a single full-width card on a phone without breakpoints — so it can never force a min-width overflow. Add <code>--fit</code> so a short last row stretches to fill.',
       play: {
         resize: true,
         state: {min: 13, fit: false},
@@ -832,6 +819,19 @@
           );
         },
       },
+    },
+    {
+      group: 'Layout',
+      id: 'grid',
+      title: '12-column grid',
+      blurb:
+        "The escape hatch for <em>asymmetric</em> layouts (a 4/8 split) that the auto grid can't express — reach for <code>vui-autogrid</code> first. Mobile-first like BeerCSS: children stack on the smallest screen, then opt into spans with <code>vui-s* / vui-m* / vui-l*</code>. Overflow-proof: the column gap is a collapsing token (<code>--vui-grid-col-gap</code>) so 12 fixed tracks never force a min width.",
+      examples: [
+        {
+          resize: true,
+          code: '<div class="vui-grid">\n  <article class="vui-s12 vui-m8">main</article>\n  <article class="vui-s12 vui-m4">aside</article>\n</div>',
+        },
+      ],
     },
     {
       group: 'Layout',
@@ -2151,8 +2151,7 @@
         {
           label: 'Usage (development only)',
           noDemo: true,
-          code:
-            "import 'vantaui-css/dev';            // overlay paint — dev builds only\nimport {lint} from 'vantaui-css/lint';\n\nlint();                              // one pass over document\nlint(document, {observe: true});     // re-lint on DOM changes (SPA / Vue / Nuxt)",
+          code: "import 'vantaui-css/dev';            // overlay paint — dev builds only\nimport {lint} from 'vantaui-css/lint';\n\nlint();                              // one pass over document\nlint(document, {observe: true});     // re-lint on DOM changes (SPA / Vue / Nuxt)",
         },
       ],
     },
