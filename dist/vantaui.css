@@ -444,16 +444,6 @@
     overflow-x: auto;
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui pre:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-  }
-
   :where(.vui pre code) {
     color: inherit;
     background: none;
@@ -539,11 +529,6 @@
     --vui-icon-fill: 1;
   }
 
-  :where() {
-    color: var(--cyan-50);
-    background-color: #42e3ff47;
-  }
-
   .vui-display {
     color: var(--text-primary);
     font-weight: var(--fw-bold);
@@ -627,7 +612,7 @@
   }
 
   @supports (corner-shape: bevel) {
-    .vui-chamfer:not(.vui-clip):not(.vui-clip *) {
+    .vui-chamfer:not(.vui-clip):not(.vui-clip *), :where(.vui pre:not(.vui-clip):not(.vui-clip *)) {
       clip-path: none;
       corner-start-start-shape: bevel;
       corner-end-end-shape: bevel;
@@ -1124,7 +1109,7 @@
 }
 
 @layer vui.components {
-  :where(.vui button:not([role="tab"]):not([role="switch"]):not(nav button)), :where(.vui .button) {
+  :where(.vui button:not([role="tab"], [role="switch"], nav *), .vui .button) {
     --_accent: var(--panel-accent, var(--cyan-400));
     --_glow: var(--panel-glow, var(--glow-cyan-md));
     --_hi: var(--panel-hi, var(--cyan-200));
@@ -1158,54 +1143,54 @@
     position: relative;
   }
 
-  :where(.vui button:not([role="tab"]):not([role="switch"]):not(nav button):hover), :where(.vui .button:hover) {
+  :where(.vui :is(button:not([role="tab"], [role="switch"], nav *), .button):hover) {
     background-color: color-mix(in srgb, var(--_accent) 18%, transparent);
     box-shadow: var(--_glow);
     color: var(--_hi);
   }
 
-  :where(.vui button:not([role="tab"]):not([role="switch"]):not(nav button):active), :where(.vui .button:active) {
+  :where(.vui :is(button:not([role="tab"], [role="switch"], nav *), .button):active) {
     transform: translateY(1px);
   }
 
-  :where(.vui button:not([role="tab"]):not([role="switch"]):not(nav button):focus-visible), :where(.vui .button:focus-visible) {
+  :where(.vui :is(button:not([role="tab"], [role="switch"], nav *), .button):focus-visible) {
     box-shadow: var(--focus-ring);
     outline: none;
   }
 
-  :where(.vui button[type="submit"]:not(nav button)), :where(.vui .button.fill) {
+  :where(.vui button[type="submit"]:not(nav *), .vui .button.fill) {
     background-color: var(--_accent);
     box-shadow: var(--_glow);
     color: var(--_on);
   }
 
-  :where(.vui button[type="submit"]:not(nav button):hover), :where(.vui .button.fill:hover) {
+  :where(.vui :is(button[type="submit"]:not(nav *), .button.fill):hover) {
     background-color: var(--_fill-hover);
     box-shadow: var(--_glow);
     color: var(--_on);
   }
 
-  :where(.vui button.ghost), :where(.vui .button.ghost) {
+  :where(.vui :is(button, .button).ghost) {
     color: var(--text-secondary);
     letter-spacing: var(--ls-wider);
     background-color: #0000;
     border-color: #0000;
   }
 
-  :where(.vui button.ghost:hover), :where(.vui .button.ghost:hover) {
+  :where(.vui :is(button, .button).ghost:hover) {
     background-color: color-mix(in srgb, var(--accent) 6%, transparent);
     box-shadow: none;
     color: var(--_accent);
   }
 
-  :where(.vui button.amber), :where(.vui .button.amber) {
+  :where(.vui :is(button, .button).amber) {
     --_accent: var(--amber-500);
     --_glow: var(--glow-amber-md);
     --_hi: var(--amber-400);
     --_fill-hover: var(--amber-400);
   }
 
-  :where(.vui button.danger), :where(.vui .button.danger) {
+  :where(.vui :is(button, .button).danger) {
     --_accent: var(--red-500);
     --_glow: var(--glow-red-md);
     --_hi: var(--red-400);
@@ -1213,28 +1198,28 @@
     --_fill-hover: var(--red-600);
   }
 
-  :where(.vui button.secure), :where(.vui .button.secure) {
+  :where(.vui :is(button, .button).secure) {
     --_accent: var(--green-500);
     --_glow: var(--glow-green-md);
     --_hi: var(--green-400);
     --_fill-hover: var(--green-400);
   }
 
-  :where(.vui button.small), :where(.vui .button.small) {
+  :where(.vui :is(button, .button).small) {
     --bevel-md: 7px;
     font-size: var(--fs-xs);
     padding-block: 7px;
     padding-inline: 14px;
   }
 
-  :where(.vui button.large), :where(.vui .button.large) {
+  :where(.vui :is(button, .button).large) {
     --bevel-md: 12px;
     font-size: var(--fs-base);
     padding-block: 15px;
     padding-inline: 30px;
   }
 
-  :where(.vui button.block), :where(.vui .button.block) {
+  :where(.vui :is(button, .button).block) {
     inline-size: 100%;
     display: flex;
   }
@@ -1276,7 +1261,7 @@
     inline-size: 46px;
   }
 
-  :where(.vui button:disabled), :where(.vui .button[disabled]) {
+  :where(.vui button:disabled, .vui .button[disabled]) {
     box-shadow: none;
     cursor: not-allowed;
     filter: saturate(.4);
@@ -1284,29 +1269,13 @@
     transform: none;
   }
 
-  :where(.vui menu.group), :where(.vui .group) {
+  :where(.vui .group) {
     gap: var(--space-3);
     flex-wrap: wrap;
     margin: 0;
     padding: 0;
     list-style: none;
     display: inline-flex;
-  }
-
-  @supports (corner-shape: bevel) {
-    :where(.vui button:not([role="tab"]):not([role="switch"]):not(nav button):not(.vui-clip):not(.vui-clip *)), :where(.vui .button:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-
-    :where(.vui button.icon:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
   }
 
   :where(.vui article:not(.vui-prose):not(.prose)) {
@@ -1495,48 +1464,10 @@
     background-color: var(--surface-panel-2);
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui article:not(.vui-prose):not(.prose):not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-
-    :where(.vui article.notch:not(.vui-clip):not(.vui-clip *)) {
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-
-    :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > header) {
-      corner-start-start-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-    }
-
-    :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > footer) {
-      corner-end-end-shape: bevel;
-      border-end-end-radius: var(--bevel-md);
-    }
-
-    :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
-      corner-start-start-shape: bevel;
-      corner-start-end-shape: bevel;
-      border-start-start-radius: var(--bevel-sm);
-      border-start-end-radius: var(--bevel-sm);
-    }
-
-    :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
-      corner-end-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-end-end-radius: var(--bevel-sm);
-      border-end-start-radius: var(--bevel-sm);
-    }
-  }
-
   :where(.vui .badge) {
     --_c: var(--cyan-400);
     --bevel-sm: 4px;
+    vertical-align: middle;
     border: var(--border-hair) solid currentColor;
     background-color: color-mix(in srgb, currentColor 12%, transparent);
     min-inline-size: 0;
@@ -1551,24 +1482,25 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     clip-path: var(--clip-notch);
-    align-items: center;
-    gap: 6px;
     padding-block: 4px;
     padding-inline: 9px;
-    display: inline-flex;
+    display: inline-block;
     overflow: hidden;
   }
 
-  :where(.vui .badge > :where(i, svg)) {
-    flex: none;
+  :where(.vui .badge) > :where(i, svg) {
+    margin-inline-end: 6px;
   }
 
   :where(.vui .badge.dot):before {
+    vertical-align: .06em;
     border-radius: var(--radius-pill);
     content: "";
     background-color: currentColor;
     block-size: 6px;
     inline-size: 6px;
+    margin-inline-end: 6px;
+    display: inline-block;
     box-shadow: 0 0 6px;
   }
 
@@ -1598,15 +1530,7 @@
     --_c: var(--slate-400);
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui .badge:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-  }
-
-  :where(.vui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="color"])), :where(.vui textarea), :where(.vui select) {
+  :where(.vui input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"]), .vui textarea, .vui select) {
     --bevel-md: 6px;
     appearance: none;
     border: var(--border-hair) solid var(--hairline-strong);
@@ -1632,7 +1556,7 @@
     resize: vertical;
   }
 
-  :where() {
+  :where(.vui input, .vui textarea)::placeholder {
     color: var(--text-faint);
   }
 
@@ -1660,13 +1584,13 @@
     padding-inline-end: 34px;
   }
 
-  :where(.vui label:has( > input:not([type="checkbox"]):not([type="radio"]))), :where(.vui label:has( > textarea)), :where(.vui label:has( > select)) {
+  :where(.vui label:has( > input:not([type="checkbox"], [type="radio"])), .vui label:has( > textarea), .vui label:has( > select)) {
     flex-direction: column;
     gap: 6px;
     display: flex;
   }
 
-  :is(:where(.vui label:has( > input:not([type="checkbox"]):not([type="radio"]))), :where(.vui label:has( > textarea)), :where(.vui label:has( > select))) > :where(span):first-child {
+  :where(.vui label:has( > input:not([type="checkbox"], [type="radio"])), .vui label:has( > textarea), .vui label:has( > select)) > :where(span):first-child {
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-2xs);
@@ -1675,17 +1599,17 @@
     text-transform: uppercase;
   }
 
-  :is(:where(.vui label:has( > input:not([type="checkbox"]):not([type="radio"]))), :where(.vui label:has( > textarea)), :where(.vui label:has( > select))) > :where(small) {
+  :where(.vui label:has( > input:not([type="checkbox"], [type="radio"])), .vui label:has( > textarea), .vui label:has( > select)) > :where(small) {
     color: var(--text-faint);
     font-size: var(--fs-xs);
     font-family: var(--font-mono);
   }
 
-  :is(:where(.vui label:has( > input:not([type="checkbox"]):not([type="radio"]))), :where(.vui label:has( > textarea)), :where(.vui label:has( > select))) > :where(small.error) {
+  :where(.vui label:has( > input:not([type="checkbox"], [type="radio"])), .vui label:has( > textarea), .vui label:has( > select)) > :where(small.error) {
     color: var(--red-400);
   }
 
-  :where(.vui input[type="checkbox"]:not([role="switch"])), :where(.vui input[type="radio"]) {
+  :where(.vui input[type="checkbox"]:not([role="switch"]), .vui input[type="radio"]) {
     --bevel-sm: 4px;
     appearance: none;
     border: var(--border-thin) solid var(--hairline-strong);
@@ -1702,7 +1626,7 @@
     display: inline-flex;
   }
 
-  :where(.vui input[type="checkbox"]:not([role="switch"])):before, :where(.vui input[type="radio"]):before {
+  :where(.vui input[type="checkbox"]:not([role="switch"]), .vui input[type="radio"]):before {
     content: "";
     --bevel-sm: 2px;
     background-color: var(--cyan-400);
@@ -1741,7 +1665,7 @@
     outline: none;
   }
 
-  :where(.vui label:has( > input[type="checkbox"])), :where(.vui label:has( > input[type="radio"])) {
+  :where(.vui label:has( > input[type="checkbox"],  > input[type="radio"])) {
     color: var(--text-secondary);
     font-size: var(--fs-sm);
     font-family: var(--font-ui);
@@ -1899,23 +1823,7 @@
     accent-color: var(--accent);
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]):not([type="color"]):not(.vui-clip):not(.vui-clip *)), :where(.vui textarea:not(.vui-clip):not(.vui-clip *)), :where(.vui select:not(.vui-clip):not(.vui-clip *)), :where(.vui [popover].listbox:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-
-    :where(.vui input[type="checkbox"]:not([role="switch"]):not(.vui-clip):not(.vui-clip *)), :where(.vui input[type="checkbox"]:not([role="switch"])):before {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-  }
-
-  :where(.vui [role="status"]:not(.spinner)), :where(.vui [role="alert"]) {
+  :where(.vui [role="status"]:not(.spinner), .vui [role="alert"]) {
     --_c: var(--cyan-400);
     --_glyph: "◈";
     --bevel-md: 9px;
@@ -1936,7 +1844,7 @@
     overflow: clip;
   }
 
-  :where(.vui [role="status"]:not(.spinner)):before, :where(.vui [role="alert"]):before {
+  :where(.vui [role="status"]:not(.spinner), .vui [role="alert"]):before {
     background-color: var(--_c);
     inline-size: 3px;
     box-shadow: 0 0 12px var(--_c);
@@ -1946,7 +1854,7 @@
     inset-inline-start: 0;
   }
 
-  :where(.vui [role="status"]:not(.spinner)):after, :where(.vui [role="alert"]):after {
+  :where(.vui [role="status"]:not(.spinner), .vui [role="alert"]):after {
     content: var(--vui-alert-glyph, var(--_glyph));
     color: var(--_c);
     font-weight: var(--fw-bold);
@@ -1968,7 +1876,7 @@
     display: block;
   }
 
-  :where(.vui [role="alert"]), :where(.vui [role="status"].threat, .vui [role="alert"].threat) {
+  :where(.vui [role="alert"], .vui [role="status"].threat, .vui [role="alert"].threat) {
     --_c: var(--red-500);
     --_glyph: "⬢";
   }
@@ -1986,16 +1894,6 @@
   :where(.vui [role="status"].info, .vui [role="alert"].info) {
     --_c: var(--cyan-400);
     --_glyph: "◈";
-  }
-
-  @supports (corner-shape: bevel) {
-    :where(.vui [role="status"]:not(.spinner):not(.vui-clip):not(.vui-clip *)), :where(.vui [role="alert"]:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
   }
 
   :where(.vui progress) {
@@ -2417,17 +2315,7 @@
     }
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui details:not(.dropdown):not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-  }
-
-  :where(.vui .scroll:has( > table)), :where(.vui .table-scroll) {
+  :where(.vui .scroll:has( > table), .vui .table-scroll) {
     border: var(--border-hair) solid var(--hairline);
     inline-size: 100%;
     clip-path: var(--clip-chamfer);
@@ -2442,6 +2330,10 @@
     color: var(--text-secondary);
     font-size: var(--fs-sm);
     font-family: var(--font-mono);
+  }
+
+  :where(.vui :is(.scroll, .table-scroll) > table) {
+    table-layout: auto;
   }
 
   :where(.vui table caption) {
@@ -2496,15 +2388,15 @@
     table-layout: auto;
   }
 
-  :where(.vui table.nowrap th), :where(.vui table.nowrap td) {
+  :where(.vui table.nowrap :is(th, td)) {
     white-space: nowrap;
   }
 
-  :where(.vui table.compact th), :where(.vui table.compact td) {
+  :where(.vui table.compact :is(th, td)) {
     padding-block: 6px;
   }
 
-  :where(.vui table.relaxed th), :where(.vui table.relaxed td) {
+  :where(.vui table.relaxed :is(th, td)) {
     padding-block: 16px;
   }
 
@@ -2516,7 +2408,7 @@
     background-color: color-mix(in srgb, var(--accent) 5%, transparent);
   }
 
-  :where(.vui table.ruled th:not(:last-child)), :where(.vui table.ruled td:not(:last-child)) {
+  :where(.vui table.ruled :is(th, td):not(:last-child)) {
     border-inline-end: var(--border-hair) solid var(--hairline);
   }
 
@@ -2574,17 +2466,7 @@
     text-align: end;
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui .scroll:has( > table):not(.vui-clip):not(.vui-clip *)), :where(.vui .table-scroll:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-  }
-
-  :where(.vui dialog:not(.left):not(.right)) {
+  :where(.vui dialog:not(.left, .right)) {
     --bevel-md: 12px;
     border: var(--border-hair) solid var(--hairline-accent);
     background-color: var(--surface-panel);
@@ -2596,13 +2478,13 @@
     padding: 0;
   }
 
-  :where(.vui dialog:not(.left):not(.right))::backdrop {
+  :where(.vui dialog:not(.left, .right))::backdrop {
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
     background-color: var(--scrim);
   }
 
-  :where(.vui dialog:not(.left):not(.right) > header) {
+  :where(.vui dialog:not(.left, .right) > header) {
     padding-inline: var(--space-6);
     justify-content: space-between;
     align-items: center;
@@ -2612,12 +2494,12 @@
     display: flex;
   }
 
-  :where(.vui dialog:not(.left):not(.right) > :not(header):not(footer)) {
+  :where(.vui dialog:not(.left, .right) > :not(header):not(footer)) {
     padding-inline: var(--space-6);
     padding-block: var(--space-5);
   }
 
-  :where(.vui dialog:not(.left):not(.right) > footer) {
+  :where(.vui dialog:not(.left, .right) > footer) {
     padding-inline: var(--space-6);
     justify-content: flex-end;
     gap: var(--space-3);
@@ -2820,22 +2702,6 @@
     text-transform: uppercase;
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui dialog:not(.left):not(.right):not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-
-    :where(.vui [data-tip]):after, #vui-tooltip {
-      border-radius: var(--bevel-sm);
-      clip-path: none;
-      corner-shape: bevel;
-    }
-  }
-
   :where(.vui:has( > main)) {
     min-block-size: 100svh;
     background-color: var(--bg-base);
@@ -2869,6 +2735,7 @@
   }
 
   :where(.vui:has( > main)) > main {
+    z-index: 1;
     min-inline-size: 0;
     padding: var(--hud-edge);
     grid-area: main;
@@ -2907,12 +2774,12 @@
     inset-block-start: 0;
   }
 
-  :where(.vui:has( > main).vignette):before, :where(body.vignette .vui:has( > main)):before {
+  :where(.vui:has( > main).vignette, body.vignette .vui:has( > main)):before {
     background-image: var(--vignette), var(--grid-fine);
     background-size: cover, var(--grid-fine-size);
   }
 
-  :where(.vui:has( > main).vignette):after, :where(body.vignette .vui:has( > main)):after {
+  :where(.vui:has( > main).vignette, body.vignette .vui:has( > main)):after {
     z-index: 0;
     background-image: var(--scanlines);
     content: "";
@@ -2925,10 +2792,6 @@
     inset-block-start: 0;
   }
 
-  :where(.vui:has( > main)) > main {
-    z-index: 1;
-  }
-
   @media (width >= 48rem) {
     :where(.vui:has( > main)) {
       --rail-left-width: auto;
@@ -2936,15 +2799,15 @@
       grid-template-rows: auto 1fr auto;
     }
 
-    :where(.vui:has( > main):has( > nav.left.drawer)), :where(.vui:has( > main):has( > aside.drawer:not(.right))) {
+    :where(.vui:has( > main):has( > nav.left.drawer,  > aside.drawer:not(.right))) {
       --rail-left-width: var(--drawer-width, 16.5rem);
     }
 
-    :where(.vui:has( > main):has( > nav.right.drawer)), :where(.vui:has( > main):has( > aside.drawer.right)) {
+    :where(.vui:has( > main):has( > nav.right.drawer,  > aside.drawer.right)) {
       --rail-right-width: var(--drawer-width, 16.5rem);
     }
 
-    :where(.vui:has( > main):has( > nav.left)), :where(.vui:has( > main):has( > aside:not(.right))) {
+    :where(.vui:has( > main):has( > nav.left,  > aside:not(.right))) {
       grid-template-rows: auto 1fr auto;
       grid-template-columns: var(--rail-left-width) 1fr;
       grid-template-areas: "top top"
@@ -2956,7 +2819,7 @@
       grid-area: rail;
     }
 
-    :where(.vui:has( > main):has( > aside.right)), :where(.vui:has( > main):has( > nav.right)) {
+    :where(.vui:has( > main):has( > aside.right,  > nav.right)) {
       grid-template-columns: 1fr var(--rail-right-width);
       grid-template-areas: "top top"
                            "main railend"
@@ -2980,26 +2843,26 @@
       inset-block-start: 0;
     }
 
-    :where(.vui:has( > main):has( > nav.left):has( > aside.right)), :where(.vui:has( > main):has( > aside:not(.right)):has( > aside.right)) {
+    :where(.vui:has( > main):has( > nav.left,  > aside:not(.right)):has( > aside.right)) {
       grid-template-columns: var(--rail-left-width) 1fr var(--rail-right-width);
       grid-template-areas: "top top top"
                            "rail main railend"
                            "rail foot railend";
     }
 
-    :where(.vui:has( > main):has( > header.inset):has( > nav.left)), :where(.vui:has( > main):has( > header.inset):has( > aside:not(.right))) {
+    :where(.vui:has( > main):has( > header.inset):has( > nav.left,  > aside:not(.right))) {
       grid-template-areas: "rail top"
                            "rail main"
                            "rail foot";
     }
 
-    :where(.vui:has( > main):has( > header.inset):has( > aside.right)), :where(.vui:has( > main):has( > header.inset):has( > nav.right)) {
+    :where(.vui:has( > main):has( > header.inset):has( > aside.right,  > nav.right)) {
       grid-template-areas: "top railend"
                            "main railend"
                            "foot railend";
     }
 
-    :where(.vui:has( > main):has( > header.inset):has( > nav.left):has( > aside.right)), :where(.vui:has( > main):has( > header.inset):has( > aside:not(.right)):has( > aside.right)) {
+    :where(.vui:has( > main):has( > header.inset):has( > nav.left,  > aside:not(.right)):has( > aside.right)) {
       grid-template-areas: "rail top railend"
                            "rail main railend"
                            "rail foot railend";
@@ -3018,7 +2881,7 @@
     padding-inline: 0;
   }
 
-  :where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) {
     z-index: 20;
     align-items: center;
     gap: var(--space-5);
@@ -3034,7 +2897,7 @@
     container: vui-header / inline-size;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(a:first-of-type), :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type), :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
     color: var(--text-primary);
     font-weight: var(--fw-bold);
     font-size: var(--fs-md);
@@ -3049,30 +2912,30 @@
     display: inline-flex;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(a:first-of-type) b {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type) b {
     color: var(--accent);
     font-weight: var(--fw-bold);
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(a:first-of-type) :where(img, svg) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type) :where(img, svg) {
     block-size: 30px;
     inline-size: 30px;
     color: var(--accent);
     filter: drop-shadow(var(--glow-cyan-md));
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(nav) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav) {
     flex: none;
     align-items: center;
     gap: 2px;
     display: flex;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(nav:first-of-type) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav:first-of-type) {
     margin-inline-end: auto;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(nav a, nav button) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a, nav button) {
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-sm);
@@ -3095,16 +2958,16 @@
     position: relative;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(nav a:hover, nav button:hover) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a:hover, nav button:hover) {
     background-color: color-mix(in srgb, var(--accent) 5%, transparent);
     color: var(--text-secondary);
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(nav a[aria-current="page"], nav a.active, nav button[aria-current="page"], nav .active) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a[aria-current="page"], nav a.active, nav button[aria-current="page"], nav .active) {
     color: var(--accent);
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(nav a[aria-current="page"], nav a.active, nav .active):after {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a[aria-current="page"], nav a.active, nav .active):after {
     background-color: var(--accent);
     block-size: 2px;
     box-shadow: var(--glow-cyan-md);
@@ -3114,12 +2977,12 @@
     inset-inline: 10px;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(nav a:focus-visible, nav button:focus-visible) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a:focus-visible, nav button:focus-visible) {
     box-shadow: var(--focus-ring);
     outline: none;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(nav a small, nav button small) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a small, nav button small) {
     border: var(--border-hair) solid var(--hairline-strong);
     color: var(--text-faint);
     font-size: var(--fs-2xs);
@@ -3128,7 +2991,7 @@
     padding-inline: 5px;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(menu) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(menu) {
     align-items: center;
     gap: var(--space-3);
     flex: none;
@@ -3138,11 +3001,11 @@
     display: flex;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(form, input[type="search"]) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form, input[type="search"]) {
     inline-size: min(22rem, 30cqi);
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(form) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form) {
     --bevel-md: 8px;
     border: var(--border-hair) solid var(--hairline-strong);
     background-color: var(--surface-inset);
@@ -3156,11 +3019,11 @@
     display: flex;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(form) i {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(form) i {
     color: var(--text-muted);
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) :where(form input) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(form input) {
     min-inline-size: 0;
     box-shadow: none;
     clip-path: none;
@@ -3171,35 +3034,35 @@
     padding: 0;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(form):focus-within {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form):focus-within {
     border-color: var(--hairline-accent);
     box-shadow: var(--shadow-inset),
       0 0 18px -4px var(--accent-glow);
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(.max) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.max) {
     flex: auto;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(.right) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.right) {
     margin-inline-start: auto;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(.left) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.left) {
     margin-inline-end: auto;
   }
 
-  :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
+  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
     order: -1;
     display: none;
   }
 
   @container vui-header (width < 52rem) {
-    :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(nav), :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(form, input[type="search"]) {
+    :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav), :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form, input[type="search"]) {
       display: none;
     }
 
-    :is(:where(.vui header:has(nav)), :where(.vui:has( > main) > header), :where(body.vui > header)) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
+    :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
       display: inline-flex;
     }
   }
@@ -3244,16 +3107,6 @@
     block-size: auto;
     margin-block: 14px;
     margin-inline: 0;
-  }
-
-  @supports (corner-shape: bevel) {
-    :where(.vui header form:not(.vui-clip):not(.vui-clip *)), :where(.vui header.float:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
   }
 
   :where(.vui footer:not(article footer):not(dialog footer)) {
@@ -3474,7 +3327,7 @@
     background-color: var(--bg-base);
   }
 
-  :where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer)) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) {
     z-index: 20;
     border-block-start: var(--border-hair) solid var(--hairline);
     background-color: var(--bg-void);
@@ -3487,7 +3340,7 @@
     display: flex;
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(a, button) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(a, button) {
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-2xs);
@@ -3512,20 +3365,20 @@
     position: relative;
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(a, button) i {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(a, button) i {
     font-size: var(--fs-xl);
     line-height: 1;
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(a:hover, button:hover) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(a:hover, button:hover) {
     color: var(--text-secondary);
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(a[aria-current="page"], button[aria-current="page"], .active) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(a[aria-current="page"], button[aria-current="page"], .active) {
     color: var(--accent);
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(a[aria-current="page"], button[aria-current="page"], .active):before {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(a[aria-current="page"], button[aria-current="page"], .active):before {
     background-color: var(--accent);
     block-size: 3px;
     box-shadow: var(--glow-cyan-md);
@@ -3535,19 +3388,19 @@
     inset-inline: 22%;
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(a:focus-visible, button:focus-visible) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(a:focus-visible, button:focus-visible) {
     box-shadow: var(--focus-ring);
     outline: none;
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(img, svg) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(img, svg) {
     block-size: 34px;
     inline-size: 34px;
     color: var(--accent);
     filter: drop-shadow(var(--glow-cyan-md));
   }
 
-  :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui nav.bottom), :where(.vui:has( > main) > aside:not(.right):not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer))) > :where(.max) {
+  :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui nav.bottom, .vui:has( > main) > aside:not(.drawer)) > :where(.max) {
     flex: 1;
   }
 
@@ -3559,7 +3412,7 @@
   }
 
   @media (width >= 48rem) {
-    :where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui:has( > main) > aside:not(.drawer)) {
+    :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui:has( > main) > aside:not(.drawer)) {
       border-block-start: 0;
       border-inline-end: var(--border-hair) solid var(--hairline);
       flex-direction: column;
@@ -3569,34 +3422,35 @@
       padding-inline: 0;
     }
 
-    :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui:has( > main) > aside:not(.drawer))) > :where(a, button) {
+    :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui:has( > main) > aside:not(.drawer)) > :where(a, button) {
       flex: none;
       gap: 5px;
       margin-inline: 8px;
       padding-inline: 0;
     }
 
-    :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui:has( > main) > aside:not(.drawer))) > :where(a[aria-current="page"], button[aria-current="page"], .active):before {
+    :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui:has( > main) > aside:not(.drawer)) > :where(a[aria-current="page"], button[aria-current="page"], .active):before {
       block-size: auto;
       inline-size: 3px;
       inset-block: 8px;
       inset-inline: -8px auto;
     }
 
-    :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui:has( > main) > aside:not(.drawer))) > :where(img, svg) {
+    :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui:has( > main) > aside:not(.drawer)) > :where(img, svg) {
       margin-block-end: 8px;
     }
 
-    :is(:where(.vui nav.left:not(.drawer)), :where(.vui nav.right:not(.drawer)), :where(.vui:has( > main) > aside:not(.drawer))) > :where(.max) {
+    :where(.vui nav.left:not(.drawer), .vui nav.right:not(.drawer), .vui:has( > main) > aside:not(.drawer)) > :where(.max) {
       flex: 1;
     }
 
-    :where(.vui nav.right:not(.drawer)), :where(.vui:has( > main) > aside.right:not(.drawer)) {
-      border-inline: var(--border-hair) solid var(--hairline) 0;
+    :where(.vui nav.right:not(.drawer), .vui:has( > main) > aside.right:not(.drawer)) {
+      border-inline-start: var(--border-hair) solid var(--hairline);
+      border-inline-end: 0;
     }
   }
 
-  :where(.vui dialog.left), :where(.vui dialog.right) {
+  :where(.vui dialog.left, .vui dialog.right) {
     border: 0;
     border-inline-end: var(--border-hair) solid var(--hairline-accent);
     background-color: var(--bg-void);
@@ -3629,7 +3483,7 @@
     translate: 101%;
   }
 
-  :where(.vui dialog.left)[open], :where(.vui dialog.right)[open] {
+  :where(.vui dialog.left, .vui dialog.right)[open] {
     opacity: 1;
     translate: 0;
   }
@@ -3646,7 +3500,7 @@
     }
   }
 
-  :where(.vui dialog.left)::backdrop, :where(.vui dialog.right)::backdrop {
+  :where(.vui dialog.left, .vui dialog.right)::backdrop {
     background-color: var(--scrim);
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
@@ -3656,17 +3510,17 @@
     display var(--dur-base) allow-discrete;
   }
 
-  :where(.vui dialog.left)[open]::backdrop, :where(.vui dialog.right)[open]::backdrop {
+  :where(.vui dialog.left, .vui dialog.right)[open]::backdrop {
     opacity: 1;
   }
 
   @starting-style {
-    :where(.vui dialog.left)[open]::backdrop, :where(.vui dialog.right)[open]::backdrop {
+    :where(.vui dialog.left, .vui dialog.right)[open]::backdrop {
       opacity: 0;
     }
   }
 
-  :where(.vui dialog.left) > header, :where(.vui dialog.right) > header, :where(.vui :is(aside, nav).drawer) > header {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > header {
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
@@ -3676,7 +3530,7 @@
     display: flex;
   }
 
-  :where(.vui dialog.left) > header > :where(a, span, b, strong), :where(.vui dialog.right) > header > :where(a, span, b, strong), :where(.vui :is(aside, nav).drawer) > header > :where(a, span, b, strong) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > header > :where(a, span, b, strong) {
     color: var(--text-primary);
     font-weight: var(--fw-bold);
     font-size: var(--fs-sm);
@@ -3688,14 +3542,14 @@
     display: inline-flex;
   }
 
-  :where(.vui dialog.left) > header :where(img, svg), :where(.vui dialog.right) > header :where(img, svg), :where(.vui :is(aside, nav).drawer) > header :where(img, svg) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > header :where(img, svg) {
     block-size: 26px;
     inline-size: 26px;
     color: var(--accent);
     filter: drop-shadow(var(--glow-cyan-md));
   }
 
-  :where(.vui dialog.left) > nav, :where(.vui dialog.right) > nav, :where(.vui :is(aside, nav).drawer) > nav {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > nav {
     padding-block: var(--space-4);
     flex-direction: column;
     padding-inline: 0;
@@ -3703,7 +3557,7 @@
     overflow-y: auto;
   }
 
-  :where(.vui dialog.left) nav :where(a, button), :where(.vui dialog.right) nav :where(a, button), :where(.vui :is(aside, nav).drawer) nav :where(a, button), :where(.vui nav.drawer) > :where(a, button) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a, button), :where(.vui nav.drawer) > :where(a, button) {
     inline-size: 100%;
     padding-inline: var(--space-5);
     color: var(--text-muted);
@@ -3727,7 +3581,7 @@
     position: relative;
   }
 
-  :where(.vui dialog.left) nav :where(a, button) i, :where(.vui dialog.right) nav :where(a, button) i, :where(.vui :is(aside, nav).drawer) nav :where(a, button) i, :where(.vui nav.drawer) > :where(a, button) i {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a, button) i, :where(.vui nav.drawer) > :where(a, button) i {
     inline-size: 20px;
     color: var(--text-faint);
     font-size: var(--fs-lg);
@@ -3735,21 +3589,21 @@
     flex: none;
   }
 
-  :where(.vui dialog.left) nav :where(a:hover, button:hover), :where(.vui dialog.right) nav :where(a:hover, button:hover), :where(.vui :is(aside, nav).drawer) nav :where(a:hover, button:hover), :where(.vui nav.drawer) > :where(a:hover, button:hover) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a:hover, button:hover), :where(.vui nav.drawer) > :where(a:hover, button:hover) {
     background-color: color-mix(in srgb, var(--accent) 5%, transparent);
     color: var(--text-secondary);
   }
 
-  :where(.vui dialog.left) nav :where([aria-current="page"], .active), :where(.vui dialog.right) nav :where([aria-current="page"], .active), :where(.vui :is(aside, nav).drawer) nav :where([aria-current="page"], .active), :where(.vui nav.drawer) > :where([aria-current="page"], .active) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where([aria-current="page"], .active), :where(.vui nav.drawer) > :where([aria-current="page"], .active) {
     background-color: color-mix(in srgb, var(--cyan-400) 10%, transparent);
     color: var(--accent);
   }
 
-  :where(.vui dialog.left) nav :where([aria-current="page"], .active) i, :where(.vui dialog.right) nav :where([aria-current="page"], .active) i, :where(.vui :is(aside, nav).drawer) nav :where([aria-current="page"], .active) i, :where(.vui nav.drawer) > :where([aria-current="page"], .active) i {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where([aria-current="page"], .active) i, :where(.vui nav.drawer) > :where([aria-current="page"], .active) i {
     color: var(--accent);
   }
 
-  :where(.vui dialog.left) nav :where([aria-current="page"], .active):before, :where(.vui dialog.right) nav :where([aria-current="page"], .active):before, :where(.vui :is(aside, nav).drawer) nav :where([aria-current="page"], .active):before, :where(.vui nav.drawer) > :where([aria-current="page"], .active):before {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where([aria-current="page"], .active):before, :where(.vui nav.drawer) > :where([aria-current="page"], .active):before {
     background-color: var(--accent);
     inline-size: 3px;
     box-shadow: var(--glow-cyan-md);
@@ -3759,12 +3613,12 @@
     inset-inline-start: 0;
   }
 
-  :where(.vui dialog.left) nav :where(a:focus-visible, button:focus-visible), :where(.vui dialog.right) nav :where(a:focus-visible, button:focus-visible), :where(.vui :is(aside, nav).drawer) nav :where(a:focus-visible, button:focus-visible), :where(.vui nav.drawer) > :where(a:focus-visible, button:focus-visible) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a:focus-visible, button:focus-visible), :where(.vui nav.drawer) > :where(a:focus-visible, button:focus-visible) {
     box-shadow: var(--focus-ring);
     outline: none;
   }
 
-  :where(.vui dialog.left) nav :where(h4, h5, h6, .label), :where(.vui dialog.right) nav :where(h4, h5, h6, .label), :where(.vui :is(aside, nav).drawer) nav :where(h4, h5, h6, .label), :where(.vui nav.drawer) > :where(h4, h5, h6, .label) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(h4, h5, h6, .label), :where(.vui nav.drawer) > :where(h4, h5, h6, .label) {
     margin-block: var(--space-4) 6px;
     padding-inline: var(--space-5);
     color: var(--text-faint);
@@ -3775,7 +3629,7 @@
     text-transform: uppercase;
   }
 
-  :where(.vui dialog.left) > footer, :where(.vui dialog.right) > footer, :where(.vui :is(aside, nav).drawer) > footer {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > footer {
     padding-inline: var(--space-5);
     padding-block: var(--space-4);
     border-block-start: var(--border-hair) solid var(--hairline);
@@ -3831,8 +3685,11 @@
       background-color: var(--bg-void);
       border-inline-end: var(--border-hair) solid var(--hairline);
       flex-direction: column;
-      block-size: 100%;
       display: flex;
+    }
+
+    :where(.vui :is(aside, nav).drawer:not(:where(.vui:has( > main) > *))) {
+      block-size: 100%;
     }
 
     :where(.vui :is(aside, nav).drawer.right) {
@@ -3999,16 +3856,6 @@
     --_h: 120px;
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui .skeleton:not(.circle):not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-  }
-
   :where(.vui .avatar) {
     --_size: 40px;
     --_status: var(--slate-500);
@@ -4032,7 +3879,7 @@
     overflow: hidden;
   }
 
-  :where(.vui img.avatar), :where(.vui .avatar) :where(img) {
+  :where(.vui img.avatar, .vui .avatar img) {
     object-fit: cover;
     block-size: 100%;
     inline-size: 100%;
@@ -4085,16 +3932,6 @@
 
   :where(.vui .avatar-group) > .avatar:not(:first-child) {
     margin-inline-start: -10px;
-  }
-
-  @supports (corner-shape: bevel) {
-    :where(.vui .avatar:not(.round):not(.hex):not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
   }
 
   :where(.vui dl) {
@@ -4270,14 +4107,6 @@
     block-size: 30px;
     min-inline-size: 30px;
     padding-inline: 7px;
-  }
-
-  @supports (corner-shape: bevel) {
-    :where(.vui nav.pagination :where(a, button):not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
   }
 
   :where(.vui ol.timeline) {
@@ -4508,28 +4337,6 @@
     --_c: var(--green-500);
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui .segmented:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-
-    :where(.vui .segmented:not(.vui-clip):not(.vui-clip *) > label:first-child) {
-      corner-start-start-shape: bevel;
-      corner-end-start-shape: bevel;
-      border-start-start-radius: calc(var(--bevel-sm) - 3px);
-      border-end-start-radius: calc(var(--bevel-sm) - 3px);
-    }
-
-    :where(.vui .segmented:not(.vui-clip):not(.vui-clip *) > label:last-child) {
-      corner-start-end-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-end-radius: calc(var(--bevel-sm) - 3px);
-      border-end-end-radius: calc(var(--bevel-sm) - 3px);
-    }
-  }
-
   :where(.vui ol.stepper) {
     counter-reset: vui-step;
     align-items: flex-start;
@@ -4634,14 +4441,6 @@
     inset-inline-start: calc(6px + 16px - var(--border-hair) / 2);
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui ol.stepper:not(.vui-clip):not(.vui-clip *) > li):before {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-  }
-
   :where(.vui details.dropdown) {
     box-shadow: none;
     clip-path: none;
@@ -4701,7 +4500,7 @@
     transform: rotate(180deg);
   }
 
-  :where(.vui details.dropdown > :where(menu, nav, ul)), :where(.vui [popover].menu) {
+  :where(.vui details.dropdown > :where(menu, nav, ul), .vui [popover].menu) {
     z-index: 40;
     inline-size: max-content;
     min-inline-size: 12rem;
@@ -4745,7 +4544,7 @@
     }
   }
 
-  :where(.vui details.dropdown :where(a, button)), :where(.vui [popover].menu :where(a, button)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(a, button)) {
     inline-size: 100%;
     padding-inline: var(--space-5);
     color: var(--text-muted);
@@ -4769,37 +4568,37 @@
     display: flex;
   }
 
-  :where(.vui details.dropdown :where(a, button) i), :where(.vui [popover].menu :where(a, button) i) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(a, button) i) {
     inline-size: 20px;
     color: var(--text-faint);
     font-size: var(--fs-md);
     flex: none;
   }
 
-  :where(.vui details.dropdown :where(a:hover, button:hover)), :where(.vui [popover].menu :where(a:hover, button:hover)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(a:hover, button:hover)) {
     background-color: color-mix(in srgb, var(--accent) 8%, transparent);
     color: var(--text-secondary);
   }
 
-  :where(.vui details.dropdown :where(a:focus-visible, button:focus-visible)), :where(.vui [popover].menu :where(a:focus-visible, button:focus-visible)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(a:focus-visible, button:focus-visible)) {
     box-shadow: var(--focus-ring);
     outline: none;
   }
 
-  :where(.vui details.dropdown :where(.danger)), :where(.vui [popover].menu :where(.danger)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(.danger)) {
     color: var(--red-400);
   }
 
-  :where(.vui details.dropdown :where(.danger) i), :where(.vui [popover].menu :where(.danger) i) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(.danger) i) {
     color: var(--red-500);
   }
 
-  :where(.vui details.dropdown :where(.danger:hover)), :where(.vui [popover].menu :where(.danger:hover)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(.danger:hover)) {
     background-color: color-mix(in srgb, var(--red-500) 12%, transparent);
     color: var(--red-400);
   }
 
-  :where(.vui details.dropdown hr), :where(.vui [popover].menu hr) {
+  :where(.vui :is(details.dropdown, [popover].menu) hr) {
     block-size: var(--border-hair);
     background-color: var(--hairline);
     border: 0;
@@ -4807,7 +4606,7 @@
     margin-inline: 0;
   }
 
-  :where(.vui details.dropdown :where(h6, .label)), :where(.vui [popover].menu :where(h6, .label)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(h6, .label)) {
     padding-inline: var(--space-5);
     color: var(--text-faint);
     font-weight: var(--fw-semibold);
@@ -4848,16 +4647,6 @@
 
     :where(.vui details.dropdown.right > [popover].menu) {
       position-area: block-end span-inline-start;
-    }
-  }
-
-  @supports (corner-shape: bevel) {
-    :where(.vui details.dropdown > summary:not(.vui-clip):not(.vui-clip *)), :where(.vui details.dropdown > :where(menu, nav, ul):not(.vui-clip):not(.vui-clip *)), :where(.vui [popover].menu:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
     }
   }
 
@@ -4919,15 +4708,7 @@
     block-size: 0;
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui [role="toolbar"]:not(.vui-clip):not(.vui-clip *)), :where(.vui .toolbar:not(.vui-clip):not(.vui-clip *)) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-  }
-
-  :where(.vui ul.tree), :where(.vui .tree ul) {
+  :where(.vui ul.tree, .vui .tree ul) {
     margin: 0;
     list-style: none;
   }
@@ -5245,7 +5026,7 @@
       position: relative;
     }
 
-    :where(.vui .vui-carousel-prev), :where(.vui .vui-carousel-next) {
+    :where(.vui .vui-carousel-prev, .vui .vui-carousel-next) {
       z-index: 2;
       border: var(--border-hair) solid var(--hairline-accent);
       background-color: color-mix(in srgb, var(--bg-void) 82%, transparent);
@@ -5277,22 +5058,22 @@
       translate: -10px -50%;
     }
 
-    :where(.vui .vui-carousel-prev) > i, :where(.vui .vui-carousel-next) > i {
+    :where(.vui .vui-carousel-prev, .vui .vui-carousel-next) > i {
       font-size: 1.25rem;
     }
 
-    :where(.vui .vui-carousel-prev):hover, :where(.vui .vui-carousel-next):hover {
+    :where(.vui .vui-carousel-prev, .vui .vui-carousel-next):hover {
       border-color: var(--accent);
       background-color: var(--surface-panel);
       box-shadow: var(--glow-cyan-sm);
     }
 
-    :where(.vui .vui-carousel-prev):focus-visible, :where(.vui .vui-carousel-next):focus-visible {
+    :where(.vui .vui-carousel-prev, .vui .vui-carousel-next):focus-visible {
       box-shadow: var(--focus-ring);
       outline: none;
     }
 
-    :where(.vui .vui-carousel-prev):disabled, :where(.vui .vui-carousel-next):disabled {
+    :where(.vui .vui-carousel-prev, .vui .vui-carousel-next):disabled {
       opacity: .3;
       color: var(--text-faint);
       cursor: default;
@@ -5332,27 +5113,7 @@
     }
   }
 
-  @supports (corner-shape: bevel) {
-    :where(.vui .carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-start) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-
-    :where(.vui .carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-end) {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-
-    :where(.vui .carousel:not(.vui-clip):not(.vui-clip *)) > ::scroll-marker {
-      clip-path: none;
-      border-radius: var(--bevel-sm);
-      corner-shape: bevel;
-    }
-  }
-
-  :where(.vui.toaster), :where(.vui .toaster) {
+  :where(.vui.toaster, .vui .toaster) {
     z-index: 9999;
     gap: var(--space-4);
     pointer-events: none;
@@ -5366,16 +5127,16 @@
     inset-inline-end: var(--space-6);
   }
 
-  :where(.vui.toaster.top), :where(.vui .toaster.top) {
+  :where(.vui.toaster.top, .vui .toaster.top) {
     inset-block: var(--space-6) auto;
     flex-direction: column-reverse;
   }
 
-  :where(.vui.toaster.start), :where(.vui .toaster.start) {
+  :where(.vui.toaster.start, .vui .toaster.start) {
     inset-inline: var(--space-6) auto;
   }
 
-  :where(.vui.toaster.center), :where(.vui .toaster.center) {
+  :where(.vui.toaster.center, .vui .toaster.center) {
     margin-inline: auto;
     inset-inline: 0;
   }
@@ -5488,12 +5249,79 @@
   }
 
   @supports (corner-shape: bevel) {
-    :where(.vui .toast:not(.vui-clip):not(.vui-clip *)) {
+    :where(.vui :is(article:not(.vui-prose, .prose), button:not([role="tab"], [role="switch"], nav *), .button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"]), textarea, select, [popover].listbox, [role="status"]:not(.spinner), [role="alert"], details:not(.dropdown), details.dropdown > summary, details.dropdown > :is(menu, nav, ul), [popover].menu, .scroll:has( > table), .table-scroll, dialog:not(.left, .right), header form, header.float, .avatar:not(.round, .hex), .skeleton:not(.circle), .toast):not(.vui-clip, .vui-clip *)) {
       clip-path: none;
       corner-start-start-shape: bevel;
       corner-end-end-shape: bevel;
       border-start-start-radius: var(--bevel-md);
       border-end-end-radius: var(--bevel-md);
+    }
+
+    :where(.vui :is(button.icon, input[type="checkbox"]:not([role="switch"]), .badge, .segmented, nav.pagination :is(a, button), [role="toolbar"], .toolbar):not(.vui-clip, .vui-clip *)), :where(.vui input[type="checkbox"]:not([role="switch"])):before, :where(.vui ol.stepper:not(.vui-clip):not(.vui-clip *) > li):before, :where(.vui [data-tip]):after, #vui-tooltip {
+      clip-path: none;
+      border-radius: var(--bevel-sm);
+      corner-shape: bevel;
+    }
+
+    :where(.vui .carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-start) {
+      clip-path: none;
+      border-radius: var(--bevel-sm);
+      corner-shape: bevel;
+    }
+
+    :where(.vui .carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-end) {
+      clip-path: none;
+      border-radius: var(--bevel-sm);
+      corner-shape: bevel;
+    }
+
+    :where(.vui .carousel:not(.vui-clip):not(.vui-clip *)) > ::scroll-marker {
+      clip-path: none;
+      border-radius: var(--bevel-sm);
+      corner-shape: bevel;
+    }
+
+    :where(.vui article.notch:not(.vui-clip):not(.vui-clip *)) {
+      border-radius: var(--bevel-sm);
+      corner-shape: bevel;
+    }
+
+    :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > header) {
+      corner-start-start-shape: bevel;
+      border-start-start-radius: var(--bevel-md);
+    }
+
+    :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > footer) {
+      corner-end-end-shape: bevel;
+      border-end-end-radius: var(--bevel-md);
+    }
+
+    :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
+      corner-start-start-shape: bevel;
+      corner-start-end-shape: bevel;
+      border-start-start-radius: var(--bevel-sm);
+      border-start-end-radius: var(--bevel-sm);
+    }
+
+    :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
+      corner-end-start-shape: bevel;
+      corner-end-end-shape: bevel;
+      border-end-end-radius: var(--bevel-sm);
+      border-end-start-radius: var(--bevel-sm);
+    }
+
+    :where(.vui .segmented:not(.vui-clip):not(.vui-clip *) > label:first-child) {
+      corner-start-start-shape: bevel;
+      corner-end-start-shape: bevel;
+      border-start-start-radius: calc(var(--bevel-sm) - 3px);
+      border-end-start-radius: calc(var(--bevel-sm) - 3px);
+    }
+
+    :where(.vui .segmented:not(.vui-clip):not(.vui-clip *) > label:last-child) {
+      corner-start-end-shape: bevel;
+      corner-end-end-shape: bevel;
+      border-start-end-radius: calc(var(--bevel-sm) - 3px);
+      border-end-end-radius: calc(var(--bevel-sm) - 3px);
     }
   }
 }

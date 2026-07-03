@@ -2,20 +2,23 @@
    Badges / status tags
    A .badge is a status chip (on a <span>, <a>, <mark>…). Tone with one
    word: cyan · amber · red · green · neutral. Add .solid to fill, .dot
-   for a leading live dot. A leading <i>/<svg> sits inline (gap auto).
+   for a leading live dot. A leading <i>/<svg> sits inline (spaced
+   automatically). A label too long for its row truncates on an ellipsis.
    ============================================================ */
 
 :where(.vui .badge) {
   --_c: var(--cyan-400);
   --bevel-sm: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  /* inline-block, NOT inline-flex: text-overflow only ellipsizes a block
+     container's own text run. In a flex badge the text becomes an anonymous
+     flex item and a long label hard-clips mid-glyph with no ellipsis. */
+  display: inline-block;
+  vertical-align: middle;
   /* A badge stays a single-line chip, but a long unbroken token (a person's
-     name, an id) must never blow past its flex row: it can shrink to nothing
-     (min-inline-size: 0) and is capped to its container, with the label itself
-     truncating. Without this the overflow is painted away by the notch clip-path
-     yet still drags a phantom scrollbar across the whole stage. */
+     name, an id) must never blow past its row: it can shrink to nothing
+     (min-inline-size: 0) and is capped to its container, with the label
+     truncating on an ellipsis. Without this the overflow is painted away by the
+     notch clip-path yet still drags a phantom scrollbar across the whole stage. */
   min-inline-size: 0;
   max-inline-size: 100%;
   padding-inline: 9px;
@@ -34,17 +37,18 @@
   text-overflow: ellipsis;
   clip-path: var(--clip-notch);
 }
-/* Ellipsis needs a block formatting context on the text run; with an inline-flex
-   badge the truncation lands on the badge's own text. A leading icon/dot stays
-   put (flex: none) so only the label clips. */
-:where(.vui .badge > :where(i, svg)) {
-  flex: none;
+/* a leading <i>/<svg> sits inline (icons already vertical-align: middle) */
+:where(.vui .badge) > :where(i, svg) {
+  margin-inline-end: 6px;
 }
 
 /* leading live dot */
 :where(.vui .badge.dot)::before {
+  display: inline-block;
+  vertical-align: 0.06em;
   inline-size: 6px;
   block-size: 6px;
+  margin-inline-end: 6px;
   border-radius: var(--radius-pill);
   background-color: currentColor;
   box-shadow: 0 0 6px currentColor;
@@ -65,13 +69,4 @@
 :where(.vui .badge.green)   { --_c: var(--green-500); }
 :where(.vui .badge.neutral) { --_c: var(--slate-400); }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the box without clipping the label;
-   clip-path above is the fallback. `.vui-clip` opts back into it. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui .badge:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-radius: var(--bevel-sm);
-    corner-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

@@ -32,7 +32,9 @@ A bare `<article>` is a chamfered plate. A `<header>`/`<footer>` inside it auto-
 
 ## Table
 
-A bare `<table>` is a mono data grid with eyebrow (uppercase) headers and cyan row hover. Use real `<thead>`/`<tbody>`/`<th>`/`<td>`. Wide tables self-scroll rather than breaking the layout.
+A bare `<table>` is a mono data grid with eyebrow (uppercase) headers and cyan row hover. Use real `<thead>`/`<tbody>`/`<th>`/`<td>`. Cells wrap and columns are fixed-width, so a bare table never overflows.
+
+Wrap any wide table in a `.scroll` element (no other class needed): cells still wrap first, but when even wrapped columns no longer fit (a dense table on a phone) the table scrolls horizontally inside the wrapper instead of crushing its cells. Add `table.nowrap` inside `.scroll` to keep every cell on a single line as well.
 
 ```html
 <table>

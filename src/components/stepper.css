@@ -119,13 +119,4 @@
   block-size: auto;
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   The numbered node is a pseudo-element, so it converts unconditionally;
-   clip-path above is the fallback. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui ol.stepper:not(.vui-clip):not(.vui-clip *) > li)::before {
-    clip-path: none;
-    border-radius: var(--bevel-sm);
-    corner-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

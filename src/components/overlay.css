@@ -18,7 +18,7 @@
    ============================================================ */
 
 /* ---------- Modal: native <dialog> ---------- */
-:where(.vui dialog:not(.left):not(.right)) {
+:where(.vui dialog:not(.left, .right)) {
   --bevel-md: 12px;
   max-inline-size: min(92vw, 34rem);
   padding: 0;
@@ -30,11 +30,11 @@
   color: var(--text-primary);
   clip-path: var(--clip-chamfer);
 }
-:where(.vui dialog:not(.left):not(.right))::backdrop {
+:where(.vui dialog:not(.left, .right))::backdrop {
   backdrop-filter: blur(2px);
   background-color: var(--scrim);
 }
-:where(.vui dialog:not(.left):not(.right) > header) {
+:where(.vui dialog:not(.left, .right) > header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -43,11 +43,11 @@
   gap: var(--space-4);
   border-block-end: var(--border-hair) solid var(--hairline);
 }
-:where(.vui dialog:not(.left):not(.right) > :not(header):not(footer)) {
+:where(.vui dialog:not(.left, .right) > :not(header):not(footer)) {
   padding-inline: var(--space-6);
   padding-block: var(--space-5);
 }
-:where(.vui dialog:not(.left):not(.right) > footer) {
+:where(.vui dialog:not(.left, .right) > footer) {
   display: flex;
   justify-content: flex-end;
   padding-inline: var(--space-6);
@@ -251,22 +251,4 @@
   text-transform: uppercase;
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the box without clipping content;
-   clip-path above is the fallback. `.vui-clip` opts the modal back in. The
-   tooltips are pseudo/JS nodes, so they convert unconditionally. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui dialog:not(.left):not(.right):not(.vui-clip):not(.vui-clip *)) {
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    clip-path: none;
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-  :where(.vui [data-tip])::after,
-  #vui-tooltip {
-    border-radius: var(--bevel-sm);
-    clip-path: none;
-    corner-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

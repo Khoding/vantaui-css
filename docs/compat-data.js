@@ -366,7 +366,7 @@ export const COMPONENTS = [
       { word: 'sticky-head', kind: 'modifier', note: 'Pinned column headers' },
       { word: 'compact', kind: 'size', note: 'Tighter cell padding' },
       { word: 'relaxed', kind: 'size', note: 'Looser cell padding' },
-      { word: 'nowrap', kind: 'layout', note: 'Single-line cells; wrap in .scroll' },
+      { word: 'nowrap', kind: 'layout', note: 'Single-line cells; must sit in .scroll (which also scrolls wrapping tables when needed)' },
       { word: 'cyan', kind: 'tone', note: 'On a <tr>: status-tint the row' },
       { word: 'amber', kind: 'tone', note: 'On a <tr>' },
       { word: 'red', kind: 'tone', note: 'On a <tr>' },
@@ -979,9 +979,9 @@ export const NESTINGS = [
     refs: ['menu', 'disclosure'],
   },
   {
-    markup: '<table class="nowrap"> › .scroll',
+    markup: '<table> › .scroll',
     result: 'Horizontally scrolling table',
-    note: 'A nowrap table must sit in a .scroll wrapper, or its single-line cells force page overflow.',
+    note: 'A .scroll wrapper scrolls any table that outgrows it, nowrap or not; a nowrap table MUST sit in one, or its single-line cells force page overflow.',
     refs: ['table'],
   },
 ];

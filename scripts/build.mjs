@@ -45,6 +45,9 @@ const docsDistDir = resolve(docsDir, 'dist');
 const DOC_TERMS = {
   alert: ['alert', '[role="status"]'],
   appshell: ['app frame'],
+  // Not a component: the shared corner-shape @supports enhancement (the
+  // per-component blocks merged into one file). Documented with theming.
+  'corner-shape': ['corner-shape'],
   avatar: ['avatar'],
   badge: ['badge'],
   button: ['button'],

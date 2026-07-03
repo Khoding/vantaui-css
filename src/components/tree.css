@@ -12,8 +12,7 @@
    role="group" and aria-expanded, then drive focus in JS (see the
    "ARIA tree" note in the docs).
    ============================================================ */
-:where(.vui ul.tree),
-:where(.vui .tree ul) {
+:where(.vui ul.tree, .vui .tree ul) {
   margin: 0;
   list-style: none;
 }

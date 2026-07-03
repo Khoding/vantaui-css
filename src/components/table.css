@@ -4,19 +4,18 @@
    eyebrow headers, hairline rows, cyan row hover. Right-align numeric
    cells with [data-num]. Cells WRAP by default so a bare table never
    forces horizontal overflow; it stays self-contained with no wrapper.
-   Opt into single-line cells with `table.nowrap`; when you do, wrap the
-   table in a .scroll element so it scrolls instead of breaking the layout.
+   Wrap any wide table in a .scroll element: it scrolls only when even
+   wrapped cells no longer fit (important on phones). Add `table.nowrap`
+   inside .scroll to keep every cell on a single line as well.
    ============================================================ */
 
-:where(.vui .scroll:has(> table)),
-:where(.vui .table-scroll) {
+:where(.vui .scroll:has(> table), .vui .table-scroll) {
   inline-size: 100%;
   overflow-x: auto;
   border: var(--border-hair) solid var(--hairline);
   clip-path: var(--clip-chamfer);
   --bevel-md: 10px;
 }
-
 /* Fixed layout locks columns to the track instead of sizing them to content,
    so columns stay even and predictable. Paired with wrapping cells (above) the
    table CANNOT force horizontal overflow: content reflows within its column
@@ -30,6 +29,15 @@
   color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-family: var(--font-mono);
+}
+/* Inside a .scroll wrapper the table sizes by content (auto layout), with or
+   without `.nowrap`: cells still wrap first, but no column is ever squeezed
+   below its longest word. When even that minimum no longer fits (a dense
+   table on a phone), the table grows past the wrapper and SCROLLS instead of
+   crushing its cells unreadably. (After the base rule: same specificity,
+   later source order wins the `table-layout` tie.) */
+:where(.vui :is(.scroll, .table-scroll) > table) {
+  table-layout: auto;
 }
 :where(.vui table caption) {
   padding-inline: 14px;
@@ -83,18 +91,15 @@
 :where(.vui table.nowrap) {
   table-layout: auto;
 }
-:where(.vui table.nowrap th),
-:where(.vui table.nowrap td) {
+:where(.vui table.nowrap :is(th, td)) {
   white-space: nowrap;
 }
 
 /* padding density */
-:where(.vui table.compact th),
-:where(.vui table.compact td) {
+:where(.vui table.compact :is(th, td)) {
   padding-block: 6px;
 }
-:where(.vui table.relaxed th),
-:where(.vui table.relaxed td) {
+:where(.vui table.relaxed :is(th, td)) {
   padding-block: 16px;
 }
 
@@ -110,8 +115,7 @@
 }
 
 /* column hairlines */
-:where(.vui table.ruled th:not(:last-child)),
-:where(.vui table.ruled td:not(:last-child)) {
+:where(.vui table.ruled :is(th, td):not(:last-child)) {
   border-inline-end: var(--border-hair) solid var(--hairline);
 }
 
@@ -166,17 +170,4 @@
   text-align: end;
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the scroll wrapper's box; its
-   overflow-x:auto still clips the scrolled table to the beveled corner.
-   clip-path above is the fallback. `.vui-clip` opts back in. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui .scroll:has(> table):not(.vui-clip):not(.vui-clip *)),
-  :where(.vui .table-scroll:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

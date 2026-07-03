@@ -1354,7 +1354,7 @@
       id: 'table',
       title: 'Tables',
       blurb:
-        'A semantic <code>&lt;table&gt;</code> becomes a telemetry grid: uppercase eyebrow headers, hairline rows, cyan hover. Mark numeric cells with <code>data-num</code>; tint a row with a colour word. Cells <strong>wrap by default</strong> and columns are fixed-width, so a bare table never overflows. Add <code>nowrap</code> to keep cells on one line, which you can then wrap in <code>.scroll</code> to scroll instead of stretch.',
+        'A semantic <code>&lt;table&gt;</code> becomes a telemetry grid: uppercase eyebrow headers, hairline rows, cyan hover. Mark numeric cells with <code>data-num</code>; tint a row with a colour word. Cells <strong>wrap by default</strong> and columns are fixed-width, so a bare table never overflows. Wrap a wide table in <code>.scroll</code> and it scrolls only when even wrapped cells no longer fit (important on phones); add <code>nowrap</code> inside it to keep cells on one line.',
       play: {
         resize: true,
         state: {

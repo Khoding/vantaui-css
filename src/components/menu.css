@@ -68,8 +68,7 @@
 }
 
 /* ---- The panel (shared by the <details> and [popover] paths) ---- */
-:where(.vui details.dropdown > :where(menu, nav, ul)),
-:where(.vui [popover].menu) {
+:where(.vui details.dropdown > :where(menu, nav, ul), .vui [popover].menu) {
   z-index: 40;
   inline-size: max-content;
   min-inline-size: 12rem;
@@ -111,8 +110,7 @@
 }
 
 /* items */
-:where(.vui details.dropdown :where(a, button)),
-:where(.vui [popover].menu :where(a, button)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(a, button)) {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -136,47 +134,39 @@
     color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui details.dropdown :where(a, button) i),
-:where(.vui [popover].menu :where(a, button) i) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(a, button) i) {
   flex: none;
   inline-size: 20px;
   color: var(--text-faint);
   font-size: var(--fs-md);
 }
-:where(.vui details.dropdown :where(a:hover, button:hover)),
-:where(.vui [popover].menu :where(a:hover, button:hover)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(a:hover, button:hover)) {
   background-color: color-mix(in srgb, var(--accent) 8%, transparent);
   color: var(--text-secondary);
 }
-:where(.vui details.dropdown :where(a:focus-visible, button:focus-visible)),
-:where(.vui [popover].menu :where(a:focus-visible, button:focus-visible)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(a:focus-visible, button:focus-visible)) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-:where(.vui details.dropdown :where(.danger)),
-:where(.vui [popover].menu :where(.danger)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(.danger)) {
   color: var(--red-400);
 }
-:where(.vui details.dropdown :where(.danger) i),
-:where(.vui [popover].menu :where(.danger) i) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(.danger) i) {
   color: var(--red-500);
 }
-:where(.vui details.dropdown :where(.danger:hover)),
-:where(.vui [popover].menu :where(.danger:hover)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(.danger:hover)) {
   background-color: color-mix(in srgb, var(--red-500) 12%, transparent);
   color: var(--red-400);
 }
 /* divider + group heading */
-:where(.vui details.dropdown hr),
-:where(.vui [popover].menu hr) {
+:where(.vui :is(details.dropdown, [popover].menu) hr) {
   margin-block: 6px;
   margin-inline: 0;
   border: 0;
   block-size: var(--border-hair);
   background-color: var(--hairline);
 }
-:where(.vui details.dropdown :where(h6, .label)),
-:where(.vui [popover].menu :where(h6, .label)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(h6, .label)) {
   margin-block: 6px 4px;
   padding-inline: var(--space-5);
   color: var(--text-faint);
@@ -222,17 +212,4 @@
   }
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the box without clipping content;
-   clip-path above is the fallback. `.vui-clip` opts back in. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui details.dropdown > summary:not(.vui-clip):not(.vui-clip *)),
-  :where(.vui details.dropdown > :where(menu, nav, ul):not(.vui-clip):not(.vui-clip *)),
-  :where(.vui [popover].menu:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

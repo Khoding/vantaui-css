@@ -244,7 +244,7 @@ The header is a **container-query context**: when the BAR itself narrows below 5
 - **Side rail**: `<nav class="left">` / `<nav class="right">` / a bare `<aside>`. Bottom bar on phones, vertical column from `m` up. A leading `<img>`/`<svg>` is an emblem; `.max` a spacer.
 - **Bottom command bar**: `<nav class="bottom">`; pin a standalone one with `nav.bottom.fixed`.
 - **Off-canvas drawer**: `<dialog class="left">` or `<dialog class="right">`. This is a native `<dialog>` element that is animated and opened via `showModal()`. The JS `drawers()` helper automatically wires elements with `[data-open]`, `[data-close]`, and backdrop dismissal. Structure: `header`, `nav` (for the link stack), and `footer`.
-- **Persistent drawer sidebar**: `<aside class="drawer">` or `<nav class="drawer">`. This acts as a full-height column on desktop and collapses to an off-canvas layout on mobile (toggled via `.active` or `.open`). Adding `.right` flips the drawer to the trailing side, and the width is controlled via `--drawer-width`.
+- **Persistent drawer sidebar**: `<aside class="drawer">` or `<nav class="drawer">`. On desktop it is a vertical column; inside an app frame it pins one screen tall beside the scrolling page (sticky below the header) and a long nav scrolls inside it. On mobile it collapses to an off-canvas layout (toggled via `.active` or `.open`). Adding `.right` flips the drawer to the trailing side, and the width is controlled via `--drawer-width`.
 
 ```html
 <dialog class="left" id="drawer">
@@ -392,7 +392,7 @@ A bare `<article>` is a chamfered plate; an inner `<header>`/`<footer>` auto-div
 
 ## Table
 
-A bare `<table>` is a mono data grid (eyebrow headers, cyan row hover). Use real `<thead>`/`<tbody>`/`<th>`/`<td>`; wide tables self-scroll.
+A bare `<table>` is a mono data grid (eyebrow headers, cyan row hover). Use real `<thead>`/`<tbody>`/`<th>`/`<td>`; cells wrap so a bare table never overflows. Wrap a wide table in `.scroll` (no other class needed): it scrolls horizontally only when even wrapped columns no longer fit; add `table.nowrap` inside it for single-line cells.
 
 ## Description list, key/value, stat
 

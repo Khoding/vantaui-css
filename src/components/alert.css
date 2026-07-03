@@ -7,8 +7,7 @@
    Override the glyph with --vui-alert-glyph.
    ============================================================ */
 
-:where(.vui [role='status']:not(.spinner)),
-:where(.vui [role='alert']) {
+:where(.vui [role='status']:not(.spinner), .vui [role='alert']) {
   --_c: var(--cyan-400);
   --_glyph: '\25C8'; /* ◈ */
   --bevel-md: 9px;
@@ -39,8 +38,7 @@
 }
 
 /* accent rail */
-:where(.vui [role='status']:not(.spinner))::before,
-:where(.vui [role='alert'])::before {
+:where(.vui [role='status']:not(.spinner), .vui [role='alert'])::before {
   position: absolute;
   inline-size: 3px;
   inset-block: 0;
@@ -53,8 +51,7 @@
 /* leading glyph — grid col 1, spans 2 rows.
    Spanning 2 rows blocks col 1 entirely, so the auto-placement algorithm
    can only put content items (strong, text node) into col 2. */
-:where(.vui [role='status']:not(.spinner))::after,
-:where(.vui [role='alert'])::after {
+:where(.vui [role='status']:not(.spinner), .vui [role='alert'])::after {
   grid-column: 1;
   grid-row: 1 / span 2;
   align-self: start;
@@ -79,8 +76,7 @@
 }
 
 /* ---- Tones ---- */
-:where(.vui [role='alert']),
-:where(.vui [role='status'].threat, .vui [role='alert'].threat) {
+:where(.vui [role='alert'], .vui [role='status'].threat, .vui [role='alert'].threat) {
   --_c: var(--red-500);
   --_glyph: '\2B22'; /* ⬢ */
 }
@@ -97,16 +93,4 @@
   --_glyph: '\25C8'; /* ◈ */
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the box without clipping content;
-   clip-path above is the fallback. `.vui-clip` opts back in. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui [role='status']:not(.spinner):not(.vui-clip):not(.vui-clip *)),
-  :where(.vui [role='alert']:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

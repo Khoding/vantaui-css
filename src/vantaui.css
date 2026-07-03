@@ -73,5 +73,10 @@
 @import url('./components/carousel.css') layer(vui.components);
 @import url('./components/toast.css') layer(vui.components);
 
+/* Corner-shape progressive enhancement for EVERY component above.
+   Must stay the LAST components import: it replaces the per-file
+   @supports blocks and relies on end-of-layer order to win its ties. */
+@import url('./components/corner-shape.css') layer(vui.components);
+
 /* Utilities (win on ties) */
 @import url('./utilities/utilities.css') layer(vui.utilities);

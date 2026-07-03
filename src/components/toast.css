@@ -8,8 +8,7 @@
    info · warn · threat · secure. Place the region with .start /
    .top on the toaster.
    ============================================================ */
-:where(.vui.toaster),
-:where(.vui .toaster) {
+:where(.vui.toaster, .vui .toaster) {
   position: fixed;
   z-index: 9999;
   inset-block-end: var(--space-6);
@@ -22,17 +21,14 @@
   padding: 0;
   pointer-events: none;
 }
-:where(.vui.toaster.top),
-:where(.vui .toaster.top) {
+:where(.vui.toaster.top, .vui .toaster.top) {
   inset-block: var(--space-6) auto;
   flex-direction: column-reverse;
 }
-:where(.vui.toaster.start),
-:where(.vui .toaster.start) {
+:where(.vui.toaster.start, .vui .toaster.start) {
   inset-inline: var(--space-6) auto;
 }
-:where(.vui.toaster.center),
-:where(.vui .toaster.center) {
+:where(.vui.toaster.center, .vui .toaster.center) {
   inset-inline: 0;
   margin-inline: auto;
 }
@@ -131,15 +127,4 @@
   }
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the box; clip-path above is the
-   fallback. `.vui-clip` opts back in. See panel.css. */
-@supports (corner-shape: bevel) {
-  :where(.vui .toast:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

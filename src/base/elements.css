@@ -119,18 +119,9 @@
   line-height: var(--lh-mono);
   clip-path: var(--clip-chamfer);
 }
-/* Where supported, bevel the box instead of clipping it — the code still
-   self-scrolls (overflow-x:auto) but is no longer painted into the chamfer.
-   clip-path is the fallback. (See the note in panel.css.) */
-@supports (corner-shape: bevel) {
-  :where(.vui pre:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-}
+/* Where supported, the box is bevelled instead of clipped (the code still
+   self-scrolls with overflow-x:auto but is no longer painted into the chamfer).
+   That enhancement lives with the base primitives in primitives.css. */
 :where(.vui pre code) {
   padding: 0;
   border: 0;
@@ -231,8 +222,6 @@
   --vui-icon-fill: 1;
 }
 
-/* ---------- Selection within a tactical surface ---------- */
-:where(.vui ::selection) {
-  background-color: rgba(66, 227, 255, 0.28);
-  color: var(--cyan-50);
-}
+/* (No ::selection rule here: pseudo-elements never match inside :where()/:is(),
+   so a `.vui`-scoped variant is dead code. The global rule in reset.css already
+   paints selection with the same cyan values.) */

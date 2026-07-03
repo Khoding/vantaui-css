@@ -17,12 +17,19 @@
 /* ---------- Text-like fields ---------- */
 :where(
   .vui
-    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not(
-      [type='button']
-    ):not([type='reset']):not([type='image']):not([type='color'])
-),
-:where(.vui textarea),
-:where(.vui select) {
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='submit'],
+      [type='button'],
+      [type='reset'],
+      [type='image'],
+      [type='color']
+    ),
+  .vui textarea,
+  .vui select
+) {
   /* Gentle chamfer: the corner cut must stay smaller than the inline padding
      or it clips the first/last glyph (worst on short, dense, or centred
      numeric fields). Keep author padding at/above this value. */
@@ -50,7 +57,10 @@
   line-height: var(--lh-mono);
   resize: vertical;
 }
-:where(.vui input::placeholder, .vui textarea::placeholder) {
+/* The pseudo-element must sit OUTSIDE :where(): inside it the selector never
+   matches (per css-pseudo, pseudo-elements are invalid in :is()/:where()), and
+   placeholders silently kept the UA default colour. */
+:where(.vui input, .vui textarea)::placeholder {
   color: var(--text-faint);
 }
 :where(.vui input:focus, .vui textarea:focus, .vui select:focus) {
@@ -79,9 +89,11 @@
 }
 
 /* ---------- Field wrapper: <label> wrapping a text control ---------- */
-:where(.vui label:has(> input:not([type='checkbox']):not([type='radio']))),
-:where(.vui label:has(> textarea)),
-:where(.vui label:has(> select)) {
+:where(
+  .vui label:has(> input:not([type='checkbox'], [type='radio'])),
+  .vui label:has(> textarea),
+  .vui label:has(> select)
+) {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -107,8 +119,7 @@
 }
 
 /* ---------- Checkbox & radio (drawn on the element) ---------- */
-:where(.vui input[type='checkbox']:not([role='switch'])),
-:where(.vui input[type='radio']) {
+:where(.vui input[type='checkbox']:not([role='switch']), .vui input[type='radio']) {
   --bevel-sm: 4px;
   display: inline-flex;
   appearance: none;
@@ -124,8 +135,7 @@
   cursor: pointer;
   transition: all var(--dur-fast) var(--ease-hud);
 }
-:where(.vui input[type='checkbox']:not([role='switch']))::before,
-:where(.vui input[type='radio'])::before {
+:where(.vui input[type='checkbox']:not([role='switch']), .vui input[type='radio'])::before {
   content: '';
   --bevel-sm: 2px;
   inline-size: 10px;
@@ -160,8 +170,7 @@
 }
 
 /* Inline control labels: <label><input type=checkbox> Text</label> */
-:where(.vui label:has(> input[type='checkbox'])),
-:where(.vui label:has(> input[type='radio'])) {
+:where(.vui label:has(> input[type='checkbox'], > input[type='radio'])) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -331,34 +340,4 @@
   accent-color: var(--accent);
 }
 
-/* ---- Progressive enhancement: corner-shape instead of clip-path ----
-   Where supported (Chromium 139+), bevel the box without clipping content;
-   clip-path above is the fallback. `.vui-clip` opts back in. See panel.css.
-   Radio (round) and the switch/range polygons keep their own shapes. */
-@supports (corner-shape: bevel) {
-  :where(
-    .vui
-      input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='submit']):not(
-        [type='button']
-      ):not([type='reset']):not([type='image']):not([type='color']):not(.vui-clip):not(.vui-clip *)
-  ),
-  :where(.vui textarea:not(.vui-clip):not(.vui-clip *)),
-  :where(.vui select:not(.vui-clip):not(.vui-clip *)),
-  :where(.vui [popover].listbox:not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-start-start-radius: var(--bevel-md);
-    border-end-end-radius: var(--bevel-md);
-    corner-start-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-  :where(.vui input[type='checkbox']:not([role='switch']):not(.vui-clip):not(.vui-clip *)) {
-    clip-path: none;
-    border-radius: var(--bevel-sm);
-    corner-shape: bevel;
-  }
-  :where(.vui input[type='checkbox']:not([role='switch']))::before {
-    clip-path: none;
-    border-radius: var(--bevel-sm);
-    corner-shape: bevel;
-  }
-}
+/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */
