@@ -508,7 +508,16 @@
           refChips([
             'vui-relative',
             'vui-absolute',
+            'vui-fixed',
             'vui-sticky',
+            ['vui-pin', 'inset: 0'],
+            ['vui-pin-top', 'block-start 0'],
+            ['vui-pin-bottom', 'block-end 0'],
+            ['vui-pin-start', 'inline-start 0'],
+            ['vui-pin-end', 'inline-end 0'],
+            'vui-z-1',
+            'vui-z-10',
+            'vui-z-100',
             'vui-w-full',
             'vui-h-full',
             'vui-w-auto',
@@ -881,7 +890,7 @@
       id: 'buttons',
       title: 'Buttons',
       blurb:
-        'A bare <code>&lt;button&gt;</code> is a chamfered outline control; <code>type="submit"</code> (the <em>Filled</em> style) auto-promotes to the primary CTA. Re-tone or resize with one word; a lone <code>&lt;i&gt;</code> collapses it to a square.',
+        'A bare <code>&lt;button&gt;</code> is a chamfered outline control; <code>type="submit"</code> (the <em>Filled</em> style) auto-promotes to the primary CTA. Re-tone or resize with one word. Icons are pure HTML: put the <code>&lt;i&gt;</code> before the text, after it, or on both sides — DOM order decides. A button holding ONLY an icon plus an <code>aria-label</code> (the accessible name it needs anyway) squares up automatically; <code>.icon</code> still works as the explicit opt-in.',
       play: {
         state: {style: '', tone: '', size: '', icon: '', block: false, disabled: false},
         controls: [
@@ -923,6 +932,7 @@
             options: [
               {label: 'None', value: ''},
               {label: 'Icon + text', value: 'with-text'},
+              {label: 'Text + icon', value: 'trailing'},
               {label: 'Icon only', value: 'only'},
             ],
           },
@@ -935,8 +945,7 @@
           if (s.style === 'ghost') c.push('ghost');
           if (s.tone) c.push(s.tone);
           if (s.size) c.push(s.size);
-          if (s.icon === 'only') c.push('icon');
-          else if (s.block) c.push('block');
+          if (s.icon !== 'only' && s.block) c.push('block');
           var cls = c.length ? ' class="' + c.join(' ') + '"' : '';
           var type = isFill && s.icon !== 'only' ? ' type="submit"' : '';
           var dis = s.disabled ? ' disabled' : '';
@@ -944,6 +953,8 @@
             return '<button' + type + cls + dis + ' aria-label="Scan"><i>radar</i></button>';
           if (s.icon === 'with-text')
             return '<button' + type + cls + dis + '><i>radar</i>Authorize</button>';
+          if (s.icon === 'trailing')
+            return '<button' + type + cls + dis + '>Authorize<i>arrow_forward</i></button>';
           return '<button' + type + cls + dis + '>Authorize</button>';
         },
       },
@@ -953,7 +964,7 @@
       id: 'panels',
       title: 'Panels',
       blurb:
-        'A bare <code>&lt;article&gt;</code> is a chamfered plate; a nested <code>&lt;header&gt;</code>/<code>&lt;footer&gt;</code> auto-spans with a hairline divider. Tune depth, tint and intensity independently and combine freely.',
+        'A bare <code>&lt;article&gt;</code> is a chamfered plate; a nested <code>&lt;header&gt;</code>/<code>&lt;footer&gt;</code> auto-spans with a hairline divider. Tune depth, tint and intensity independently and combine freely. Give it a direct <code>&lt;data&gt;</code> child and the plate reads as a stat card: <code>&lt;small&gt;</code> label, <code>&lt;data&gt;</code> headline value, trailing footnote — structure, not classes.',
       play: {
         state: {
           surface: '',
@@ -1032,6 +1043,12 @@
           );
         },
       },
+      examples: [
+        {
+          label: 'A <data> child turns the plate into a stat card — no add-on, no classes',
+          code: '<div class="vui-autogrid" style="--vui-min:12rem">\n  <article>\n    <small>Notes today</small>\n    <data value="1284">1,284</data>\n    <small>+12 vs. yesterday</small>\n  </article>\n  <article class="amber">\n    <small>Open cases</small>\n    <data value="7">07</data>\n    <small>2 escalated</small>\n  </article>\n</div>',
+        },
+      ],
     },
     {
       group: 'Components',
@@ -1068,7 +1085,7 @@
       id: 'forms',
       title: 'Forms',
       blurb:
-        'Native controls are styled directly with no wrappers. A <code>&lt;label&gt;</code> wrapping a field stacks it (leading <code>&lt;span&gt;</code> label, trailing <code>&lt;small&gt;</code> hint; add <code>error</code> to the hint when <code>aria-invalid</code>). The single field below is live; switches, checkboxes, radios and the range slider follow.',
+        'Native controls are styled directly with no wrappers. A <code>&lt;label&gt;</code> wrapping a field stacks it (leading <code>&lt;span&gt;</code> label, trailing <code>&lt;small&gt;</code> hint; add <code>error</code> to the hint when <code>aria-invalid</code>). Structure is zero-class too: a bare <code>&lt;form&gt;</code> stacks its fields, <code>&lt;form role="search"&gt;</code> lays out inline, a <code>&lt;fieldset&gt;</code> is a bordered group with its <code>&lt;legend&gt;</code> carved into the rim, and a closing <code>&lt;footer&gt;</code> is the actions row. The single field below is live; the full structure, switches, checkboxes, radios and the range slider follow.',
       play: {
         state: {type: 'password', invalid: false, disabled: false, hint: true},
         controls: [
@@ -1122,6 +1139,22 @@
         },
       },
       examples: [
+        {
+          label: 'A whole form from plain HTML: no layout classes anywhere',
+          code:
+            '<form>\n' +
+            '  <label>\n    <span>Operator</span>\n    <input value="b.wayne">\n  </label>\n' +
+            '  <fieldset>\n    <legend>Channel</legend>\n' +
+            '    <label><input type="radio" name="ch" checked> Alpha</label>\n' +
+            '    <label><input type="radio" name="ch"> Beacon</label>\n' +
+            '  </fieldset>\n' +
+            '  <footer>\n    <button type="button" class="ghost">Cancel</button>\n    <button type="submit">Transmit</button>\n  </footer>\n' +
+            '</form>',
+        },
+        {
+          label: 'role="search" makes the form an inline row',
+          code: '<form role="search">\n  <input type="search" placeholder="Search sectors…" aria-label="Search">\n  <button aria-label="Search"><i>search</i></button>\n</form>',
+        },
         {
           code: '<label><input type="checkbox" role="switch" checked> Detective Mode</label>\n<label><input type="checkbox" checked> Mark case solved</label>\n<label><input type="radio" name="d" checked> Normal</label>\n<label><input type="radio" name="d"> Knightmare</label>',
         },
@@ -2128,7 +2161,7 @@
       id: 'stat-card',
       title: 'Stat cards',
       blurb:
-        'A headline metric on a standalone chamfered plate. The label is a <code>//</code> eyebrow; the value is readout-sized and glows in the card tone.',
+        'A headline metric on a standalone chamfered plate. The children are structure-driven: a <code>&lt;small&gt;</code> before the value is the <code>//</code> eyebrow, <code>&lt;strong&gt;</code> (or <code>&lt;data&gt;</code>) is the readout-sized value, anything after it is the sub note. The explicit child classes (<code>vui-stat-label</code>/<code>-value</code>/<code>-sub</code>) still work anywhere, including outside the card. (Core alone can do this look too: a bare <code>&lt;article&gt;</code> with a <code>&lt;data&gt;</code> child.)',
       play: {
         state: {tone: 'cyan', value: 1284, sub: true},
         controls: [
@@ -2147,13 +2180,13 @@
           {type: 'toggle', key: 'sub', label: 'Sub-label'},
         ],
         render: function (s) {
-          var sub = s.sub ? '\n  <span class="vui-stat-sub">+12 vs. yesterday</span>' : '';
+          var sub = s.sub ? '\n  <span>+12 vs. yesterday</span>' : '';
           return (
             '<div class="vui-stat-card ' +
             s.tone +
             '">\n' +
-            '  <small class="vui-stat-label">Notes today</small>\n' +
-            '  <strong class="vui-stat-value">' +
+            '  <small>Notes today</small>\n' +
+            '  <strong>' +
             s.value.toLocaleString() +
             '</strong>' +
             sub +
@@ -2166,7 +2199,7 @@
         {
           label: 'Wiring (JS)',
           noDemo: true,
-          code: '// stats: [{label, value, sub, tone}]\nconst card = ({label, value, sub, tone = \'cyan\'}) => `\n  <div class="vui-stat-card ${tone}">\n    <small class="vui-stat-label">${label}</small>\n    <strong class="vui-stat-value">${value.toLocaleString()}</strong>\n    <span class="vui-stat-sub">${sub}</span>\n  </div>`;\ngrid.innerHTML = stats.map(card).join(\'\');',
+          code: "// stats: [{label, value, sub, tone}]\nconst card = ({label, value, sub, tone = 'cyan'}) => `\n  <div class=\"vui-stat-card ${tone}\">\n    <small>${label}</small>\n    <strong>${value.toLocaleString()}</strong>\n    <span>${sub}</span>\n  </div>`;\ngrid.innerHTML = stats.map(card).join('');",
         },
       ],
     },

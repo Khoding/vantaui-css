@@ -81,7 +81,7 @@ Spacing index N → `--space-N`. Scale: 0=0, 1=2px, 2=4px, 3=8px, 4=12px, 5=16px
 
 - **Display**: `vui-block` `vui-inline-block` `vui-inline` `vui-flex` `vui-inline-flex` `vui-grid-d` `vui-contents` `vui-hidden` `vui-sr-only`.
 - **Flex/grid behaviour**: `vui-flex-row` `vui-flex-col` `vui-wrap` `vui-nowrap` `vui-flex-1` `vui-grow` `vui-shrink-0`; `vui-items-{start,center,end,stretch,baseline}`; `vui-justify-{start,center,end,between,around}`.
-- **Position/sizing**: `vui-relative` `vui-absolute` `vui-sticky` `vui-w-full` `vui-h-full` `vui-w-auto` `vui-min-w-0` `vui-overflow-auto` `vui-overflow-hidden`.
+- **Position/sizing**: `vui-relative` `vui-absolute` `vui-fixed` `vui-sticky` `vui-w-full` `vui-h-full` `vui-w-auto` `vui-min-w-0` `vui-overflow-auto` `vui-overflow-hidden`. Edge pins for a positioned element (logical): `vui-pin-top`/`vui-pin-bottom` (block) · `vui-pin-start`/`vui-pin-end` (inline) · `vui-pin` (inset 0, cover the parent). Stacking: `vui-z-1` `vui-z-10` `vui-z-100`. Idiom: `vui-relative` on the parent anchors a `vui-absolute` + pins child (`<article class="vui-relative">…<span class="badge vui-absolute vui-pin-top vui-pin-end">NEW</span></article>`).
 - **Gap**: `vui-gap-0…vui-gap-8`.
 - **Padding**: `vui-p-0…8` (all), `vui-pi-{0,2..8}` (inline), `vui-pb-{0,2..8}` (block).
 - **Margin**: `vui-m-{0,2,3,4,5,6}` `vui-m-auto` `vui-mi-auto`; `vui-mb-{0,2..8}` (block); `vui-mbe-{3,4,5,6}` (block-end only).

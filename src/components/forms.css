@@ -9,6 +9,13 @@
    text on top, control below, a trailing <small> as the hint). A <label>
    wrapping a checkbox/radio lays out as an inline row.
 
+   Form structure is zero-class too: a bare <form> stacks its fields with
+   even rhythm; <form role="search"> lays out as an inline row instead; a
+   <fieldset> is a bordered group with its <legend> carved into the rim
+   (choice groups pack tighter, detected via :has); a <footer> closing a
+   form is the end-aligned actions row; <output> reads as a live readout.
+   Two fields share a row by wrapping them in a .vui-row.
+
    For autocomplete, a <ul popover class="listbox"> renders its options in
    the top layer so an ancestor panel's chamfer/notch clip-path never clips
    it (see the combobox section at the foot of this file).
@@ -116,6 +123,67 @@
   & > :where(small.error) {
     color: var(--red-400);
   }
+}
+
+/* ---------- Form layout: a bare <form> stacks its fields ----------
+   Header/nav forms are owned by header.css (the inline search box), so
+   they're excluded here. A lone action button keeps its natural size;
+   use .block (or a <footer> actions row) when you want more. */
+:where(.vui form:not([role='search'], header *, nav *)) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+:where(.vui form:not([role='search'], header *, nav *) > :is(button, .button)) {
+  align-self: start;
+}
+
+/* Search row: <form role="search"> lays out inline (field + button) */
+:where(.vui form[role='search']:not(header *, nav *)) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Actions row: a <footer> closing a form (excluded from footer.css) */
+:where(.vui form > footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* Fields sharing a row: wrap them in a .vui-row; each stretches equally */
+:where(
+  .vui form :is(.vui-row, .vui-cluster) > label:has(> input:not([type='checkbox'], [type='radio']), > textarea, > select)
+) {
+  flex: 1 1 0%;
+  min-inline-size: 0;
+}
+
+/* ---------- Fieldset: a bordered group, <legend> carved into the rim ----------
+   (.rating and .segmented own their fieldsets, so they're excluded.) */
+:where(.vui fieldset:not(.rating, .segmented)) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-5);
+  border: var(--border-hair) solid var(--hairline);
+}
+:where(.vui fieldset:not(.rating, .segmented) > legend) {
+  padding-inline: var(--space-3);
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+/* a choice group (checkboxes / radios) packs tighter */
+:where(.vui fieldset:not(.rating, .segmented):has(> label > :is([type='checkbox'], [type='radio']))) {
+  gap: var(--space-3);
 }
 
 /* ---------- Checkbox & radio (drawn on the element) ---------- */
@@ -333,6 +401,13 @@
 :where(.vui [popover].listbox > li[aria-selected='true']) {
   background-color: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--text-secondary);
+}
+
+/* ---------- Output: a live readout value (pairs with a range slider) ---------- */
+:where(.vui output) {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
 }
 
 /* Accent for any native control we don't fully restyle */

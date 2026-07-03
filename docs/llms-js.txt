@@ -114,7 +114,7 @@ The `rootMargin` creates a trigger band roughly 12%–22% from the top of the vi
 
 ## Dev linter (`vantaui-css/lint`)
 
-A DEVELOPMENT-ONLY companion (separate from the core behaviours; not part of `init()` and never auto-runs). It walks the rendered DOM for mistakes VantaUI cannot style around — bad HTML/a11y (multiple `<h1>`, a skipped heading level, an `<img>` with no alt, a `[role="tab"]` outside a `[role="tablist"]`) and helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost`). Each finding gets `data-vui-lint="<message>"` on the node (painted by the `vantaui-css/dev` CSS overlay) and a `console.warn(message, node)`. The conflict rules are generated from the catalog, so they never drift.
+A DEVELOPMENT-ONLY companion (separate from the core behaviours; not part of `init()` and never auto-runs). It walks the rendered DOM for mistakes VantaUI cannot style around — bad HTML/a11y (multiple `<h1>`, a skipped heading level, an `<img>` with no alt, a `[role="tab"]` outside a `[role="tablist"]`, an icon-only button with no accessible name, a button carrying BOTH visible text and an `aria-label` — assistive tech reads only the label and VantaUI squares the button) and helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost`). Each finding gets `data-vui-lint="<message>"` on the node (painted by the `vantaui-css/dev` CSS overlay) and a `console.warn(message, node)`. The conflict rules are generated from the catalog, so they never drift.
 
 - **`lint(root = document, opts?)`**: runs one pass; returns `{node, message}[]`. `opts.observe` installs a `MutationObserver` to re-lint on DOM changes (SPA / Vue / Nuxt route swaps).
 - **`clear(root = document)`**: removes all `data-vui-lint` markers.

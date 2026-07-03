@@ -1,6 +1,6 @@
 # VantaUI CSS: Forms & Buttons
 
-> Buttons (tones, sizes, icon, groups) and form controls: text fields, textarea, select, checkbox/radio, switch, range slider, field wrappers, and validation. Native semantic elements are styled directly with almost zero classes.
+> Buttons (tones, sizes, icon, groups) and form controls: text fields, textarea, select, checkbox/radio, switch, range slider, field wrappers, form structure (bare form, fieldset, actions row, search row), and validation. Native semantic elements are styled directly with almost zero classes.
 
 Prerequisites: opt in with `class="vui"` on a root element. Bare semantic HTML is styled with NO prefix; helpers are single element-scoped words (zero specificity). A leading `<i>text</i>` is a Material Symbols icon; use `<em>` for italics. See the hub: https://vantaui-css.khodok.com/llms.txt
 
@@ -8,14 +8,14 @@ Related: segmented control & rating inputs → https://vantaui-css.khodok.com/ll
 
 ## Buttons
 
-A bare `<button>` is a chamfered outline control. `type="submit"` auto-promotes to the filled primary CTA. An `<i>`/`<svg>` + text reads as icon + label. Style a link or other element as a button with the `.button` helper. (Buttons inside a `<nav>` are owned by the header/navigation styles, not these.)
+A bare `<button>` is a chamfered outline control. `type="submit"` auto-promotes to the filled primary CTA. An `<i>`/`<svg>` plus text reads as icon + label — put the icon before the text, after it, or on both sides; DOM order decides. Style a link or other element as a button with the `.button` helper. (Buttons inside a `<nav>` are owned by the header/navigation styles, not these.)
 
 Tune with one word:
 - **Variant**: `fill` (filled primary; submit buttons get this automatically) or `ghost` (bare).
 - **Tones**: `amber` · `danger` (red) · `secure` (green). Default tone is cyan. Each tone just remaps the accent variables; hover/fill follow.
 - **Sizes**: `small` · `large`.
 - **Width**: `block` (full-width).
-- **Icon-only**: `.icon` → a 38px square notched control (also `icon small` 30px, `icon large` 46px). An icon-only button needs `.icon` explicitly; an icon + text button just works.
+- **Icon-only**: a 38px square notched control (with `small` 30px, `large` 46px). Automatic — a button whose only element child is an icon (`<i>`/`<svg>`/`<img>`) and that carries an `aria-label` (the accessible name an icon-only control needs anyway) squares up with no class. `.icon` still works as the explicit opt-in. A button with visible text must not carry `aria-label` (WCAG label-in-name), which is what makes the detection safe; to keep the full shape with a lone icon, add visible or `.vui-sr-only` text.
 - `aria-pressed="true"` lights an icon button as a toggle. `disabled` dims + desaturates.
 
 ```html
@@ -24,7 +24,8 @@ Tune with one word:
 <button class="danger">Abort</button>
 <button class="secure fill">Confirm</button>
 <button><i>save</i> Save</button>             <!-- icon + label -->
-<button class="icon"><i>close</i></button>    <!-- square icon-only -->
+<button>Next <i>arrow_forward</i></button>    <!-- label + icon (any order) -->
+<button aria-label="Close"><i>close</i></button> <!-- square icon-only, zero class -->
 <a class="button ghost" href="/docs">Docs</a> <!-- a link styled as a button -->
 ```
 
@@ -67,6 +68,39 @@ A `<label>` wrapping a text control lays out as a stacked field: a leading `<spa
 </label>
 
 <label><input type="checkbox" /> Enable telemetry</label>   <!-- inline row -->
+```
+
+## Form structure (zero-class)
+
+A bare `<form>` stacks its fields in a column with even rhythm — no layout classes needed. The pieces are all plain HTML:
+
+- `<form>` → a stacked column (gap on the 8px scale). A direct child button keeps its natural size (`align-self: start`); use `block` to stretch it.
+- `<form role="search">` → an inline row instead (field + button), the search-box idiom.
+- `<fieldset>` → a bordered group with its `<legend>` carved into the rim as the uppercase group label. A choice group (checkbox/radio labels) packs tighter automatically. (`.rating` and `.segmented` own their fieldsets and are unaffected.)
+- `<footer>` closing a form → the end-aligned actions row.
+- `<output>` → a live mono readout in the accent colour (pairs with a range slider).
+- Two fields side by side: wrap them in a `.vui-row`; each field label stretches equally.
+- Header/nav forms are owned by the header styles (the inline search box), not these.
+
+```html
+<form>
+  <label><span>Operator</span><input /></label>
+  <label><span>Frequency</span><input type="range" /></label>
+  <fieldset>
+    <legend>Channel</legend>
+    <label><input type="radio" name="ch" checked /> Alpha</label>
+    <label><input type="radio" name="ch" /> Beacon</label>
+  </fieldset>
+  <footer>
+    <button type="button" class="ghost">Cancel</button>
+    <button type="submit">Transmit</button>
+  </footer>
+</form>
+
+<form role="search">
+  <input type="search" placeholder="Search sectors…" aria-label="Search" />
+  <button aria-label="Search"><i>search</i></button>
+</form>
 ```
 
 ## Checkbox & radio

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VantaUI CSS: Builder</title>
+  <meta name="description"
+    content="A live VantaUI playground: drag semantic blocks onto a real canvas, tune them with the catalog's helper words, and export clean HTML. Impossible combinations are flagged by the dev linter as you build." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#03070c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+  <link rel="stylesheet" href="dist/vantaui.min.css" />
+  <!-- The canvas renders every add-on too, so the palette can offer them. -->
+  <link rel="stylesheet" href="dist/ext/stats.min.css" />
+  <link rel="stylesheet" href="dist/ext/prose.min.css" />
+  <!-- The dev overlay paints the linter's findings straight onto the canvas. -->
+  <link rel="stylesheet" href="dist/ext/dev.min.css" />
+  <link rel="stylesheet" href="docs-chrome.css" />
+  <link rel="stylesheet" href="builder.css" />
+</head>
+
+<body class="vui" data-doc-page="builder">
+  <header>
+    <a href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span class="vui-from-s">
+        Vanta<b>UI</b>
+        CSS
+      </span></a>
+    <nav>
+      <a href="index.html">Gallery</a>
+      <a href="compat.html">Compat</a>
+      <a href="extensions.html">Extensions</a>
+      <a aria-current="page">Builder</a>
+    </nav>
+    <menu class="right">
+      <button id="geo-toggle" class="ghost small" type="button" aria-pressed="false"
+        title="Corner geometry: shape engine (click to force clip-path)"><i>deployed_code</i><span
+          class="vui-from-s">Shape</span></button>
+      <button id="builder-undo" class="icon" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><i>undo</i></button>
+      <button id="builder-clear" class="icon" type="button" title="Clear the canvas"
+        aria-label="Clear the canvas"><i>delete_sweep</i></button>
+      <button id="builder-export" class="small" type="button"><i>code</i><span>Export</span></button>
+    </menu>
+  </header>
+
+  <main class="builder">
+    <aside class="builder-palette" aria-label="Block palette">
+      <h6>Blocks</h6>
+      <p class="builder-hint">Drag a block onto the canvas, or select a target and click one to insert. Everything
+        is real framework HTML.</p>
+      <div id="palette"></div>
+    </aside>
+
+    <section class="builder-stage" aria-label="Canvas">
+      <div id="canvas" class="vui builder-canvas" aria-label="Your page"></div>
+    </section>
+
+    <aside class="builder-inspector" aria-label="Inspector">
+      <div id="inspector"></div>
+      <div id="problems"></div>
+      <details class="builder-code" id="builder-code" open>
+        <summary>Generated HTML<span class="builder-code-live">drag to move</span></summary>
+        <div id="builder-code-out" class="ctree" role="tree" aria-label="Generated HTML"></div>
+      </details>
+    </aside>
+  </main>
+
+  <dialog id="export-dialog" aria-label="Exported HTML">
+    <header>
+      <h4>Export</h4>
+      <button class="icon" type="button" data-export-close aria-label="Close"><i>close</i></button>
+    </header>
+    <div>
+      <p class="builder-hint" id="export-imports"></p>
+      <pre><code id="export-code"></code></pre>
+    </div>
+    <footer>
+      <button class="ghost" type="button" data-export-close>Close</button>
+      <button type="submit" id="export-copy"><i>content_copy</i> Copy HTML</button>
+    </footer>
+  </dialog>
+
+  <script type="module" src="js/vantaui.js"></script>
+  <script type="module" src="builder.js"></script>
+</body>
+
+</html>

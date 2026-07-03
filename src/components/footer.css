@@ -6,11 +6,12 @@
      • footer.status      a dense HUD telemetry bar (IDE-style readouts)
      • footer.columns     a multi-column sitemap footer
 
-   Panel footers (<article> > footer) and dialog footers are excluded;
-   panel.css / overlay.css own those.
+   Panel footers (<article> > footer), dialog footers and form footers
+   (the actions row) are excluded; panel.css / overlay.css / forms.css
+   own those.
    ============================================================ */
 
-:where(.vui footer:not(article footer):not(dialog footer)) {
+:where(.vui footer:not(article footer):not(dialog footer):not(form footer)) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

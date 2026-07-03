@@ -245,6 +245,21 @@
   font-style: italic;
 }
 
+/* Opt-in add-on marker: the import subpath that ships the component. */
+.compat-card__ext {
+  display: inline-block;
+  inline-size: fit-content;
+  padding-block: 2px;
+  padding-inline: 8px;
+  border: var(--border-hair) solid color-mix(in srgb, var(--amber-500) 45%, transparent);
+  background-color: color-mix(in srgb, var(--amber-500) 8%, transparent);
+  color: var(--amber-400);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  cursor: help;
+}
+
 /* ---------- Helper-word chips (toned by kind) ---------- */
 .compat-chips {
   display: flex;

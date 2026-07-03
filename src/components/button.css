@@ -1,9 +1,12 @@
 /* ============================================================
    Buttons (semantic, zero-class)
    A bare <button> is a chamfered outline control. type="submit"
-   auto-promotes to the filled primary CTA. An <i>/<svg> + text reads as
-   an icon + label button; add .icon for a square icon-only control. Style
-   a link/other element as a button with the .button helper. Tune with one word:
+   auto-promotes to the filled primary CTA. An <i>/<svg> plus text reads as
+   an icon + label button, icon before, after, or on both sides (DOM order
+   decides). A button whose only element child is an icon AND that carries
+   an aria-label auto-squares into the notched icon-only control; .icon
+   stays as the explicit opt-in for the same look. Style a link/other
+   element as a button with the .button helper. Tune with one word:
      fill · ghost · amber · danger · secure · small · large · block
 
    Buttons inside a <nav> are owned by header/navigation css (nav links,
@@ -126,14 +129,23 @@
 }
 
 /* ---- Icon-only → square notched control ----
-   Opt in explicitly with `.icon`. A lone <i> is deliberately NOT
-   auto-detected: `:only-child` ignores text nodes, so it can't tell
-   <button><i>x</i></button> from <button><i>x</i> Label</button> and would
-   clip the label. So an icon + text button just works out of the box
-   (the base button already lays out inline-flex with a gap):
-     <button><i>save</i> Save</button>   → icon + label
-     <button class="icon"><i>save</i></button> → 38px square */
-:where(.vui button.icon) {
+   Auto-detected from the HTML: a button whose only element child is an icon
+   (<i>/<svg>/<img>) AND that carries an aria-label squares up with no class.
+   The aria-label gate is what makes detection safe: `:only-child` ignores text
+   nodes, so a lone <i> alone can't tell <button><i>x</i></button> from
+   <button><i>x</i> Label</button> — but a button with visible text must not
+   carry aria-label (WCAG label-in-name), so requiring it resolves the tie and
+   enforces the accessible name an icon-only control needs anyway.
+     <button><i>save</i> Save</button>            → icon + label
+     <button>Save <i>arrow_forward</i></button>   → label + icon (any order)
+     <button aria-label="Save"><i>save</i></button> → 38px square, zero class
+   `.icon` stays as the explicit opt-in (and the escape hatch is visible or
+   .vui-sr-only text, which breaks :only-child and keeps the full shape).
+   Excluded: nav-owned buttons and the carousel's injected arrows. */
+:where(
+  .vui :is(button, .button).icon,
+  .vui :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child)
+) {
   --bevel-sm: 6px;
   inline-size: 38px;
   block-size: 38px;
@@ -143,24 +155,36 @@
   color: var(--text-secondary);
   clip-path: var(--clip-notch);
 }
-:where(.vui button.icon:hover) {
+:where(
+  .vui :is(button, .button).icon:hover,
+  .vui :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child):hover
+) {
   border-color: var(--hairline-accent);
   background-color: color-mix(in srgb, var(--cyan-400) 14%, transparent);
   box-shadow: var(--glow-cyan-sm);
   color: var(--accent);
 }
-:where(.vui button.icon[aria-pressed='true']) {
+:where(
+  .vui :is(button, .button).icon[aria-pressed='true'],
+  .vui :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label][aria-pressed='true']:has(> :is(i, svg, img):only-child)
+) {
   border-color: var(--hairline-accent);
   background-color: color-mix(in srgb, var(--cyan-400) 16%, transparent);
   box-shadow: var(--glow-cyan-sm);
   color: var(--accent);
 }
-:where(.vui button.icon.small) {
+:where(
+  .vui :is(button, .button).icon.small,
+  .vui :is(button, .button).small:not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child)
+) {
   --bevel-sm: 5px;
   inline-size: 30px;
   block-size: 30px;
 }
-:where(.vui button.icon.large) {
+:where(
+  .vui :is(button, .button).icon.large,
+  .vui :is(button, .button).large:not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child)
+) {
   --bevel-sm: 7px;
   inline-size: 46px;
   block-size: 46px;

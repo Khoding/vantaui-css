@@ -343,9 +343,18 @@ function derive(raw, spec, propReads, kindsByComp) {
 /* ============================================================
    6. Harness
    ============================================================ */
+/* The fixture loads the ext add-on bundles alongside core so the catalog's
+   Extensions entries probe with their real styling. They are additive and
+   class-scoped, so core facts are unaffected (dev.css is left out: its only
+   catalogued surface, [data-vui-lint], is never stamped by the probe, and its
+   pure-CSS checks could outline unrelated fixtures). */
+const EXT_BUNDLES = ['stats', 'prose'];
+
 function fixtureHtml(cssHref) {
+  const extLinks = EXT_BUNDLES.map(n => `<link rel="stylesheet" href="/ext/${n}.css">`).join('\n');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <link rel="stylesheet" href="${cssHref}">
+${extLinks}
 </head><body class="vui"><main id="host"></main></body></html>`;
 }
 
@@ -371,6 +380,12 @@ async function main() {
     if (p === '/vantaui.css') {
       res.writeHead(200, {'content-type': 'text/css'});
       res.end(await readFile(distCss));
+      return;
+    }
+    const extM = p.match(/^\/ext\/([\w-]+)\.css$/);
+    if (extM && EXT_BUNDLES.includes(extM[1])) {
+      res.writeHead(200, {'content-type': 'text/css'});
+      res.end(await readFile(resolve(root, 'dist', 'ext', `${extM[1]}.css`)));
       return;
     }
     res.writeHead(404);

@@ -86,6 +86,25 @@ export function lint(root = document, opts = {}) {
     }
   });
 
+  // Icon-only buttons (a lone <i>/<svg>/<img> child): VantaUI squares them
+  // when they carry an aria-label, and an icon-only control needs an
+  // accessible name anyway. Flag both halves of that contract.
+  q('.vui button:not(nav button), .vui .button:not(nav .button)').forEach(b => {
+    const els = b.children;
+    if (els.length !== 1 || !/^(I|SVG|IMG)$/i.test(els[0].tagName)) return;
+    const text = Array.from(b.childNodes)
+      .filter(n => n.nodeType === 3)
+      .map(n => n.textContent)
+      .join('')
+      .trim();
+    const label = b.getAttribute('aria-label');
+    if (!text && !label && !b.getAttribute('aria-labelledby')) {
+      flag(b, 'Icon-only button has no accessible name — add aria-label (which also triggers the square icon style).', found);
+    } else if (text && label) {
+      flag(b, 'Button has visible text AND aria-label — assistive tech reads only the label, and VantaUI squares it. Drop the aria-label, or move the text into a .vui-sr-only span.', found);
+    }
+  });
+
   // --- VantaUI helper-word conflicts (catalog-derived) ---
   // Only inside a .vui scope, where the helper words mean something.
   q('[class]').forEach(node => {

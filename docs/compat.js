@@ -210,8 +210,10 @@ import { COMPONENTS, UTILITIES, GROUPS, KINDS, ROLES, NESTINGS } from './compat-
     head.appendChild(title);
     var links = el('span', 'compat-card__links');
     if (c.live) {
+      // Extension demos live on extensions.html; core demos on index.html.
+      var livePage = c.ext ? 'extensions.html#' : 'index.html#';
       links.innerHTML +=
-        '<a href="index.html#' + c.live + '" title="See it live">live&nbsp;&#8599;</a>';
+        '<a href="' + livePage + c.live + '" title="See it live">live&nbsp;&#8599;</a>';
     }
     links.innerHTML +=
       '<a href="' +
@@ -220,6 +222,12 @@ import { COMPONENTS, UTILITIES, GROUPS, KINDS, ROLES, NESTINGS } from './compat-
     head.appendChild(links);
     card.appendChild(head);
 
+    if (c.ext) {
+      var pkg = el('code', 'compat-card__ext', 'vantaui-css/' + esc(c.ext));
+      pkg.dataset.tip =
+        'Opt-in add-on: not in the core bundle. Import this subpath (or link its dist/ext CSS).';
+      card.appendChild(pkg);
+    }
     card.appendChild(el('code', 'compat-card__trigger', esc(c.trigger)));
 
     if (c.helpers && c.helpers.length) {
@@ -243,6 +251,7 @@ import { COMPONENTS, UTILITIES, GROUPS, KINDS, ROLES, NESTINGS } from './compat-
 
     /* searchable haystack: name, role, trigger, every helper word + note, knobs */
     var hay = [c.name, c.id, c.role || '', c.trigger];
+    if (c.ext) hay.push('vantaui-css/' + c.ext, 'extension', 'add-on');
     (c.helpers || []).forEach(function (h) {
       hay.push(h.word, h.note || '');
     });
@@ -503,6 +512,15 @@ import { COMPONENTS, UTILITIES, GROUPS, KINDS, ROLES, NESTINGS } from './compat-
       applyFilters();
     });
     bar.appendChild(clear);
+
+    /* The geometry toggle rides in the filter bar so it stays reachable while
+       scrolling (the bar is sticky); wireGeometry() finds it by id. */
+    var geo = el('button', 'ghost small compat-geo');
+    geo.id = 'geo-toggle';
+    geo.type = 'button';
+    geo.setAttribute('aria-pressed', 'false');
+    geo.innerHTML = '<i>deployed_code</i><span>Shape</span>';
+    bar.appendChild(geo);
   }
 
   function toggleChip(label, set, value) {

@@ -30,6 +30,18 @@ A bare `<article>` is a chamfered plate. A `<header>`/`<footer>` inside it auto-
 
 (Note: `<article class="vui-prose">` or `<article class="prose">` opts out of panel styling and uses the long-form prose layout documented in the layout file.)
 
+### Structural stat (a `<data>` child)
+
+An `<article>` holding a direct `<data>` child reads as a stat card, all structure and no classes: a `<small>` before the `<data>` is the label eyebrow (tone-colored `//` prefix), the `<data>` is the headline HUD value (glowing in the panel tone), and anything after it is the mono footnote. Panel color words set the tone; all other panel helpers (depth, glow, notch…) still apply. Same look as the stats add-on's `vui-stat-card`, with zero add-on.
+
+```html
+<article class="green">
+  <small>Uptime</small>
+  <data value="99.98">99.98%</data>
+  <small>30-day rolling</small>
+</article>
+```
+
 ## Table
 
 A bare `<table>` is a mono data grid with eyebrow (uppercase) headers and cyan row hover. Use real `<thead>`/`<tbody>`/`<th>`/`<td>`. Cells wrap and columns are fixed-width, so a bare table never overflows.

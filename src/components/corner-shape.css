@@ -74,7 +74,8 @@
   :where(
     .vui
       :is(
-        button.icon,
+        :is(button, .button).icon,
+        :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child),
         input[type='checkbox']:not([role='switch']),
         .badge,
         .segmented,

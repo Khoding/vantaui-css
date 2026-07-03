@@ -16,10 +16,15 @@
      name      display name
      group     bucket, mirrors the llms topic split:
                Layout · Primitives · Forms · Data · Feedback · Navigation
+               · Extensions (the opt-in add-on bundles)
      role      how you reach for it (the SEMANTICS axis, see ROLES below):
                element · wrapper · class
      doc       llms topic file documenting it (deep-linked)
-     live      gallery section id on index.html for a "view live" link
+     ext       opt-in add-ons only: the import subpath ('stats' → the
+               vantaui-css/stats bundle). Absent on core components. The
+               live link for an ext entry points at extensions.html.
+     live      gallery section id on index.html (extensions.html for ext
+               entries) for a "view live" link
                (omit when the feature has no standalone demo)
      trigger   the real selector/element that activates it
      helpers[] { word, kind, note? }  element-scoped helper words.
@@ -45,6 +50,7 @@ export const GROUPS = [
   'Data',
   'Feedback',
   'Navigation',
+  'Extensions',
 ];
 
 /* Kind → swatch tone, used to colour helper chips in the UI. */
@@ -281,14 +287,19 @@ export const COMPONENTS = [
       { word: 'small', kind: 'size' },
       { word: 'large', kind: 'size' },
       { word: 'block', kind: 'layout', note: 'Full-width' },
-      { word: 'icon', kind: 'shape', note: 'Square icon-only' },
+      { word: 'icon', kind: 'shape', note: 'Square icon-only — automatic when the only element child is an <i>/<svg>/<img> and the button carries aria-label; the class is the explicit opt-in' },
       { word: 'group', kind: 'layout', note: 'On a wrapping <menu>/<div>: a welded button cluster' },
     ],
     knobs: [
       { name: '--panel-accent', note: 'Inherited from an enclosing panel to re-tone' },
     ],
     combines: ['badge', 'spinner', 'toolbar', 'menu'],
-    conflicts: ['fill ↔ ghost', 'small ↔ large', 'amber ↔ danger ↔ secure'],
+    conflicts: [
+      'fill ↔ ghost',
+      'small ↔ large',
+      'amber ↔ danger ↔ secure',
+      'aria-label + visible text on one button: assistive tech reads only the label AND the button squares — drop the aria-label (WCAG label-in-name) or move the text into a .vui-sr-only span',
+    ],
     utilities: ['spacing', 'display'],
   },
   {
@@ -298,16 +309,20 @@ export const COMPONENTS = [
     role: 'element',
     doc: 'llms-forms.txt',
     live: 'forms',
-    trigger: '<input> · <textarea> · <select> · <label> · [role="switch"]',
+    trigger: '<form> · <fieldset> · <input> · <textarea> · <select> · <label> · <output> · [role="switch"]',
     helpers: [
       { word: 'role="switch"', kind: 'modifier', note: 'Checkbox renders as an angled toggle' },
+      { word: 'role="search"', kind: 'layout', note: 'On a <form>: inline row (field + button) instead of the stacked column' },
       { word: 'aria-invalid', kind: 'state', note: 'Error styling on the field' },
       { word: 'error', kind: 'state', note: 'On a trailing <small> hint' },
       { word: 'listbox', kind: 'modifier', note: 'On a <ul popover>: top-layer autocomplete list (combobox)' },
     ],
     knobs: [],
     combines: ['rating', 'segmented', 'button'],
-    conflicts: ['A <label> wrapping a text control stacks; wrapping a checkbox/radio it rows — do not nest both'],
+    conflicts: [
+      'A <label> wrapping a text control stacks; wrapping a checkbox/radio it rows — do not nest both',
+      'Header/nav search forms are owned by header.css — the bare-form stack does not apply there',
+    ],
     utilities: ['spacing', 'display'],
   },
 
@@ -920,6 +935,212 @@ export const COMPONENTS = [
     conflicts: [],
     utilities: ['spacing'],
   },
+
+  /* ---------- Extensions (opt-in add-on bundles; see the `ext` field) ---------- */
+  {
+    id: 'prose',
+    name: 'Prose',
+    group: 'Extensions',
+    role: 'wrapper',
+    doc: 'llms-extensions.txt',
+    ext: 'prose',
+    live: 'prose',
+    trigger: '.vui-prose (on an <article>/container)',
+    helpers: [
+      { word: 'vui-bleed', kind: 'layout', note: 'On a direct child: widen to the bleed column (.bleed / .half-bleed alias)' },
+      { word: 'vui-bleed-full', kind: 'layout', note: 'On a direct child: edge-to-edge (.bleed-full alias)' },
+    ],
+    knobs: [
+      { name: '--prose-width', note: 'Readable measure (default 65ch)' },
+      { name: '--bleed-width', note: 'Wide column for images/quotes/pre (default 85ch)' },
+    ],
+    combines: ['section', 'table', 'container'],
+    conflicts: [
+      'vui-bleed ↔ vui-bleed-full',
+      'bleed ↔ bleed-full',
+      'On an <article>, .vui-prose opts OUT of the panel plate — prose and panel are exclusive on one element',
+    ],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'stat-card',
+    name: 'Stat card',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'stat-card',
+    trigger: '.vui-stat-card — children are structural: <small> before the value = label, <strong>/<data> = value, anything after = sub (explicit parts .vui-stat-label / .vui-stat-value / .vui-stat-sub still work anywhere)',
+    helpers: [
+      { word: 'amber', kind: 'tone', note: 'Cyan is the default (no class)' },
+      { word: 'green', kind: 'tone' },
+      { word: 'red', kind: 'tone' },
+    ],
+    knobs: [],
+    combines: ['delta', 'sparkline', 'autogrid'],
+    conflicts: ['amber ↔ green ↔ red'],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'bars',
+    name: 'Bar chart',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'bars',
+    trigger: '.vui-bars (columns: .vui-bar › .vui-bar-value / .vui-bar-fill / .vui-bar-label)',
+    helpers: [
+      { word: 'amber', kind: 'tone', note: 'Cyan is the default (no class)' },
+      { word: 'green', kind: 'tone' },
+      { word: 'red', kind: 'tone' },
+    ],
+    knobs: [
+      { name: '--vui-bars-height', note: 'Track height (default 200px)' },
+      { name: '--v', note: 'On a .vui-bar: its height as a 0–1 fraction of the tallest bar' },
+    ],
+    combines: ['legend', 'panel'],
+    conflicts: ['amber ↔ green ↔ red'],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'leaderboard',
+    name: 'Leaderboard',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'leaderboard',
+    trigger: '<ol class="vui-leaderboard"> (rows: .vui-board-row › .vui-board-rank + .vui-board-main)',
+    helpers: [
+      { word: 'amber', kind: 'tone', note: 'Cyan is the default (no class)' },
+      { word: 'green', kind: 'tone' },
+      { word: 'red', kind: 'tone' },
+      { word: 'top', kind: 'state', note: 'On a .vui-board-rank: glow the leading ranks' },
+    ],
+    knobs: [
+      { name: '--v', note: 'On a .vui-board-bar: width as a 0–1 fraction of the top row' },
+    ],
+    combines: ['panel', 'avatar'],
+    conflicts: ['amber ↔ green ↔ red'],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'heatmap',
+    name: 'Heatmap',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'heatmap',
+    trigger: '.vui-heatmap (7-row grid; one cell per day, intensity via --level 0–4)',
+    helpers: [
+      { word: 'amber', kind: 'tone', note: 'Cyan is the default (no class)' },
+      { word: 'green', kind: 'tone' },
+      { word: 'red', kind: 'tone' },
+      { word: 'vui-cell-pad', kind: 'modifier', note: 'On a cell: transparent padding day (no data)' },
+    ],
+    knobs: [
+      { name: '--vui-cell', note: 'Cell size (default 13px)' },
+      { name: '--vui-cell-gap', note: 'Gap between cells (default 3px)' },
+      { name: '--level', note: 'On a cell: intensity 0–4 (fill + glow from one color-mix)' },
+    ],
+    combines: ['panel'],
+    conflicts: ['amber ↔ green ↔ red'],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'sparkline',
+    name: 'Sparkline',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'sparkline',
+    trigger: '<svg class="vui-sparkline"> (parts: .vui-spark-line / .vui-spark-area / .vui-spark-flat)',
+    helpers: [
+      { word: 'amber', kind: 'tone', note: 'Cyan is the default (no class)' },
+      { word: 'green', kind: 'tone' },
+      { word: 'red', kind: 'tone' },
+    ],
+    knobs: [],
+    combines: ['stat-card'],
+    conflicts: ['amber ↔ green ↔ red'],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'donut',
+    name: 'Donut / pie',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'donut',
+    trigger: '.vui-donut · .vui-donut-figure (wrap: .vui-donut + .vui-donut-center readout)',
+    helpers: [],
+    knobs: [
+      { name: '--vui-donut', note: 'The conic stop list: one `color 0 <end%>` per segment, cumulative' },
+      { name: '--vui-donut-size', note: 'Diameter (default 120px)' },
+      { name: '--vui-donut-hole', note: 'Inner radius; 0% = a full pie' },
+    ],
+    combines: ['legend'],
+    conflicts: [],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'delta',
+    name: 'Delta',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'delta',
+    trigger: '.vui-delta (on a <span>)',
+    helpers: [
+      { word: 'up', kind: 'state', note: 'Green + ▲' },
+      { word: 'down', kind: 'state', note: 'Red + ▼' },
+      { word: 'flat', kind: 'state', note: 'Muted + ─' },
+      { word: 'vui-delta-bare', kind: 'modifier', note: 'Drop the auto glyph, keep the tone' },
+    ],
+    knobs: [],
+    combines: ['stat-card', 'table'],
+    conflicts: ['down ↔ flat ↔ up'],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'legend',
+    name: 'Legend',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'stats',
+    live: 'bars',
+    trigger: '<ul class="vui-legend"> (each <li> carries its tone word)',
+    helpers: [
+      { word: 'amber', kind: 'tone', note: 'On an item; cyan is the default' },
+      { word: 'green', kind: 'tone', note: 'On an item' },
+      { word: 'red', kind: 'tone', note: 'On an item' },
+    ],
+    knobs: [],
+    combines: ['bars', 'donut'],
+    conflicts: [],
+    utilities: ['spacing'],
+  },
+  {
+    id: 'dev',
+    name: 'Dev linter overlay',
+    group: 'Extensions',
+    role: 'class',
+    doc: 'llms-extensions.txt',
+    ext: 'dev',
+    live: 'dev',
+    trigger: '[data-vui-lint] (stamped by vantaui-css/lint; plus pure-CSS checks for img-no-alt / empty link / empty button)',
+    helpers: [],
+    knobs: [],
+    combines: [],
+    conflicts: ['Development only — never ship dist/ext/dev.css (or the lint script) to production'],
+    utilities: [],
+  },
 ];
 
 /* ============================================================
@@ -984,6 +1205,54 @@ export const NESTINGS = [
     note: 'A .scroll wrapper scrolls any table that outgrows it, nowrap or not; a nowrap table MUST sit in one, or its single-line cells force page overflow.',
     refs: ['table'],
   },
+  {
+    markup: '<article> › <small> + <data> + footnote',
+    result: 'Stat card from core',
+    note: 'A direct <data> child turns the plate into a stat card: a <small> before it is the // label eyebrow, the <data> is the headline value, anything after is the footnote. Panel colour words set the tone. Same look as the stats add-on card, no add-on needed.',
+    refs: ['panel', 'stat-card'],
+  },
+  {
+    markup: '<form> › fields + <footer>',
+    result: 'Stacked form with an actions row',
+    note: 'A bare <form> stacks its fields with even rhythm; a closing <footer> is the end-aligned actions row. role="search" flips the form to an inline row instead.',
+    refs: ['forms', 'button'],
+  },
+  {
+    markup: '<fieldset> › <legend> + <label> choices',
+    result: 'Bordered choice group',
+    note: 'A <fieldset> is a hairline group box with its <legend> carved into the rim; a group of checkbox/radio labels packs tighter automatically (:has).',
+    refs: ['forms'],
+  },
+  {
+    markup: '<button aria-label> › lone <i>',
+    result: 'Square icon button — no class',
+    note: 'A button whose only element child is an icon and that carries an aria-label (the accessible name it needs anyway) squares up automatically. Icon + text stays a normal button in any order: <i> before, after, or both sides of the text.',
+    refs: ['button'],
+  },
+  {
+    markup: '<article class="vui-prose">',
+    result: 'Prose article — NOT a panel',
+    note: 'The .vui-prose class opts the <article> out of the chamfered plate and into the long-form measure. One element is either a panel or a prose flow, never both.',
+    refs: ['prose', 'panel'],
+  },
+  {
+    markup: '.vui-donut-figure › .vui-donut + .vui-donut-center',
+    result: 'Donut with a centred readout',
+    note: 'The figure stacks the ring and the readout in one grid cell, so the number sits in the hole.',
+    refs: ['donut'],
+  },
+  {
+    markup: '.vui-heatmap › <i style="--level: N">',
+    result: 'Contribution calendar',
+    note: 'Emit one cell per day in date order: cells fill 7 rows and flow into week columns automatically. Pad the first column with .vui-cell-pad cells to land day 1 on its weekday.',
+    refs: ['heatmap'],
+  },
+  {
+    markup: '.vui-bars › .vui-bar › .vui-bar-value + .vui-bar-fill + .vui-bar-label',
+    result: 'Bar chart column',
+    note: 'One .vui-bar per column; --v on it scales the fill against the tallest bar. Swap the columns for a single .vui-bars-empty for the no-data state.',
+    refs: ['bars'],
+  },
 ];
 
 /* ============================================================
@@ -1016,8 +1285,8 @@ export const UTILITIES = [
   },
   {
     id: 'position',
-    label: '.vui-relative · .vui-absolute · .vui-sticky',
-    note: 'Positioning scheme.',
+    label: '.vui-relative · .vui-absolute · .vui-fixed · .vui-sticky · .vui-pin · .vui-pin-{top,bottom,start,end} · .vui-z-{1,10,100}',
+    note: 'Positioning scheme, edge pins (logical: top/bottom = block, start/end = inline; .vui-pin = inset 0) and a small z-index scale. .vui-relative on the parent anchors a .vui-absolute child.',
     appliesTo: ALL_GROUPS,
   },
   {

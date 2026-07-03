@@ -82,25 +82,25 @@ A vocabulary of small chart widgets in the HUD style. Every widget is pure CSS; 
 
 ## Stat card (`vui-stat-card`)
 
-A single headline metric on a chamfered, standalone plate (no core panel needed).
+A single headline metric on a chamfered, standalone plate (no core panel needed). The children are structure-driven — plain elements land in place: a `<small>` before the value is the label, `<strong>` (or `<data>`) is the value, anything after the value is the sub note.
 
 ```html
 <div class="vui-stat-card cyan">
-  <small class="vui-stat-label">Notes today</small>
-  <strong class="vui-stat-value">1,284</strong>
-  <span class="vui-stat-sub">+12 vs. yesterday</span>
+  <small>Notes today</small>
+  <strong>1,284</strong>
+  <span>+12 vs. yesterday</span>
 </div>
 ```
 
-The tone word sets the value's glow, the value is readout-sized, and the label renders as a `//` system eyebrow. Lay several out in a `vui-autogrid`.
+The tone word sets the value's glow, the value is readout-sized, and the label renders as a `//` system eyebrow. Lay several out in a `vui-autogrid`. The explicit child classes (`vui-stat-label` / `vui-stat-value` / `vui-stat-sub`) still work and also apply the same parts anywhere OUTSIDE a card. (Core alone gets the same look from a bare `<article>` with a `<data>` child — see the data file; this widget is the free-floating version.)
 
 ```js
 // stats: [{label, value, sub, tone}]
 const card = ({label, value, sub, tone = 'cyan'}) => `
   <div class="vui-stat-card ${tone}">
-    <small class="vui-stat-label">${label}</small>
-    <strong class="vui-stat-value">${value.toLocaleString()}</strong>
-    <span class="vui-stat-sub">${sub}</span>
+    <small>${label}</small>
+    <strong>${value.toLocaleString()}</strong>
+    <span>${sub}</span>
   </div>`;
 grid.innerHTML = stats.map(card).join('');
 ```

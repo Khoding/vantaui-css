@@ -160,7 +160,7 @@ Spacing index N → `--space-N`. Scale: 0=0, 1=2px, 2=4px, 3=8px, 4=12px, 5=16px
 
 - **Display**: `vui-block` `vui-inline-block` `vui-inline` `vui-flex` `vui-inline-flex` `vui-grid-d` `vui-contents` `vui-hidden` `vui-sr-only`.
 - **Flex/grid behaviour**: `vui-flex-row` `vui-flex-col` `vui-wrap` `vui-nowrap` `vui-flex-1` `vui-grow` `vui-shrink-0`; `vui-items-{start,center,end,stretch,baseline}`; `vui-justify-{start,center,end,between,around}`.
-- **Position/sizing**: `vui-relative` `vui-absolute` `vui-sticky` `vui-w-full` `vui-h-full` `vui-w-auto` `vui-min-w-0` `vui-overflow-auto` `vui-overflow-hidden`.
+- **Position/sizing**: `vui-relative` `vui-absolute` `vui-fixed` `vui-sticky` `vui-w-full` `vui-h-full` `vui-w-auto` `vui-min-w-0` `vui-overflow-auto` `vui-overflow-hidden`. Edge pins for a positioned element (logical): `vui-pin-top`/`vui-pin-bottom` (block) · `vui-pin-start`/`vui-pin-end` (inline) · `vui-pin` (inset 0, cover the parent). Stacking: `vui-z-1` `vui-z-10` `vui-z-100`. Idiom: `vui-relative` on the parent anchors a `vui-absolute` + pins child.
 - **Gap**: `vui-gap-0…vui-gap-8`.
 - **Padding**: `vui-p-0…8` (all), `vui-pi-{0,2..8}` (inline), `vui-pb-{0,2..8}` (block).
 - **Margin**: `vui-m-{0,2,3,4,5,6}` `vui-m-auto` `vui-mi-auto`; `vui-mb-{0,2..8}` (block); `vui-mbe-{3,4,5,6}` (block-end only).
@@ -312,17 +312,18 @@ A `<div role="toolbar">` (or `.toolbar`) is a chamfered control track holding bu
 
 ## Buttons
 
-A bare `<button>` is a chamfered outline control; `type="submit"` auto-promotes to filled primary. Style other elements as a button with `.button`. Tune with one word:
+A bare `<button>` is a chamfered outline control; `type="submit"` auto-promotes to filled primary. Style other elements as a button with `.button`. Icon + text just works in any order — `<i>` before, after, or both sides of the text (DOM order decides). Tune with one word:
 
 - **Variant**: `fill` · `ghost`. **Tones**: `amber` · `danger` (red) · `secure` (green); default cyan. **Sizes**: `small` · `large`. **Width**: `block`.
-- **Icon-only**: `.icon` → 38px square (also `icon small` 30px, `icon large` 46px). Icon + text just works without `.icon`. `aria-pressed="true"` lights an icon toggle.
+- **Icon-only**: 38px square (with `small` 30px, `large` 46px). Automatic — a button whose only element child is an icon (`<i>`/`<svg>`/`<img>`) and that carries an `aria-label` (the accessible name it needs anyway) squares up with no class; `.icon` stays as the explicit opt-in. A button with visible text must not carry `aria-label` (WCAG label-in-name); to keep the full shape with a lone icon, add visible or `.vui-sr-only` text. `aria-pressed="true"` lights an icon toggle.
 
 ```html
 <button>Override</button>
 <button type="submit">Authorize</button>
 <button class="danger">Abort</button>
 <button><i>save</i> Save</button>
-<button class="icon"><i>close</i></button>
+<button>Next <i>arrow_forward</i></button>
+<button aria-label="Close"><i>close</i></button>  <!-- square icon-only, zero class -->
 <a class="button ghost" href="/docs">Docs</a>
 ```
 
@@ -343,6 +344,29 @@ A `<label>` wrapping a text control stacks: leading `<span>` = uppercase label, 
   <small>Letters, numbers, dash.</small>
 </label>
 <label><input type="checkbox" /> Enable telemetry</label>
+```
+
+## Form structure (zero-class)
+
+A bare `<form>` stacks its fields in a column with even rhythm. `<form role="search">` lays out as an inline row instead (field + button). A `<fieldset>` is a bordered group with its `<legend>` carved into the rim as the uppercase group label; a choice group (checkbox/radio labels) packs tighter automatically (`.rating`/`.segmented` fieldsets are excluded). A `<footer>` closing a form is the end-aligned actions row. `<output>` is a live mono readout in the accent colour. A direct child button keeps its natural size (use `block` to stretch). Two fields share a row wrapped in a `.vui-row`. Header/nav forms are owned by the header styles (the inline search box), not these.
+
+```html
+<form>
+  <label><span>Operator</span><input /></label>
+  <fieldset>
+    <legend>Channel</legend>
+    <label><input type="radio" name="ch" checked /> Alpha</label>
+    <label><input type="radio" name="ch" /> Beacon</label>
+  </fieldset>
+  <footer>
+    <button type="button" class="ghost">Cancel</button>
+    <button type="submit">Transmit</button>
+  </footer>
+</form>
+<form role="search">
+  <input type="search" placeholder="Search sectors…" aria-label="Search" />
+  <button aria-label="Search"><i>search</i></button>
+</form>
 ```
 
 ## Checkbox, radio, switch, range
@@ -389,6 +413,16 @@ A bare `<article>` is a chamfered plate; an inner `<header>`/`<footer>` auto-div
 ```
 
 (`<article class="vui-prose">` opts out of panel styling into the prose layout.)
+
+**Structural stat**: an `<article>` holding a direct `<data>` child reads as a stat card, all structure and no classes — a `<small>` before the `<data>` is the label eyebrow (tone-colored `//` prefix), the `<data>` is the headline HUD value (glowing in the panel tone), anything after it is the mono footnote. Panel color words set the tone; other panel helpers still apply. Same look as the stats add-on's `vui-stat-card`, zero add-on.
+
+```html
+<article class="green">
+  <small>Uptime</small>
+  <data value="99.98">99.98%</data>
+  <small>30-day rolling</small>
+</article>
+```
 
 ## Table
 
@@ -714,7 +748,7 @@ Plain HTML: link `dist/ext/prose.css` / `dist/ext/stats.css` (or `.min.css`) aft
 
 ## Dev linter (`vantaui-css/dev` + `vantaui-css/lint`)
 
-A DEVELOPMENT-ONLY mistake-spotter; never ship it to production. It flags bad HTML/a11y (two `<h1>`, a skipped heading level h2 → h4, an `<img>` with no alt, a `[role="tab"]` outside a `[role="tablist"]`) and VantaUI helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost`, `raised inset`). Two halves share one visual language: `vantaui-css/dev` (CSS) outlines + labels any element carrying `data-vui-lint="<message>"` (authoring into the `vui.ext` layer, no `!important`) and does a few pure-CSS static checks itself (`<img>` with no alt, empty link/button); `vantaui-css/lint` (JS) walks the DOM, stamps `data-vui-lint` on offenders, and `console.warn`s each. The conflict rules are generated from the catalog (`docs/compat-data.js`) so they never drift. Nothing auto-runs and nothing is added to core `init()`; opt in only in dev: `import {lint} from 'vantaui-css/lint'; lint(document, {observe:true})`. `lint()` returns `{node, message}[]`; `clear()` removes markers; `stop()` ends observe mode. It points at the rendered node, not a `.vue`/`.jsx` source line (a runtime DOM linter cannot, by design).
+A DEVELOPMENT-ONLY mistake-spotter; never ship it to production. It flags bad HTML/a11y (two `<h1>`, a skipped heading level h2 → h4, an `<img>` with no alt, a `[role="tab"]` outside a `[role="tablist"]`, an icon-only button with no accessible name, a button carrying BOTH visible text and an `aria-label` — assistive tech reads only the label and VantaUI squares the button) and VantaUI helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost`, `raised inset`). Two halves share one visual language: `vantaui-css/dev` (CSS) outlines + labels any element carrying `data-vui-lint="<message>"` (authoring into the `vui.ext` layer, no `!important`) and does a few pure-CSS static checks itself (`<img>` with no alt, empty link/button); `vantaui-css/lint` (JS) walks the DOM, stamps `data-vui-lint` on offenders, and `console.warn`s each. The conflict rules are generated from the catalog (`docs/compat-data.js`) so they never drift. Nothing auto-runs and nothing is added to core `init()`; opt in only in dev: `import {lint} from 'vantaui-css/lint'; lint(document, {observe:true})`. `lint()` returns `{node, message}[]`; `clear()` removes markers; `stop()` ends observe mode. It points at the rendered node, not a `.vue`/`.jsx` source line (a runtime DOM linter cannot, by design).
 
 ## VantaProse (`vantaui-css/prose`)
 
@@ -724,7 +758,7 @@ The `vui-prose` long-form layout: a grid that centers text to a readable measure
 
 Small chart widgets in the HUD style. Tone any with a color word: cyan (default) · amber · green · red. All classes use the `vui-` prefix.
 
-- **Stat card** (`vui-stat-card`): a headline metric on a standalone chamfered plate. Children: `vui-stat-label` (a `//` system eyebrow), `vui-stat-value` (readout-sized, glows in the tone), `vui-stat-sub`.
+- **Stat card** (`vui-stat-card`): a headline metric on a standalone chamfered plate. Children are structure-driven: a `<small>` before the value is the label (a `//` system eyebrow), `<strong>` (or `<data>`) is the value (readout-sized, glows in the tone), anything after the value is the sub note. The explicit child classes (`vui-stat-label` / `vui-stat-value` / `vui-stat-sub`) still work and also apply the same parts outside a card. (Core alone gets the same look from a bare `<article>` with a `<data>` child — see the panel section.)
 - **Bar chart** (`vui-bars`): vertical bars. Each `vui-bar` sets `--v` (height as a 0–1 fraction of the max); children `vui-bar-value`, `vui-bar-fill`, `vui-bar-label`. Track height via `--vui-bars-height`. Empty state: `vui-bars-empty`.
 - **Leaderboard** (`vui-leaderboard`, an `<ol>`): ranked `vui-board-row`s. Each holds `vui-board-rank` (add `top` to glow), `vui-board-main` > `vui-board-head` (`vui-board-name` + `vui-board-count`) and a `vui-board-bar` whose `--v` is width as a 0–1 fraction.
 - **Activity heatmap** (`vui-heatmap`): a GitHub-style calendar. Emit one `<i style="--level: 0..4">` per day; 7 rows flow into week columns automatically. A single `color-mix` scales fill and glow by `--level`. Empty pad cells: `vui-cell-pad`. Optional `vui-heatmap-legend` with `vui-heat-swatch` samples. Recipe: map `count` to a level (`count===0 ? 0 : Math.ceil(count/max*4)`), pad the first week so day 1 lands on its weekday, emit cells in date order; wrap in an `overflow-x:auto` scroller for a full year.

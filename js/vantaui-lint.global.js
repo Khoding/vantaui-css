@@ -7,12 +7,15 @@
     ["amber", "cyan", "green", "neutral", "red"],
     ["amber", "cyan", "green", "red"],
     ["amber", "danger", "secure"],
+    ["amber", "green", "red"],
+    ["bleed", "bleed-full"],
     ["bottom", "left", "right"],
     ["busy", "idle", "offline", "online"],
     ["circle", "text"],
     ["columns", "status"],
     ["compact", "relaxed"],
     ["dim", "vivid"],
+    ["down", "flat", "up"],
     ["fill", "ghost"],
     ["flat", "inset", "raised", "stage"],
     ["float", "glow"],
@@ -21,6 +24,7 @@
     ["info", "secure", "threat", "warn"],
     ["large", "small"],
     ["left", "right"],
+    ["vui-bleed", "vui-bleed-full"],
     ["vui-container--fluid", "vui-container--narrow"],
     ["vui-dot--cyan", "vui-dot--threat", "vui-dot--warn"]
   ];
@@ -62,6 +66,17 @@
     q('[role="tab"]').forEach((t) => {
       if (!t.closest('[role="tablist"]')) {
         flag(t, '[role="tab"] is not inside a [role="tablist"].', found);
+      }
+    });
+    q(".vui button:not(nav button), .vui .button:not(nav .button)").forEach((b) => {
+      const els = b.children;
+      if (els.length !== 1 || !/^(I|SVG|IMG)$/i.test(els[0].tagName)) return;
+      const text = Array.from(b.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim();
+      const label = b.getAttribute("aria-label");
+      if (!text && !label && !b.getAttribute("aria-labelledby")) {
+        flag(b, "Icon-only button has no accessible name \u2014 add aria-label (which also triggers the square icon style).", found);
+      } else if (text && label) {
+        flag(b, "Button has visible text AND aria-label \u2014 assistive tech reads only the label, and VantaUI squares it. Drop the aria-label, or move the text into a .vui-sr-only span.", found);
       }
     });
     q("[class]").forEach((node) => {

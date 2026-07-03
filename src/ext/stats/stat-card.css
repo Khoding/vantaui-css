@@ -1,13 +1,20 @@
 /* ============================================================
    Stat card: a single headline metric on a chamfered plate.
+   The children are structure-driven — plain elements land in place:
      <div class="vui-stat-card cyan">
-       <small class="vui-stat-label">Notes today</small>
-       <strong class="vui-stat-value">1,284</strong>
-       <span class="vui-stat-sub">+12 vs. yesterday</span>
+       <small>Notes today</small>
+       <strong>1,284</strong>
+       <span>+12 vs. yesterday</span>
      </div>
+   A <small> before the value is the label; <strong> (or <data>) is the
+   value; anything after the value is the sub note. The explicit child
+   classes (.vui-stat-label / .vui-stat-value / .vui-stat-sub) still work
+   anywhere, including outside the card.
    Tone (cyan default · amber · green · red) sets the value glow.
    Standalone surface (chamfer via clip-path, corner-shape where supported),
-   so it needs no core panel underneath.
+   so it needs no core panel underneath. (Core alone gets the same look
+   from a bare <article> with a <data> child; this widget is the
+   free-floating version with the explicit knobs.)
    ============================================================ */
 
 :where(.vui-stat-card) {
@@ -35,7 +42,7 @@
 }
 
 /* Label reads as a system eyebrow: a tone-colored `//` prefix, like vui-eyebrow. */
-:where(.vui-stat-label) {
+:where(.vui-stat-label, .vui-stat-card > small:has(~ :is(strong, data))) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -46,13 +53,13 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
-:where(.vui-stat-label)::before {
+:where(.vui-stat-label, .vui-stat-card > small:has(~ :is(strong, data)))::before {
   content: '//';
   letter-spacing: 0;
   color: var(--_c, var(--accent));
 }
 
-:where(.vui-stat-value) {
+:where(.vui-stat-value, .vui-stat-card > :is(strong, data)) {
   font-family: var(--font-hud);
   font-size: var(--fs-3xl);
   font-weight: var(--fw-bold);
@@ -62,7 +69,7 @@
   text-shadow: 0 0 12px color-mix(in srgb, var(--_c) 45%, transparent);
 }
 
-:where(.vui-stat-sub) {
+:where(.vui-stat-sub, .vui-stat-card > :is(strong, data) ~ :is(span, small)) {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text-muted);

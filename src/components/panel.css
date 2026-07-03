@@ -2,7 +2,10 @@
    Panels / surfaces (semantic, zero-class)
    A bare <article> is a chamfered plate. A <header>/<footer> inside it
    auto-spans edge-to-edge with a hairline divider (detected via :has,
-   laid out with negative margins). Tune the surface with one word:
+   laid out with negative margins). An <article> holding a direct <data>
+   child reads as a stat card: <small> label, <data> headline value,
+   trailing footnote (all structural, no classes). Tune the surface with
+   one word:
      raised · inset · flat · stage · glow · notch · brackets
    Tint with a color word: cyan · amber · red · green
    Combine freely: "amber glow", "green raised", "red notch brackets".
@@ -196,6 +199,52 @@
   box-shadow:
     var(--shadow-panel),
     0 0 24px -6px var(--_glow);
+}
+
+/* ---- Structural stat: a panel whose value is a <data> element ----
+   Write plain HTML, get the stat-card look with no add-on and no classes:
+     <article>
+       <small>Notes today</small>
+       <data value="1284">1,284</data>
+       <small>+12 vs. yesterday</small>
+     </article>
+   A <small> BEFORE the <data> is the label eyebrow (tone-colored `//`
+   prefix); anything after it is the footnote. Tones follow the panel
+   color words (cyan default · amber · red · green) via --_c. */
+:where(.vui article:has(> data)) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+:where(.vui article > data) {
+  color: var(--_c, var(--accent));
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-3xl);
+  line-height: 1;
+  font-family: var(--font-hud);
+  letter-spacing: var(--ls-wide);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--_c, var(--accent)) 45%, transparent);
+}
+:where(.vui article > small:has(~ data)) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+:where(.vui article > small:has(~ data))::before {
+  content: '//';
+  letter-spacing: 0;
+  color: var(--_c, var(--accent));
+}
+:where(.vui article > data ~ :is(small, span)) {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
 }
 
 /* ---- Linked / tappable panel ---- */

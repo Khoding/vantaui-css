@@ -20,6 +20,18 @@ body {
   max-inline-size: 1080px;
 }
 
+/* ---------- Page tools toolbar ----------
+   Page-specific controls (geometry toggle, page CTAs) live in a real
+   `role="toolbar"` bar the framework styles; the header keeps only the
+   shared nav + repo link. The builder is the exception: its tools stay in
+   the header so a toolbar strip never eats canvas space. */
+.doc-toolbar {
+  position: sticky;
+  inset-block-start: var(--frame-header-h);
+  z-index: 2;
+  margin-block-end: var(--space-6);
+}
+
 /* ---------- Hero ---------- */
 .doc-hero {
   position: relative;
