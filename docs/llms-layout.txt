@@ -53,7 +53,7 @@ Reach for these first; the atomic flex utilities below are the escape hatch.
 
 ## Auto grid (zero-config, responsive — prefer this)
 
-The recommended default for responsive grids. Breakpoint-free and overflow-proof: columns flow from a single `--vui-min` track size and collapse to one full-width column on narrow screens, so it can never force a min-width overflow. Reach for it before the 12-column grid — most layouts (card walls, panel pairs, stat strips) need no column counting at all.
+The recommended default for responsive grids. Breakpoint-free and overflow-proof: columns flow from a single `--vui-min` track size and collapse to one full-width column on narrow screens, so it can never force a min-width overflow. Reach for it before the 12-column grid — most layouts (card walls, panel pairs, stat strips) need no column counting at all. It is already **container-intrinsic**: the columns track the width of the auto grid's own box (its parent), not the viewport, so a card wall reflows correctly inside a narrow sidebar without any query.
 
 - `vui-autogrid`: cards flow and wrap; control the min track with `style="--vui-min: 16rem"`. Add `vui-autogrid--fit` to stretch the last (partial) row to fill.
 
@@ -80,6 +80,8 @@ It is overflow-proof: 12 fixed tracks would otherwise impose a hard min width fr
 
 - `vui-until-{s,m,l,xl}`: hidden at or above the breakpoint.
 - `vui-from-{s,m,l,xl}`: hidden below the breakpoint.
+
+> **Container queries?** VantaUI ships no container-query helpers, on purpose (like BeerCSS): a component's own adaptive layout is too case-by-case for a canned class. `vui-autogrid` already tracks its container's width intrinsically, which covers the common "responsive without breakpoints" need. For a component that must reshape by its container, write your own: mark the parent `style="container-type: inline-size"` and add an `@container (min-width: …) { … }` rule tuned to that component.
 
 ## Utility classes (all `vui-` prefixed)
 

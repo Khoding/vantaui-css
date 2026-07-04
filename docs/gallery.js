@@ -3176,6 +3176,175 @@
     });
   }
 
+  /* quick-jump search: a field in the floating dock that filters the page's
+     sections by title/blurb and scrolls to the pick. Keyboard: type to filter,
+     Up/Down to move, Enter to jump, Esc to dismiss; "/" focuses the field. */
+  function wireSearch() {
+    var input = document.getElementById('doc-search-input');
+    var results = document.getElementById('doc-search-results');
+    if (!input || !results) return;
+    var toolbar = input.closest('[role="toolbar"]');
+
+    var isExtPage = document.body.dataset.docPage === 'extensions';
+    var strip = function (html) {
+      return String(html || '')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&[^;]+;/g, ' ');
+    };
+    var items = SECTIONS.filter(function (sec) {
+      return (sec.group === 'Extensions') === isExtPage;
+    }).map(function (sec) {
+      var title = strip(sec.title).trim();
+      return {
+        id: sec.id,
+        title: title,
+        group: sec.group,
+        hay: (title + ' ' + sec.group + ' ' + strip(sec.blurb)).toLowerCase(),
+      };
+    });
+
+    var matches = [];
+    var active = -1;
+
+    function place() {
+      if (!toolbar) return;
+      var r = toolbar.getBoundingClientRect();
+      results.style.insetInlineStart = r.left + 'px';
+      results.style.inlineSize = r.width + 'px';
+      results.style.insetBlockEnd = window.innerHeight - r.top + 8 + 'px';
+    }
+
+    function close() {
+      results.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+    }
+
+    function mark(title, q) {
+      var i = title.toLowerCase().indexOf(q);
+      if (i === -1) return title;
+      var esc = function (s) {
+        return s.replace(/[&<>]/g, function (c) {
+          return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c];
+        });
+      };
+      return (
+        esc(title.slice(0, i)) +
+        '<mark>' +
+        esc(title.slice(i, i + q.length)) +
+        '</mark>' +
+        esc(title.slice(i + q.length))
+      );
+    }
+
+    function open(raw) {
+      var q = raw.trim().toLowerCase();
+      if (!q) return close();
+      matches = items
+        .filter(function (it) {
+          return it.hay.indexOf(q) !== -1;
+        })
+        .slice(0, 8);
+      if (!matches.length) {
+        results.innerHTML = '<li class="doc-search__empty">No matching section</li>';
+      } else {
+        results.innerHTML = matches
+          .map(function (m, i) {
+            return (
+              '<li class="doc-search__opt" role="option" id="doc-search-opt-' +
+              i +
+              '" data-target="' +
+              m.id +
+              '"><span class="doc-search__opt-title">' +
+              mark(m.title, q) +
+              '</span><span class="doc-search__opt-group">' +
+              m.group +
+              '</span></li>'
+            );
+          })
+          .join('');
+      }
+      active = -1;
+      results.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      place();
+    }
+
+    function setActive(i) {
+      var opts = results.querySelectorAll('.doc-search__opt');
+      if (!opts.length) return;
+      active = (i + opts.length) % opts.length;
+      opts.forEach(function (o, n) {
+        o.classList.toggle('is-active', n === active);
+      });
+      input.setAttribute('aria-activedescendant', 'doc-search-opt-' + active);
+      opts[active].scrollIntoView({block: 'nearest'});
+    }
+
+    function go(id) {
+      var target = document.getElementById(id);
+      if (!target) return;
+      close();
+      input.value = '';
+      input.blur();
+      history.replaceState(null, '', '#' + id);
+      target.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }
+
+    input.addEventListener('input', function () {
+      open(input.value);
+    });
+    input.addEventListener('focus', function () {
+      if (input.value.trim()) open(input.value);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        results.hidden ? open(input.value) : setActive(active + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(active - 1);
+      } else if (e.key === 'Enter') {
+        if (!results.hidden && matches.length) {
+          e.preventDefault();
+          go(matches[active === -1 ? 0 : active].id);
+        }
+      } else if (e.key === 'Escape') {
+        if (!results.hidden) {
+          e.preventDefault();
+          close();
+        } else {
+          input.value = '';
+        }
+      }
+    });
+
+    results.addEventListener('mousedown', function (e) {
+      var opt = e.target.closest('.doc-search__opt');
+      if (!opt) return;
+      e.preventDefault();
+      go(opt.dataset.target);
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!results.hidden && !e.target.closest('.doc-search, #doc-search-results')) close();
+    });
+    window.addEventListener('resize', function () {
+      if (!results.hidden) place();
+    });
+
+    // "/" focuses the field from anywhere outside a text control
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var a = document.activeElement;
+      if (a === input || (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)))
+        return;
+      e.preventDefault();
+      input.focus();
+    });
+  }
+
   /* geometry switch: flip the whole docs between the corner-shape engine and
      the clip-path fallback by toggling .vui-clip on <body> (persisted). */
   function wireGeometry() {
@@ -3210,6 +3379,7 @@
     render();
     wireCopy();
     wireSpy();
+    wireSearch();
     wireGeometry();
     if (window.vui && window.vui.init) window.vui.init(document);
   }

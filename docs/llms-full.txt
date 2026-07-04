@@ -136,7 +136,7 @@ A bare `<section>` is a titled **zone**: leading hairline divider, generous bloc
 
 ## Auto grid (prefer this)
 
-`vui-autogrid` (+ `vui-autogrid--fit`); control min track with `style="--vui-min: 16rem"`. The recommended default for responsive grids: breakpoint-free and overflow-proof (columns flow from `--vui-min`, collapse to one full-width column on narrow screens). Reach for it before the 12-column grid.
+`vui-autogrid` (+ `vui-autogrid--fit`); control min track with `style="--vui-min: 16rem"`. The recommended default for responsive grids: breakpoint-free and overflow-proof (columns flow from `--vui-min`, collapse to one full-width column on narrow screens). Reach for it before the 12-column grid. Already container-intrinsic: columns track the auto grid's own box (its parent), not the viewport, so a card wall reflows inside a narrow sidebar with no query.
 
 ## 12-column grid (escape hatch for asymmetric layouts)
 
@@ -155,6 +155,8 @@ Overflow-proof: the column gap is a collapsing token `--vui-grid-col-gap` (defau
 ## Show / hide (hide-only, preserves natural display)
 
 `vui-until-{s,m,l,xl}` (hide at/above the bp) · `vui-from-{s,m,l,xl}` (hide below the bp).
+
+**No container-query helpers** (by design, like BeerCSS): a component's adaptive layout is too case-by-case for a canned class, and `vui-autogrid` already tracks its container's width intrinsically for the common case. For a component that must reshape by its container, roll your own: `style="container-type: inline-size"` on the parent + an `@container (min-width: …) { … }` rule tuned to it.
 
 ## Utility classes (all `vui-` prefixed)
 
@@ -306,7 +308,7 @@ A `[role="tablist"]` of `[role="tab"]` buttons; active tab read from `aria-selec
 
 ## Toolbar
 
-A `<div role="toolbar">` (or `.toolbar`) is a chamfered control track holding buttons, button groups (`<menu class="group">`), segmented controls, an `<hr>` separator, a `.max` spacer, and short `<span>`/`<small>` labels. JS `toolbars()` gives it roving-tabindex keyboard nav. `.vertical` stands it on end.
+A `<div role="toolbar">` (or `.toolbar`) is a chamfered control track holding buttons, button groups (`<menu class="group">`), segmented controls, an `<hr>` separator, a `.max` spacer, and short `<span>`/`<small>` labels. JS `toolbars()` gives it roving-tabindex keyboard nav. `.vertical` stands it on end. `.floating` pins it to the bottom of the viewport as a centered dock hovering above content (`z-index: 30`, raised shadow); give the page a matching `padding-block-end` so content is not hidden under it.
 
 ---
 

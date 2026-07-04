@@ -156,12 +156,11 @@ export const COMPONENTS = [
     role: 'wrapper',
     doc: 'llms-layout.txt',
     live: 'grid',
-    trigger: '.vui-grid (children .vui-s1…s12 / m / l / xl)',
+    trigger: '.vui-grid (children .vui-s1…s12 / m / l)',
     helpers: [
       {word: 'vui-s1…s12', kind: 'layout', note: 'Span at the smallest breakpoint'},
       {word: 'vui-m1…m12', kind: 'layout', note: 'Span from m (48rem) up'},
       {word: 'vui-l1…l12', kind: 'layout', note: 'Span from l (64rem) up'},
-      {word: 'vui-xl1…xl12', kind: 'layout', note: 'Span from xl (80rem) up'},
     ],
     knobs: [
       {
@@ -962,6 +961,7 @@ export const COMPONENTS = [
     helpers: [
       {word: 'vertical', kind: 'layout', note: 'Stand it on end'},
       {word: 'max', kind: 'layout', note: 'On a child: flexible spacer'},
+      {word: 'floating', kind: 'layout', note: 'Pin it to the bottom of the viewport as a centered floating dock (z-index 30)'},
     ],
     knobs: [],
     combines: ['button', 'segmented', 'menu'],

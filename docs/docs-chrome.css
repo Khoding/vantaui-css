@@ -20,48 +20,111 @@ body {
   max-inline-size: 1080px;
 }
 
-/* ---------- Page tools toolbar ----------
-   Page-specific controls (geometry toggle, page CTAs) live in a real
-   `role="toolbar"` bar the framework styles; the header keeps only the
-   shared nav + repo link. The builder is the exception: its tools stay in
-   the header so a toolbar strip never eats canvas space. */
-.doc-toolbar {
-  position: sticky;
-  inset-block-start: var(--frame-header-h);
-  z-index: 2;
-  margin-block-end: var(--space-6);
+/* ---------- Floating-toolbar search ----------
+   A quick-jump field pinned in the floating dock. The results listbox is a
+   sibling of the toolbar (never a child) so the toolbar's clip-path can't clip
+   it; JS positions it fixed, just above the dock, aligned to the toolbar. */
+.doc-search {
+  inline-size: clamp(9rem, 34vw, 15rem);
+  margin-inline-end: 4px;
+  padding-block: 8px;
+  font-size: var(--fs-xs);
+}
+
+.doc-search__results {
+  z-index: 31;
+  position: fixed;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--surface-panel);
+  background-image: var(--scanlines);
+  box-shadow: var(--shadow-raised);
+  clip-path: var(--clip-notch);
+  --bevel-sm: 8px;
+}
+
+/* Kill the framework's list-marker chevron (::before) on the result rows. */
+.doc-search__opt::before,
+.doc-search__empty::before {
+  content: none;
+}
+
+.doc-search__opt {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 12px;
+  padding-block: 8px;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.doc-search__opt.is-active,
+.doc-search__opt:hover {
+  background-color: var(--surface-panel-2);
+  color: var(--text-primary);
+}
+
+.doc-search__opt-title {
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+}
+
+.doc-search__opt-title mark {
+  background: transparent;
+  color: var(--cyan-400);
+}
+
+.doc-search__opt-group {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+
+.doc-search__empty {
+  padding-inline: 12px;
+  padding-block: 10px;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
 }
 
 /* ---------- Hero ---------- */
 .doc-hero {
   position: relative;
+  padding: clamp(var(--space-8), 6vw, var(--space-11)) clamp(var(--space-6), 5vw, var(--space-8))
+    clamp(var(--space-7), 5vw, var(--space-10));
   overflow: hidden;
-  padding: clamp(var(--space-8), 6vw, var(--space-11)) clamp(var(--space-6), 5vw, var(--space-8)) clamp(var(--space-7), 5vw, var(--space-10));
   border: 1px solid var(--hairline);
   --bevel-md: 16px;
   /* shape from the .vui-chamfer class in markup */
   margin-block-end: var(--space-9);
-  background-color: var(--bg-void);
   background-image: var(--grid-fine);
   background-size: var(--grid-fine-size);
+  background-color: var(--bg-void);
 }
 
 .doc-hero::after {
-  content: "";
   position: absolute;
   inset: 0;
   background: var(--vignette);
+  content: '';
   pointer-events: none;
 }
 
 .doc-hero__in {
-  position: relative;
   z-index: 1;
+  position: relative;
 }
 
 .doc-hero h1 {
-  font-size: var(--fs-5xl);
   margin: 0 0 16px;
+  font-size: var(--fs-5xl);
   text-wrap: balance;
 }
 
@@ -72,16 +135,16 @@ body {
 
 .doc-hero p {
   max-inline-size: 56ch;
-  font-size: var(--fs-md);
-  color: var(--text-secondary);
   margin: 0 0 24px;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
   text-wrap: pretty;
 }
 
 .doc-hero__meta {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* ---------- Sections ----------
@@ -119,16 +182,16 @@ body {
 .doc-example {
   margin-block-end: var(--space-6);
   padding: 0;
-  border: 1px solid var(--hairline);
   overflow: hidden;
+  border: 1px solid var(--hairline);
 }
 
 .doc-demo {
-  padding: clamp(var(--space-5), 3vw, var(--space-7));
   display: flex;
   flex-direction: column;
-  gap: 14px;
   align-items: flex-start;
+  padding: clamp(var(--space-5), 3vw, var(--space-7));
+  gap: 14px;
 }
 
 .doc-demo > * {
@@ -161,8 +224,8 @@ body {
 }
 
 .doc-demo--frame {
-  padding: 0;
   display: block;
+  padding: 0;
 }
 
 .doc-demo--frame .vui {
@@ -176,27 +239,27 @@ body {
 }
 
 .doc-code pre {
+  max-block-size: 360px;
   margin: 0;
+  overflow: auto;
   border: 0;
-  clip-path: none;
   border-radius: 0;
   background: var(--ink-1000);
-  max-block-size: 360px;
-  overflow: auto;
+  clip-path: none;
 }
 
 /* Inline copy button: the framework's `button.icon small` supplies the
    square notched control + hover; we only place it and tint when copied. */
 .doc-copy {
+  z-index: 2;
   position: absolute;
   inset-block-start: 10px;
   inset-inline-end: 10px;
-  z-index: 2;
 }
 
 .doc-copy.is-copied {
-  color: var(--green-500);
   border-color: var(--green-500);
+  color: var(--green-500);
 }
 
 /* ---------- Syntax highlight (tactical palette) ---------- */
@@ -232,13 +295,13 @@ body {
 
 /* ---------- Token galleries ---------- */
 .doc-tok-h {
-  font-family: var(--font-display);
-  font-size: 11px;
+  margin: var(--space-6) 0 10px;
+  color: var(--text-muted);
   font-weight: 600;
+  font-size: 11px;
+  font-family: var(--font-display);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-muted);
-  margin: var(--space-6) 0 10px;
 }
 
 .doc-tokens .doc-tok-h:first-child {
@@ -252,26 +315,26 @@ body {
 }
 
 .doc-swatch {
-  block-size: 72px;
-  border: 1px solid var(--hairline);
   display: flex;
   align-items: flex-end;
+  block-size: 72px;
   padding: 8px;
+  border: 1px solid var(--hairline);
   --bevel-md: 7px;
   /* shape from the .vui-chamfer class in markup */
 }
 
 .doc-swatch__name {
-  font-family: var(--font-mono);
   font-size: 10px;
+  font-family: var(--font-mono);
   letter-spacing: 0.02em;
 }
 
 .doc-spaces {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   margin-block-end: var(--space-7);
+  gap: 6px;
 }
 
 .doc-space {
@@ -281,35 +344,35 @@ body {
 }
 
 .doc-space__bar {
+  flex: none;
   block-size: 14px;
   background: var(--cyan-400);
   box-shadow: var(--glow-cyan-sm);
-  flex: none;
 }
 
 .doc-space__tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
   color: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-mono);
 }
 
 .doc-geo {
   display: flex;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 16px;
 }
 
 .doc-geo__plate {
-  inline-size: 150px;
-  block-size: 84px;
   display: grid;
   place-items: center;
-  background: var(--surface-panel);
+  inline-size: 150px;
+  block-size: 84px;
   border: 1px solid var(--hairline-strong);
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  background: var(--surface-panel);
   color: var(--cyan-400);
+  font-size: 12px;
+  font-family: var(--font-display);
+  letter-spacing: 0.16em;
 }
 
 /* Phones: tighten the rhythm so content breathes without ever shrinking type
@@ -324,8 +387,8 @@ body {
   }
 
   .doc-geo__plate {
-    inline-size: 100%;
     flex: 1 1 130px;
+    inline-size: 100%;
   }
 
   .doc-hero__meta {

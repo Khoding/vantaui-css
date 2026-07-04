@@ -8,9 +8,11 @@
      l  64rem / 1024px     xl 80rem / 1280px
 
    Reach for .vui-autogrid first: it's breakpoint-free (columns flow from
-   a --vui-min track) and can never force a min-width overflow. The
-   12-column .vui-grid is the explicit escape hatch for asymmetric /
-   editorial layouts that need hand-counted spans, the BeerCSS way:
+   a --vui-min track) and can never force a min-width overflow. The auto grid
+   is already container-intrinsic (columns track the PARENT's width, not the
+   viewport), so most responsive layouts need no queries at all. The 12-column
+   .vui-grid is the explicit escape hatch for asymmetric / editorial layouts
+   that need hand-counted spans, the BeerCSS way:
      <div class="vui-grid">
        <div class="vui-s12 vui-m6 vui-l4">…</div> …
      </div>

@@ -4811,6 +4811,17 @@
     block-size: 0;
   }
 
+  :where(.vui :is([role="toolbar"], .toolbar).floating) {
+    inset-block-end: var(--space-6);
+    inset-inline: var(--space-5);
+    z-index: 30;
+    inline-size: max-content;
+    max-inline-size: calc(100% - var(--space-5) * 2);
+    box-shadow: var(--shadow-raised);
+    margin-inline: auto;
+    position: fixed;
+  }
+
   :where(.vui ul.tree, .vui .tree ul) {
     margin: 0;
     list-style: none;

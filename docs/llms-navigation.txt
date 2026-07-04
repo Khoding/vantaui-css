@@ -146,6 +146,8 @@ A `[role="tablist"]` of `[role="tab"]` buttons; the active tab is read from `ari
 
 A `<div role="toolbar">` (or `.toolbar`) is a chamfered control track holding buttons, button groups (`<menu class="group">`), segmented controls, an `<hr>` separator, a `.max` spacer, and short `<span>`/`<small>` labels. The JS `toolbars()` helper gives it the roving-tabindex keyboard model (one tab stop, arrow keys move focus). Add `.vertical` to stand it on end (up/down arrows).
 
+- **`floating`**: pin the bar to the bottom of the viewport as a centered dock hovering above content (a raised drop shadow lifts it off the page). It sits above content and a sticky header (`z-index: 30`), below drawers and modals. Give the page a matching `padding-block-end` so the last content is not hidden under the bar. Sizes to its content and centers; on narrow screens it caps to the viewport width minus the inline gutter.
+
 ```html
 <div role="toolbar">
   <button class="icon"><i>play_arrow</i></button>
@@ -154,5 +156,13 @@ A `<div role="toolbar">` (or `.toolbar`) is a chamfered control track holding bu
   <span>00:42</span>
   <span class="max"></span>
   <button class="icon"><i>settings</i></button>
+</div>
+
+<!-- floating dock, fixed to the bottom of the page -->
+<div role="toolbar" class="floating">
+  <button class="icon"><i>add</i></button>
+  <button class="icon"><i>edit</i></button>
+  <hr>
+  <button type="submit">Save</button>
 </div>
 ```

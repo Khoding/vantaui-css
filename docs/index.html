@@ -49,13 +49,18 @@
   </aside>
 
   <main class="doc-main">
-    <div role="toolbar" class="doc-toolbar" aria-label="Page tools">
+    <div role="toolbar" class="floating" aria-label="Page tools">
+      <input id="doc-search-input" class="doc-search" type="search" placeholder="Search docs (/)"
+        autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false"
+        aria-controls="doc-search-results" aria-autocomplete="list" aria-label="Search documentation" />
       <button id="geo-toggle" class="ghost small" type="button" aria-pressed="false"
         title="Corner geometry: shape engine (click to force clip-path)"><i>deployed_code</i><span
           class="vui-from-s">Shape</span></button>
       <span class="max"></span>
       <a class="badge cyan" href="https://github.com/Khoding/vantaui-css/releases">Releases</a>
     </div>
+    <ul id="doc-search-results" class="doc-search__results" role="listbox" aria-label="Search results"
+      hidden></ul>
     <header class="doc-hero vui-chamfer">
       <div class="doc-hero__in">
         <p class="vui-eyebrow">KHODTECH Tactical Interface</p>

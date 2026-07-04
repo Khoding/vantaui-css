@@ -5,7 +5,10 @@
    "group">), segmented controls, an <hr> separator, a .max spacer
    and short <span>/<small> labels. VantaUI.toolbars() gives
    role="toolbar" the roving-tabindex keyboard model (one tab stop,
-   arrow keys move focus). Add .vertical to stand it on end.
+   arrow keys move focus). Add .vertical to stand it on end, or
+   .floating to pin it to the bottom of the viewport as a centered
+   dock hovering above content (give the page a matching
+   padding-block-end so nothing hides under it).
    ============================================================ */
 :where(.vui [role='toolbar']),
 :where(.vui .toolbar) {
@@ -63,6 +66,21 @@
 }
 :where(.vui :is([role='toolbar'], .toolbar).vertical > .max) {
   block-size: 0;
+}
+
+/* `floating`: pin the bar to the bottom of the viewport as a centered dock that
+   hovers above content (a raised drop shadow lifts it off the page). Sits above
+   content and a sticky header (z 30), below drawers and modals. Give the page a
+   matching padding-block-end so the last content is not hidden under the bar. */
+:where(.vui :is([role='toolbar'], .toolbar).floating) {
+  position: fixed;
+  inset-block-end: var(--space-6);
+  inset-inline: var(--space-5);
+  z-index: 30;
+  inline-size: max-content;
+  max-inline-size: calc(100% - var(--space-5) * 2);
+  margin-inline: auto;
+  box-shadow: var(--shadow-raised);
 }
 
 /* corner-shape enhancement (Chromium 139+): see corner-shape.css. */
