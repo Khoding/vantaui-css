@@ -2,16 +2,18 @@
 
 > Surfaces and data components: panels, tables, description lists, badges, avatars, key/value & stat readouts, timelines, steppers, trees, carousels, ratings, and segmented controls.
 
+Authoritative as of v3.0.0.
+
 Prerequisites: opt in with `class="vui"` on a root element. Bare semantic HTML is styled with NO prefix; helpers are single element-scoped words. A leading `<i>text</i>` is a Material Symbols icon. Mark the current/selected item `aria-current="page"` (alias `.active`). See the hub: https://vantaui-css.khodok.com/llms.txt
 
 Related: alerts/toasts/meters/spinners → https://vantaui-css.khodok.com/llms-feedback.txt · color tokens for tones → https://vantaui-css.khodok.com/llms-theming.txt
 
-## Panel (`<article>`)
+## Panel (`.vui-panel`)
 
-A bare `<article>` is a chamfered plate. A `<header>`/`<footer>` inside it auto-spans edge-to-edge with a hairline divider (detected via `:has`). A trailing `<small>` in the header is a meta note.
+You NAME a panel: `<article class="vui-panel">` is the canonical form (a panel is a self-contained composition), and the word works on any element (`<div>`, `<a>`, `<section>`…). A bare `<article>` is neutral flow content as of v3.0, so spec-correct pages (a feed of articles, one long article of prose) never grow chrome they did not ask for. A `<header>`/`<footer>` inside a panel auto-spans edge-to-edge with a hairline divider (detected via `:has`). A trailing `<small>` in the header is a meta note.
 
 - **Depth**: `raised` · `inset` · `flat` (no shadow).
-- **Stage**: `stage` recesses the body into a dark ink + scanlines viewport while any `<header>`/`<footer>` rise to the panel surface and frame it: the framed-console / readout look (e.g. `<article class="stage">`).
+- **Stage**: `stage` recesses the body into a dark ink + scanlines viewport while any `<header>`/`<footer>` rise to the panel surface and frame it: the framed-console / readout look (e.g. `<article class="vui-panel stage">`).
 - **Shape**: `notch` (all corners cut) · `brackets` (glowing corner ticks).
 - **Glow**: `glow` (accent rim glow).
 - **Color tint**: `cyan`, `amber`, `red`, or `green` (these are admonition tones that tint the surface, recolor the text, and set the panel's accent color so that child buttons inherit the same tone).
@@ -20,22 +22,22 @@ A bare `<article>` is a chamfered plate. A `<header>`/`<footer>` inside it auto-
 - Combine freely: `"amber glow"`, `"green raised"`, `"red notch brackets"`, `"cyan vivid linked"`.
 
 ```html
-<article class="raised">
+<article class="vui-panel raised">
   <header><small class="vui-eyebrow">Diagnostics</small> <small>v2.1</small></header>
   <p>A chamfered panel; the header drew its own divider.</p>
   <footer><button type="submit">Authorize</button></footer>
 </article>
-<article class="amber glow"><strong>Caution</strong><p>Tinted admonition panel.</p></article>
+<article class="vui-panel amber glow"><strong>Caution</strong><p>Tinted admonition panel.</p></article>
 ```
 
-(Note: `<article class="vui-prose">` or `<article class="prose">` opts out of panel styling and uses the long-form prose layout documented in the layout file.)
+(A bare `<article>` stays neutral; `.vui-prose` gives it the long-form measure instead, see the layout file. Prose and panel are exclusive on one element.)
 
 ### Structural stat (a `<data>` child)
 
-An `<article>` holding a direct `<data>` child reads as a stat card, all structure and no classes: a `<small>` before the `<data>` is the label eyebrow (tone-colored `//` prefix), the `<data>` is the headline HUD value (glowing in the panel tone), and anything after it is the mono footnote. Panel color words set the tone; all other panel helpers (depth, glow, notch…) still apply. Same look as the stats add-on's `vui-stat-card`, with zero add-on.
+A panel holding a direct `<data>` child reads as a stat card, all structure beyond the panel word: a `<small>` before the `<data>` is the label eyebrow (tone-colored `//` prefix), the `<data>` is the headline HUD value (glowing in the panel tone), and anything after it is the mono footnote. Panel color words set the tone; all other panel helpers (depth, glow, notch…) still apply. Same look as the stats add-on's `vui-stat-card`, with zero add-on.
 
 ```html
-<article class="green">
+<article class="vui-panel green">
   <small>Uptime</small>
   <data value="99.98">99.98%</data>
   <small>30-day rolling</small>
@@ -159,22 +161,24 @@ On browsers without the native CSS carousel (Firefox and Safari today), load the
 
 ```html
 <div class="carousel peek" style="--vui-slide: 18rem">
-  <article>Slide 1</article>
-  <article>Slide 2</article>
-  <article>Slide 3</article>
+  <article class="vui-panel">Slide 1</article>
+  <article class="vui-panel">Slide 2</article>
+  <article class="vui-panel">Slide 3</article>
 </div>
 ```
 
+(Slides are whatever you put in the track; panel slides get the plate look from their own `vui-panel` word.)
+
 ## Rating / signal-strength
 
-A `<fieldset class="rating">` renders as a row of pips that fill up to the selected value when clicked or navigated with arrow keys. Each pip consists of a `<label>` (which uses a leading `<i>` for its icon) immediately followed by its radio `<input>`, ordered from lowest to highest value (1 to 5). The `<legend>` serves as the group label. You can tone the control using a color word like `cyan`, `amber`, `red`, or `green`. Add the `.readonly` class or disable the inputs to make it a static readout. This component requires no JavaScript since it uses real radios and is styled using `:has()`.
+A `<fieldset class="rating">` renders as a row of pips that fill up to the selected value when clicked or navigated with arrow keys. Each pip consists of a `<label for>` (which uses a leading `<i>` for its icon) immediately followed by its radio `<input id>`, ordered from lowest to highest value (1 to 5); associate each pair with `for`/`id` so every radio has an accessible name (the icon alone names nothing). The `<legend>` serves as the group label. You can tone the control using a color word like `cyan`, `amber`, `red`, or `green`. Add the `.readonly` class or disable the inputs to make it a static readout. This component requires no JavaScript since it uses real radios and is styled using `:has()`.
 
 ```html
 <fieldset class="rating amber">
   <legend>Signal</legend>
-  <label><i>signal_cellular_alt</i></label><input type="radio" name="sig" value="1" />
-  <label><i>signal_cellular_alt</i></label><input type="radio" name="sig" value="2" checked />
-  <label><i>signal_cellular_alt</i></label><input type="radio" name="sig" value="3" />
+  <label for="sig1"><i>signal_cellular_alt</i></label><input type="radio" name="sig" id="sig1" value="1" aria-label="1 of 3" />
+  <label for="sig2"><i>signal_cellular_alt</i></label><input type="radio" name="sig" id="sig2" value="2" aria-label="2 of 3" checked />
+  <label for="sig3"><i>signal_cellular_alt</i></label><input type="radio" name="sig" id="sig3" value="3" aria-label="3 of 3" />
 </fieldset>
 ```
 

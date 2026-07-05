@@ -2,13 +2,15 @@
 
 > A dark, angular, military-telemetry **tactical HUD** CSS library. Semantic-first, similar to BeerCSS: you write standard, plain semantic HTML to get a tactical UI without using component classes. Reach for one short helper word only to deviate. Responsive by default, OKLCH colors, zero runtime dependencies, framework-agnostic (Vue / Nuxt / vanilla). Optional tiny JS adds tabs, animated meters, drawers, dropdowns, toasts, tooltips, a live clock.
 
+Authoritative as of v3.0.0 (install tag: github:Khoding/vantaui-css#v3.0.0).
+
 This is the complete, single-file reference. Reading it in full is sufficient to use the library correctly without following any links. For a lean index linking to focused topic files, see https://vantaui-css.khodok.com/llms.txt.
 
 ## Critical facts (read first)
 
 - **The package name is `vantaui-css`.** It is not published to npm or any CDN yet, so you should install it directly from GitHub (`github:Khoding/vantaui-css`). All import specifiers start with `vantaui-css`.
 - **You opt in with one class: `class="vui"`** on a root element (usually `<body>`). Inside `.vui`, plain semantic HTML is styled automatically. Outside `.vui`, only design tokens are defined, so nothing changes globally.
-- **Semantic-first, almost zero classes.** A `<header>` containing a `<nav>` is an app bar. An `<article>` is a panel (self-contained). A `<section>` is a zone (a headed, thematic band). A `<dialog class="left">` is a drawer. A `<meter>` is a telemetry bar. You rarely add classes; when you do, it is one short helper word (`glow`, `danger`, `small`, `left`).
+- **Semantic-first, almost zero classes.** A `<header>` with a `<nav>` on the `.vui` root is an app bar. A `<section>` is a zone (a headed, thematic band). A `<dialog class="left">` is a drawer. A `<meter>` is a telemetry bar. Bare elements are styled only where the component meaning matches the element's spec meaning; chrome you must ASK for is a named word: `<article class="vui-panel">` is the chamfered panel (a bare `<article>` is neutral flow content as of v3.0, so conforming pages never grow chrome they did not ask for). Helper words stay short (`glow`, `danger`, `small`, `left`).
 - **All VantaUI styles live in cascade layers and are authored at zero specificity (`:where()`).** Your app's own (unlayered) classes ALWAYS win. You never need `!important` to override VantaUI.
 - **`<i>text</i>` is an ICON** (Material Symbols ligature), e.g. `<i>home</i>` draws the home glyph. Use `<em>` for italic text, never `<i>`.
 - Two prefixes exist: bare semantic styling needs **no prefix**; free-floating layout & utility helpers use the **`vui-`** prefix (collision-safe), e.g. `vui-grid`, `vui-p-4`, `vui-text-cyan`.
@@ -57,7 +59,7 @@ State is semantic first: current nav item = `aria-current="page"` (or alias `cla
   </header>
   <main>
     <h1>Command Center</h1>
-    <article>
+    <article class="vui-panel">
       <header><small class="vui-eyebrow">Diagnostics</small></header>
       <p>A chamfered panel. The header drew its own divider.</p>
       <footer><button type="submit">Authorize</button></footer>
@@ -80,7 +82,7 @@ State is semantic first: current nav item = `aria-current="page"` (or alias `cla
 | `<button class="icon"><i>close</i></button>` | Square icon button |
 | `<i>home</i>` | The "home" Material Symbols glyph |
 | `<a> <code> <kbd> <mark> <pre> <blockquote> <hr>` | Tactical inline + block styles |
-| `<article>` | Chamfered panel; its `<header>`/`<footer>` auto-divide |
+| `<article class="vui-panel">` | Chamfered panel; its `<header>`/`<footer>` auto-divide (a bare `<article>` is neutral flow content) |
 | `<input> <textarea> <select>` | Inset terminal fields with focus glow |
 | `<input type="checkbox\|radio">` | Notched / round emissive marks |
 | `<input type="checkbox" role="switch">` | Angular toggle switch |
@@ -90,7 +92,7 @@ State is semantic first: current nav item = `aria-current="page"` (or alias `cla
 | `<dl>` | Label │ value telemetry readout |
 | `<details><summary>` | Zero-JS chamfered disclosure |
 | `<dialog>` | Chamfered modal with scrim backdrop |
-| `<header>` containing a `<nav>` | App bar; collapses to a burger when narrow |
+| `<header>` with a `<nav>` on the `.vui` root | App bar; collapses to a burger when narrow |
 | `<footer>` | Footer bar (`status` / `columns` shapes) |
 | `<nav><ol>…</ol></nav>` | Breadcrumb (auto-detected, zero classes) |
 | `.vui` element directly holding a `<main>` | Full app frame (landmarks placed by element) |
@@ -109,16 +111,25 @@ Free-floating helpers here use the `vui-` prefix.
 
 ## Container
 
-- `vui-container`: centered, max-width `--container-max`, inline padding `--container-pad`. It is a layout **wrapper**, not a component — nest panels/sections inside it (`<div class="vui-container"><article>…</article></div>`); do not put it on a panel `<article>` itself. Inside an app frame's `<main>` (the stage) its inline padding is dropped — the stage's `--hud-edge` already provides the gutter, so the two would otherwise stack and shrink content on phones (and on a panel that drop would strip the panel's own inset).
+- `vui-container`: centered, max-width `--container-max`, inline padding `--container-pad`. It is a layout **wrapper**, not a component — nest panels/sections inside it (`<div class="vui-container"><article class="vui-panel">…</article></div>`); do not put it on a `.vui-panel` itself. Inside an app frame's `<main>` (the stage) its inline padding is dropped — the stage's `--hud-edge` already provides the gutter, so the two would otherwise stack and shrink content on phones (and on a panel that drop would strip the panel's own inset).
 - `vui-container--narrow`: max-width `--container-narrow`. · `vui-container--fluid`: has no max-width.
+
+### Flow rhythm & headings (bare documents)
+
+A bare conforming document (`main > article > section > h2/p/ul…`) gets vertical rhythm with zero classes. Rhythm is sibling-driven: spacing fires only BETWEEN two flow blocks (`p ul ol dl pre table blockquote figure` and headings), so a lone `<p>` inside a panel header or alert picks up nothing. A heading gets extra air above (`--space-7`) and hugs the content it introduces (`--space-3`). For long-form reading use `vui-prose` (opt-in add-on), which owns its own rhythm and a readable measure.
+
+Heading policy: **no component requires a specific heading level.** Pick the level the document outline needs (never skip levels); components restyle whatever level lands in their slots.
+
+- **`.label`**: the non-outline group caption (uppercase micro-eyebrow). Use it for titles that are NOT document structure: drawer/menu groups, footer sitemap columns, any labelled cluster. Use a real heading when the title belongs in the outline. Works anywhere in a `.vui` scope; unprefixed because it is an established component word, not a layout utility.
+- **`vui-h1`…`vui-h6`**: the h1-h6 LOOK detached from the level — `<h2 class="vui-h4">` reads as an h2 to assistive tech, renders as an h4. Never pick a heading tag for its size.
 
 ## Section (`<section>`)
 
 A bare `<section>` is a titled **zone**: leading hairline divider, generous block padding, and a scroll anchor (the first stacked section drops its divider). A child heading is the title; `<p class="blurb">` is the muted lead. Sets no `display`, so compose with `vui-prose` (measure) or `vui-stack` (rhythm).
 
-**`<article>` vs `<section>` (per HTML):** an `<article>` is a *self-contained, independently distributable* composition (post, product card, comment) → a chamfered panel. A `<section>` is a *headed, thematic part of a larger whole* → a zone band, no surface, nests cleanly. A styling-only wrapper is a `<div>`, not a `<section>` (the band only dresses real sections).
+**`<article>` vs `<section>` (per HTML):** an `<article>` is a *self-contained, independently distributable* composition (post, product card, comment) — neutral flow content in VantaUI; name it `class="vui-panel"` when you want the chamfered plate. A `<section>` is a *headed, thematic part of a larger whole* → a zone band, no surface, nests cleanly (safe rhythm, not chrome, which is why it stays zero-class). A styling-only wrapper is a `<div>`, not a `<section>` (the band only dresses real sections).
 
-- **Context-aware:** a `<section>` inside an `<article>` panel or another `<section>` lightens to a smaller block rhythm (the parent owns the outer padding).
+- **Context-aware:** a `<section>` inside a `.vui-panel` or another `<section>` lightens to a smaller block rhythm (the parent owns the outer padding). A bare `<article>` is neutral, owns no padding, and no longer lightens its sections.
 - **`flush`:** drop the leading divider. **`boxed`:** a faint inset zone surface, lighter than a panel (no chamfer/shadow).
 - **`.vui-section`:** the alias — same band on a non-section element (e.g. `<div>`). Footer sitemap columns (`<section>` in `footer.columns`) are excluded.
 
@@ -127,7 +138,7 @@ A bare `<section>` is a titled **zone**: leading hairline divider, generous bloc
   <h2>Philosophy</h2>
   <p class="blurb">One short framing sentence.</p>
 </section>
-<article><h3>Panel</h3><section><h4>Sub-zone (lighter)</h4>…</section></article>
+<article class="vui-panel"><h3>Panel</h3><section><h4>Sub-zone (lighter)</h4>…</section></article>
 ```
 
 ## Named flex composites (prefer these)
@@ -146,8 +157,8 @@ Overflow-proof: the column gap is a collapsing token `--vui-grid-col-gap` (defau
 
 ```html
 <div class="vui-grid">
-  <article class="vui-s12 vui-m8">main</article>
-  <article class="vui-s12 vui-m4">aside</article>
+  <article class="vui-panel vui-s12 vui-m8">main</article>
+  <article class="vui-panel vui-s12 vui-m4">aside</article>
 </div>
 <div class="vui-autogrid" style="--vui-min: 16rem">… cards …</div>
 ```
@@ -170,6 +181,7 @@ Spacing index N → `--space-N`. Scale: 0=0, 1=2px, 2=4px, 3=8px, 4=12px, 5=16px
 - **Margin**: `vui-m-{0,2,3,4,5,6}` `vui-m-auto` `vui-mi-auto`; `vui-mb-{0,2..8}` (block); `vui-mbe-{3,4,5,6}` (block-end only).
 - **Text**: `vui-text-{start,center,end}` `vui-upper` `vui-nowrap-text` `vui-truncate`.
 - **Font family**: `vui-font-{display,ui,hud,mono}`. **Weight**: `vui-fw-{light,regular,medium,semibold,bold}`. **Tracking**: `vui-tracked` `vui-tracked-wider` `vui-tracked-widest`. **Size**: `vui-text-{2xs,xs,sm,base,md,lg,xl,2xl,3xl,4xl,5xl}`.
+- **Heading roles**: `vui-h1`…`vui-h6` — the full heading look (color/weight/size/family/tracking/uppercase) detached from the outline level, so `<h2 class="vui-h4">` keeps the outline honest while rendering smaller.
 - **Text color**: `vui-text-{primary,secondary,muted,faint,cyan,amber,red,green}`.
 - **Surfaces**: `vui-bg-{void,base,raised,panel,inset}`.
 - **Borders**: `vui-border` `vui-border-strong` `vui-border-accent` `vui-border-0`.
@@ -180,7 +192,7 @@ Spacing index N → `--space-N`. Scale: 0=0, 1=2px, 2=4px, 3=8px, 4=12px, 5=16px
 
 - **Type roles**: `vui-display` `vui-title` `vui-heading` `vui-mono` `vui-readout` (big numeric) `vui-label` `vui-eyebrow` (renders a `//` prefix) `vui-signal` (glowing cyan text).
 - **Plates / frames**: `vui-chamfer` (cut top-left + bottom-right), `vui-notch` (all four corners cut), `vui-brackets` (L-shaped corner ticks), `vui-rule` (hairline with fading center). `vui-chamfer`/`vui-notch` clip paint AND contain inline overflow.
-- **Panel surface** (`vui-panel`): full panel look (background, border, shadow, chamfer/corner-shape, and `overflow-x: clip`) on any element. Use this when `<article>` is not possible, such as when using `<router-link>` which renders as `<a>`. Tones like `cyan`, `amber`, `red`, and `green` remap `--_c`. Add `linked` for hover interaction (shifting the border and background). Add `vui-clip` to keep the open unstroked diagonal, and compose it with any layout utility.
+- **Panel** (`vui-panel`): the panel COMPONENT (v3.0: one name, one meaning — full reference in the panel section below). Works on any element: `<article class="vui-panel">` is canonical, and a `<router-link>` that renders as `<a>` takes the same word with the full helper set (depth, tones, `glow`, `notch`, `linked`…). Add `vui-clip` to keep the open unstroked diagonal, and compose it with any layout utility.
 - **Textured backdrops**: `vui-bg-grid` `vui-bg-scan` `vui-bg-hud` (ink + grid + scanlines + vignette).
 - **Status dot**: `vui-dot` (default online/green, pulsing) + `vui-dot--warn` `vui-dot--threat` `vui-dot--cyan` `vui-dot--idle`.
 - **Labelled divider**: `<div class="divider" data-label="SECTOR">` (label between fading hairlines; drop `data-label` for a plain divider).
@@ -219,7 +231,7 @@ Any `.vui` element that directly holds a `<main>` becomes an app frame and place
 
 ## Header / app bar
 
-A `<header>` becomes a tactical app bar when it carries a `<nav>`, is the top bar of an app frame, or sits directly on a `.vui` `<body>`.
+A `<header>` becomes a tactical app bar when it sits directly on the `.vui` root and carries a `<nav>`, when it is the top bar of an app frame, or when it is a direct child of a `.vui` `<body>`. A header nested deeper (in a panel, dialog, section…) never becomes an app bar, whatever it contains.
 
 ```html
 <header>
@@ -230,7 +242,7 @@ A `<header>` becomes a tactical app bar when it carries a `<nav>`, is the top ba
   </nav>
   <form><i>search</i><input type="search" placeholder="Search…"></form>  <!-- inline search -->
   <menu><button class="icon"><i>settings</i></button></menu>             <!-- trailing actions -->
-  <button class="icon" aria-controls="drawer" data-open="drawer"><i>menu</i></button>  <!-- burger -->
+  <button class="icon" commandfor="drawer" command="show-modal"><i>menu</i></button>  <!-- burger -->
 </header>
 ```
 
@@ -238,27 +250,29 @@ The header is a **container-query context**: when the BAR itself narrows below 5
 
 ## Footer
 
+A `<footer>` sitting directly on the `.vui` root, at the bottom of an app frame, or as a direct child of a `.vui` `<body>`. A footer nested deeper (panel, dialog, form actions row) never becomes the app strip.
+
 - **default**: a hairline strip featuring the brand, a `<nav>` of links, and a `<small>` legal line. Use `max` or `right` for alignment.
 - **`footer.status`**: a dense HUD telemetry bar where each direct child is a readout cell. Use `.signal` to light a cell, `.max` to push cells apart, and `<b>` for the value.
-- **`footer.columns`**: a sitemap where columns are `<nav>`, `<section>`, or `<div>` blocks with a heading (`h4` to `h6` or `.label`) and links. A child marked `.bottom` spans full width.
+- **`footer.columns`**: a sitemap where columns are `<nav>`, `<section>`, or `<div>` blocks titled by a `.label` span (preferred for a caption that is not outline content) or any heading level, plus links. A child marked `.bottom` spans full width.
 - Tone: `glow` · `base`.
 
 ## Navigation rails, bottom bar, drawers
 
 - **Side rail**: `<nav class="left">` / `<nav class="right">` / a bare `<aside>`. Bottom bar on phones, vertical column from `m` up. A leading `<img>`/`<svg>` is an emblem; `.max` a spacer.
 - **Bottom command bar**: `<nav class="bottom">`; pin a standalone one with `nav.bottom.fixed`.
-- **Off-canvas drawer**: `<dialog class="left">` or `<dialog class="right">`. This is a native `<dialog>` element that is animated and opened via `showModal()`. The JS `drawers()` helper automatically wires elements with `[data-open]`, `[data-close]`, and backdrop dismissal. Structure: `header`, `nav` (for the link stack), and `footer`.
+- **Off-canvas drawer**: `<dialog class="left">` or `<dialog class="right">`. This is a native `<dialog>` element animated with `@starting-style`. Open it with Invoker Commands: `<button commandfor="id" command="show-modal">`, close with `command="close"`. Where the browser lacks Invokers (Chrome 135+ / FF 137+ / Safari 18.4+), the JS `drawers()` helper polyfills those commands, so you write ONE syntax everywhere; `[data-open]`/`[data-close]` stay wired as the classic fallback. Structure: `header`, `nav` (for the link stack), and `footer`.
 - **Persistent drawer sidebar**: `<aside class="drawer">` or `<nav class="drawer">`. On desktop it is a vertical column; inside an app frame it pins one screen tall beside the scrolling page (sticky below the header) and a long nav scrolls inside it. On mobile it collapses to an off-canvas layout (toggled via `.active` or `.open`). Adding `.right` flips the drawer to the trailing side, and the width is controlled via `--drawer-width`.
 
 ```html
-<dialog class="left" id="drawer">
-  <header><a href="/"><img src="mark.svg" alt=""> VANTAUI</a><button class="icon" data-close><i>close</i></button></header>
+<dialog class="left" id="drawer" aria-label="Menu">
+  <header><a href="/"><img src="mark.svg" alt=""> VANTAUI</a><button class="icon" commandfor="drawer" command="close"><i>close</i></button></header>
   <nav>
-    <h6>Sectors</h6>
+    <span class="label">Sectors</span>
     <a aria-current="page"><i>dashboard</i> Overview</a>
     <a><i>group</i> Units</a>
   </nav>
-  <footer><button class="block" data-close>Close</button></footer>
+  <footer><button class="block" commandfor="drawer" command="close">Close</button></footer>
 </dialog>
 ```
 
@@ -275,13 +289,13 @@ A `<nav>` directly containing an `<ol>` (or `ol.breadcrumb`). `/` separators ins
 - **`<details class="dropdown">`**: a zero-JS solution that works everywhere. The `<summary>` element acts as the trigger, and the panel is a `<menu>`, `<nav>`, or `<ul>`. The JS `menus()` helper adds click-outside and Esc key dismissal, upgrading the panel to the Popover top layer where supported.
 - **`<button popovertarget>` + `[popover].menu`**: a modern top-layer option with light-dismiss.
 
-Items are `<a>`/`<button>` (lead with an `<i>`); an `<hr>` divides, an `<h6>`/`.label` is a group heading, `.danger` tones an item red. Add `.right` to align the panel to the trailing edge. A trailing `<i>` in the summary is a chevron that rotates open.
+Items are `<a>`/`<button>` (lead with an `<i>`); an `<hr>` divides, a `.label` span (preferred) or any heading level is a group caption, `.danger` tones an item red. Add `.right` to align the panel to the trailing edge. A trailing `<i>` in the summary is a chevron that rotates open.
 
 ```html
 <details class="dropdown">
   <summary>Actions <i>expand_more</i></summary>
   <menu>
-    <h6>Unit</h6>
+    <span class="label">Unit</span>
     <button><i>edit</i> Rename</button>
     <hr>
     <button class="danger"><i>delete</i> Decommission</button>
@@ -350,6 +364,16 @@ A `<label>` wrapping a text control stacks: leading `<span>` = uppercase label, 
 <label><input type="checkbox" /> Enable telemetry</label>
 ```
 
+### The accessible field, spelled out (WCAG 2.2)
+
+The wrapping `<label>` gives the control its name for free. When the control cannot be nested, use the detached form: `label[for]` + `id` (the label text gets the same uppercase eyebrow voice automatically). Either way, wire hints and errors programmatically: give the `<small>` an `id` and point the control's `aria-describedby` at it; on error set `aria-invalid="true"` AND point `aria-describedby`/`aria-errormessage` at the `<small class="error" id="…">` holding the reason (`aria-invalid` alone announces "invalid" with no explanation). Use native `required`. The dev linter checks all of this live.
+
+```html
+<label for="callsign">Callsign</label>
+<input id="callsign" type="text" required aria-invalid="true" aria-describedby="callsign-err" />
+<small class="error" id="callsign-err">Callsign is taken. Letters, numbers, dash.</small>
+```
+
 ## Form structure (zero-class)
 
 A bare `<form>` stacks its fields in a column with even rhythm. `<form role="search">` lays out as an inline row instead (field + button). A `<fieldset>` is a bordered group with its `<legend>` carved into the rim as the uppercase group label; a choice group (checkbox/radio labels) packs tighter automatically (`.rating`/`.segmented` fieldsets are excluded). A `<footer>` closing a form is the end-aligned actions row. `<output>` is a live mono readout in the accent colour. A direct child button keeps its natural size (use `block` to stretch). Two fields share a row wrapped in a `.vui-row`. Header/nav forms are owned by the header styles (the inline search box), not these.
@@ -404,24 +428,24 @@ A text `<input>` combined with a `<ul popover="manual" class="listbox" role="lis
 
 # Data Display
 
-## Panel (`<article>`)
+## Panel (`.vui-panel`)
 
-A bare `<article>` is a chamfered plate; an inner `<header>`/`<footer>` auto-divides. Depth: `raised` · `inset` · `flat`. Stage: `stage` recesses the body into a dark ink+scanlines viewport while header/footer rise to the panel surface and frame it (framed-console / readout look). Shape: `notch` · `brackets`. Glow: `glow`. Color tint: `cyan` · `amber` · `red` · `green`. Tint intensity: `dim` · `vivid`. Linked/tappable: `linked` (hover shifts border to accent, raises background). Combine freely (`"amber glow"`, `"green raised"`, `"cyan linked"`).
+You NAME a panel: `<article class="vui-panel">` is the canonical form (a panel is a self-contained composition), and the word works on any element (`<div>`, `<a>`, `<section>`…). A bare `<article>` is neutral flow content as of v3.0, so spec-correct pages never grow chrome they did not ask for. An inner `<header>`/`<footer>` auto-divides. Depth: `raised` · `inset` · `flat`. Stage: `stage` recesses the body into a dark ink+scanlines viewport while header/footer rise to the panel surface and frame it (framed-console / readout look). Shape: `notch` · `brackets`. Glow: `glow`. Color tint: `cyan` · `amber` · `red` · `green`. Tint intensity: `dim` · `vivid`. Linked/tappable: `linked` (hover shifts border to accent, raises background). Combine freely (`"amber glow"`, `"green raised"`, `"cyan linked"`).
 
 ```html
-<article class="raised">
+<article class="vui-panel raised">
   <header><small class="vui-eyebrow">Diagnostics</small> <small>v2.1</small></header>
   <p>A chamfered panel; the header drew its own divider.</p>
   <footer><button type="submit">Authorize</button></footer>
 </article>
 ```
 
-(`<article class="vui-prose">` opts out of panel styling into the prose layout.)
+(A bare `<article>` stays neutral; `.vui-prose` gives it the long-form measure instead. Prose and panel are exclusive on one element.)
 
-**Structural stat**: an `<article>` holding a direct `<data>` child reads as a stat card, all structure and no classes — a `<small>` before the `<data>` is the label eyebrow (tone-colored `//` prefix), the `<data>` is the headline HUD value (glowing in the panel tone), anything after it is the mono footnote. Panel color words set the tone; other panel helpers still apply. Same look as the stats add-on's `vui-stat-card`, zero add-on.
+**Structural stat**: a panel holding a direct `<data>` child reads as a stat card, all structure beyond the panel word — a `<small>` before the `<data>` is the label eyebrow (tone-colored `//` prefix), the `<data>` is the headline HUD value (glowing in the panel tone), anything after it is the mono footnote. Panel color words set the tone; other panel helpers still apply. Same look as the stats add-on's `vui-stat-card`, zero add-on.
 
 ```html
-<article class="green">
+<article class="vui-panel green">
   <small>Uptime</small>
   <data value="99.98">99.98%</data>
   <small>30-day rolling</small>
@@ -504,13 +528,13 @@ Initials on `<span>`/`<div>` or an `<img>`. Shape: `round` · `hex`. Size: `smal
 
 ```html
 <div class="carousel peek" style="--vui-slide: 18rem">
-  <article>Slide 1</article><article>Slide 2</article>
+  <article class="vui-panel">Slide 1</article><article class="vui-panel">Slide 2</article>
 </div>
 ```
 
 ## Rating
 
-`<fieldset class="rating">`: a row of pips where each is a `<label>` with a leading `<i>` immediately followed by its radio `<input>`, authored 1 to 5. The `<legend>` is the group label. Tone the control using a color word, and add `.readonly` for a static readout. This component requires no JavaScript.
+`<fieldset class="rating">`: a row of pips where each is a `<label for>` with a leading `<i>` immediately followed by its radio `<input id>`, authored 1 to 5. Associate each pair with `for`/`id` and give each radio an `aria-label` ("2 of 5"): the icon alone names nothing. The `<legend>` is the group label. Tone the control using a color word, and add `.readonly` for a static readout. This component requires no JavaScript.
 
 ## Segmented control
 
@@ -616,7 +640,7 @@ Every `src/` token ships twice (sRGB hex fallback, then `oklch()`). Palette mean
 
 ## Spacing & geometry
 
-`--space-0…--space-13`, `--radius-{none,xs,sm,pill}`, `--bevel-{sm,md,lg,xl}`, `--clip-chamfer` / `--clip-notch`, `--border-{hair,thin,bold}`, `--container-max`, `--container-narrow`, `--container-pad`, `--gutter`, `--hud-edge`, `--drawer-width`, and `--bp-{s,m,l,xl}`. Every beveled component upgrades its chamfer/notch from `clip-path` to `border-radius` and `corner-shape: bevel` where supported (Chromium 139+): `<article>`/`.vui-panel`, `.vui-chamfer`/`.vui-notch`, `<pre>`, buttons, badges, inputs/select/textarea/checkbox, tables, menus & dropdowns, dialogs & tooltips, tabs, alerts, toasts, avatars, toolbars, segmented controls, pagination, steppers, skeletons, and carousel controls. This offers the same look, but shapes only the box so overflowing text or dropdown menus are never clipped. Elsewhere (Firefox/Safari as of 2026), `clip-path` remains the fallback. The `.vui-clip` class forces the clip-path engine, preserving the open, unstroked diagonal corner, though its content will be clipped (which you must manage yourself). It works on a single element (opts just that element out) or on a root/ancestor: `<body class="vui vui-clip">` flips the whole subtree to clip-path, so one class switches the entire UI between the two engines. One-sided diagonals (drawer trailing edge, meter/progress bars, range/switch thumbs) are not corner bevels and stay on clip-path everywhere.
+`--space-0…--space-13`, `--radius-{none,xs,sm,pill}`, `--bevel-{sm,md,lg,xl}`, `--clip-chamfer` / `--clip-notch`, `--border-{hair,thin,bold}`, `--container-max`, `--container-narrow`, `--container-pad`, `--gutter`, `--hud-edge`, `--drawer-width`, and `--bp-{s,m,l,xl}`. Every beveled component upgrades its chamfer/notch from `clip-path` to `border-radius` and `corner-shape: bevel` where supported (Chromium 139+): `.vui-panel`, `.vui-chamfer`/`.vui-notch`, `<pre>`, buttons, badges, inputs/select/textarea/checkbox, tables, menus & dropdowns, dialogs & tooltips, tabs, alerts, toasts, avatars, toolbars, segmented controls, pagination, steppers, skeletons, and carousel controls. This offers the same look, but shapes only the box so overflowing text or dropdown menus are never clipped. Elsewhere (Firefox/Safari as of 2026), `clip-path` remains the fallback. The `.vui-clip` class forces the clip-path engine, preserving the open, unstroked diagonal corner, though its content will be clipped (which you must manage yourself). It works on a single element (opts just that element out) or on a root/ancestor: `<body class="vui vui-clip">` flips the whole subtree to clip-path, so one class switches the entire UI between the two engines. One-sided diagonals (drawer trailing edge, meter/progress bars, range/switch thumbs) are not corner bevels and stay on clip-path everywhere.
 
 ## Typography
 
@@ -653,7 +677,7 @@ The CSS is fully standalone. The behaviours module layers interactivity on top; 
 
 **Enhanced by the script; a working CSS fallback applies**
 - **Dropdown menus:** without `menus()`, `<details class="dropdown">` still opens natively, but the panel is in-flow and may be clipped by an ancestor `overflow` / `clip-path`, with no Popover light-dismiss, Esc, or scroll-pinning.
-- **Drawers / dialogs:** without `drawers()`, wire open/close with `onclick="…showModal()"` inline; all visual and animation CSS still applies.
+- **Drawers / dialogs:** on browsers with native Invoker Commands (Chrome 135+ / FF 137+ / Safari 18.4+), `commandfor`/`command` works with NO JS at all; without `drawers()` on older browsers, wire open/close with `onclick="…showModal()"` inline. All visual and animation CSS still applies.
 - **Tooltips:** without `tooltips()`, `[data-tip]` gets a CSS `::after` fallback with no viewport clamping or scroll-tracking. A rich `.vui-tip` (with a `.vui-tip-content` child) needs the script; without it the `.vui-tip` stays inert (no bubble).
 - **Toolbar keyboard:** without `toolbars()`, arrow-key navigation does not work and standard tab order applies.
 
@@ -661,7 +685,7 @@ The CSS is fully standalone. The behaviours module layers interactivity on top; 
 - **`tabs(root)`**: wires `[role="tablist"]`/`[role="tab"]` (click and arrow keys). Panels are matched by `aria-controls` or `data-tab`, and it toggles `[hidden]` while setting `aria-selected` and `tabindex`.
 - **`setValue(el, n, duration = 600)`**: animates a `.meter` or `.gauge` `--value` using an ease-out cubic curve (respecting reduced motion). The maximum is read from `--max` or `data-max` (defaulting to 100).
 - Auto-animate (via `init`): elements with `data-value` + `data-animate` fill from 0 on scroll into view.
-- **`drawers(root)`**: registers click handlers where `[data-open="id"]` opens a `<dialog id>` using `showModal()` (or toggles `.active` or `.open` on non-dialog drawers), `[data-close]` closes the nearest drawer, a backdrop click dismisses a dialog (which you can disable with `data-no-dismiss`), and links inside drawers automatically close them when clicked.
+- **`drawers(root)`**: registers a global click handler with two trigger APIs. Invoker Commands first: where the browser lacks native support, `<button commandfor="id" command="show-modal|close|toggle-popover">` is polyfilled (attribute-driven; native engines handle it themselves and the polyfill stands down; custom `--` commands are left alone). Classic API always wired: `[data-open="id"]` opens a `<dialog id>` using `showModal()` (or toggles `.active`/`.open` on non-dialog drawers, which have no invoker concept), `[data-close]` closes the nearest drawer. A backdrop click dismisses a dialog (disable with `data-no-dismiss`), and links inside drawers automatically close them when clicked.
 - **`menus(root)`**: handles `<details class="dropdown">` dropdowns. Where the Popover API is available, it upgrades the panel to the top layer (supporting light-dismiss, Esc key dismissal, and exclusive opening), positioning it below the trigger (adding `.right` to right-align). The open panel stays pinned to its trigger on scroll/resize (via `trackAnchor`). It follows the page and never closes on scroll. The no-Popover fallback panel is in-flow `position: absolute`, so it already moves with the page.
 - **`placePopover(panel, anchor, opts?)`**: positions a top-layer `[popover]` under an anchor off its viewport rectangle (called after `showPopover()` and again on scroll or resize, see `trackAnchor`). Options include `{ align = 'start' | 'end', gap = 6, matchWidth = false }`. This is the primitive behind `menus()`, useful for building a `<ul popover class="listbox">` autocomplete component that escapes ancestor `clip-path` constraints.
 - **`trackAnchor(reposition, isOpen)`**: keeps a floating panel pinned to its anchor across `scroll` (captured + passive) and `resize`, re-running `reposition()` while `isOpen()` holds. Scrolling repositions, never dismisses: the mechanism behind dropdowns, tooltips, and comboboxes following the page instead of drifting or snapping shut. Returns `stop()` to detach. (Native `<select>` popups are OS-drawn and may still close on scroll, outside library control.)
@@ -752,17 +776,17 @@ Plain HTML: link `dist/ext/prose.css` / `dist/ext/stats.css` (or `.min.css`) aft
 
 ## Dev linter (`vantaui-css/dev` + `vantaui-css/lint`)
 
-A DEVELOPMENT-ONLY mistake-spotter; never ship it to production. It flags bad HTML/a11y (two `<h1>`, a skipped heading level h2 → h4, an `<img>` with no alt, a `[role="tab"]` outside a `[role="tablist"]`, an icon-only button with no accessible name, a button carrying BOTH visible text and an `aria-label` — assistive tech reads only the label and VantaUI squares the button) and VantaUI helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost`, `raised inset`). Two halves share one visual language: `vantaui-css/dev` (CSS) outlines + labels any element carrying `data-vui-lint="<message>"` (authoring into the `vui.ext` layer, no `!important`) and does a few pure-CSS static checks itself (`<img>` with no alt, empty link/button); `vantaui-css/lint` (JS) walks the DOM, stamps `data-vui-lint` on offenders, and `console.warn`s each. The conflict rules are generated from the catalog (`docs/compat-data.js`) so they never drift. Nothing auto-runs and nothing is added to core `init()`; opt in only in dev: `import {lint} from 'vantaui-css/lint'; lint(document, {observe:true})`. `lint()` returns `{node, message}[]`; `clear()` removes markers; `stop()` ends observe mode. It points at the rendered node, not a `.vue`/`.jsx` source line (a runtime DOM linter cannot, by design).
+A DEVELOPMENT-ONLY mistake-spotter; never ship it to production. Structural / a11y checks (universal HTML, WCAG 2.2 oriented): two `<h1>`; a skipped heading level (h2 → h4) with both remedies named (renumber, or a `.label` span for a non-outline group caption); `<img>` with no alt; a `[role="tab"]` outside a `[role="tablist"]`; an icon-only button with no accessible name (and the reverse, visible text plus `aria-label`); a form control with no label; a `label[for]` pointing at no id; a `<label>` wrapping more than one control; `aria-invalid="true"` without a resolvable `aria-describedby`/`aria-errormessage`; a `div`/`span` acting as a button; interactive elements nested inside each other; non-`<li>` children in a `<ul>`/`<ol>`; a `<dl>` with children other than `<dt>`/`<dd>`/`<div>`; a `<dialog>` with no accessible name; a `commandfor`/`data-open` trigger pointing at a missing id; prose written into a bare `<i>`. VantaUI-specific checks (generated from the catalog, so they never drift): helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost`) and sole-host words missing their trigger class (e.g. `raised` on an `<article>` without `.vui-panel`, the classic v2 → v3 migration slip; a direct `<data>` child in a bare `<article>` gets the same nudge). Two halves share one visual language: `vantaui-css/dev` (CSS) outlines + labels any element carrying `data-vui-lint="<message>"` (authoring into the `vui.ext` layer, no `!important`) and does a few pure-CSS static checks itself; `vantaui-css/lint` (JS) walks the DOM, stamps `data-vui-lint` on offenders, and `console.warn`s each. Nothing auto-runs and nothing is added to core `init()`; opt in only in dev: `import {lint} from 'vantaui-css/lint'; lint(document, {observe:true})`. `lint()` returns `{node, message}[]`; `clear()` removes markers; `stop()` ends observe mode. It points at the rendered node, not a `.vue`/`.jsx` source line (a runtime DOM linter cannot, by design).
 
 ## VantaProse (`vantaui-css/prose`)
 
-The `vui-prose` long-form layout: a grid that centers text to a readable measure (`--prose-width`, 65ch) while letting assets bleed wider (`--bleed-width`, 85ch). Bleed wider with `vui-bleed`, `bleed`, or `half-bleed` (`<img>`, `<figure>`, `<blockquote>`, `<pre>` bleed automatically; a lone-image paragraph bleeds too). Edge-to-edge: `vui-bleed-full` / `bleed-full`. Apply to an `<article>`; the prose class opts that article out of panel styling. Migrating from v1.x: add the import, the markup is unchanged.
+The `vui-prose` long-form layout: a grid that centers text to a readable measure (`--prose-width`, 65ch) while letting assets bleed wider (`--bleed-width`, 85ch). Bleed wider with `vui-bleed`, `bleed`, or `half-bleed` (`<img>`, `<figure>`, `<blockquote>`, `<pre>` bleed automatically; a lone-image paragraph bleeds too). Edge-to-edge: `vui-bleed-full` / `bleed-full`. Apply to an `<article>` (bare articles are neutral in v3.0; the class simply gives the long-form measure — prose and `.vui-panel` are exclusive on one element). Migrating from v1.x: add the import, the markup is unchanged.
 
 ## VantaStats (`vantaui-css/stats`)
 
 Small chart widgets in the HUD style. Tone any with a color word: cyan (default) · amber · green · red. All classes use the `vui-` prefix.
 
-- **Stat card** (`vui-stat-card`): a headline metric on a standalone chamfered plate. Children are structure-driven: a `<small>` before the value is the label (a `//` system eyebrow), `<strong>` (or `<data>`) is the value (readout-sized, glows in the tone), anything after the value is the sub note. The explicit child classes (`vui-stat-label` / `vui-stat-value` / `vui-stat-sub`) still work and also apply the same parts outside a card. (Core alone gets the same look from a bare `<article>` with a `<data>` child — see the panel section.)
+- **Stat card** (`vui-stat-card`): a headline metric on a standalone chamfered plate. Children are structure-driven: a `<small>` before the value is the label (a `//` system eyebrow), `<strong>` (or `<data>`) is the value (readout-sized, glows in the tone), anything after the value is the sub note. The explicit child classes (`vui-stat-label` / `vui-stat-value` / `vui-stat-sub`) still work and also apply the same parts outside a card. (Core alone gets the same look from a `.vui-panel` with a direct `<data>` child — see the panel section.)
 - **Bar chart** (`vui-bars`): vertical bars. Each `vui-bar` sets `--v` (height as a 0–1 fraction of the max); children `vui-bar-value`, `vui-bar-fill`, `vui-bar-label`. Track height via `--vui-bars-height`. Empty state: `vui-bars-empty`.
 - **Leaderboard** (`vui-leaderboard`, an `<ol>`): ranked `vui-board-row`s. Each holds `vui-board-rank` (add `top` to glow), `vui-board-main` > `vui-board-head` (`vui-board-name` + `vui-board-count`) and a `vui-board-bar` whose `--v` is width as a 0–1 fraction.
 - **Activity heatmap** (`vui-heatmap`): a GitHub-style calendar. Emit one `<i style="--level: 0..4">` per day; 7 rows flow into week columns automatically. A single `color-mix` scales fill and glow by `--level`. Empty pad cells: `vui-cell-pad`. Optional `vui-heatmap-legend` with `vui-heat-swatch` samples. Recipe: map `count` to a level (`count===0 ? 0 : Math.ceil(count/max*4)`), pad the first week so day 1 lands on its weekday, emit cells in date order; wrap in an `overflow-x:auto` scroller for a full year.

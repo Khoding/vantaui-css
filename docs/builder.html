@@ -14,13 +14,16 @@
   <link rel="stylesheet"
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
   <link rel="stylesheet" href="dist/vantaui.min.css" />
-  <!-- The canvas renders every add-on too, so the palette can offer them. -->
-  <link rel="stylesheet" href="dist/ext/stats.min.css" />
-  <link rel="stylesheet" href="dist/ext/prose.min.css" />
-  <!-- The dev overlay paints the linter's findings straight onto the canvas. -->
-  <link rel="stylesheet" href="dist/ext/dev.min.css" />
   <link rel="stylesheet" href="docs-chrome.css" />
   <link rel="stylesheet" href="builder.css" />
+  <!--
+    The canvas is a same-origin <iframe> (see #canvas-frame below). It renders
+    the framework in a REAL viewport, so position:fixed docks (a .floating
+    toolbar, an off-canvas drawer) and width-based media queries behave exactly
+    as they would on a consumer's page. The frame's stylesheets (core + add-ons
+    + dev overlay + the in-canvas cues) are injected by builder.js via srcdoc;
+    they are not linked here because this document is the chrome, not the canvas.
+  -->
 </head>
 
 <body class="vui" data-doc-page="builder">
@@ -47,15 +50,16 @@
   </header>
 
   <main class="builder">
+    <h1 class="vui-sr-only">Builder</h1>
     <aside class="builder-palette" aria-label="Block palette">
-      <h6>Blocks</h6>
+      <span class="label">Blocks</span>
       <p class="builder-hint">Drag a block onto the canvas, or select a target and click one to insert. Everything
         is real framework HTML.</p>
       <div id="palette"></div>
     </aside>
 
     <section class="builder-stage" aria-label="Canvas">
-      <div id="canvas" class="vui builder-canvas" aria-label="Your page"></div>
+      <iframe id="canvas-frame" class="builder-canvas" title="Your page (live preview)"></iframe>
     </section>
 
     <aside class="builder-inspector" aria-label="Inspector">
@@ -70,7 +74,8 @@
 
   <dialog id="export-dialog" aria-label="Exported HTML">
     <header>
-      <h4>Export</h4>
+      <!-- h2 keeps the outline honest (h1 Builder > h2 Export); vui-h4 keeps the size -->
+      <h2 class="vui-h4">Export</h2>
       <button class="icon" type="button" data-export-close aria-label="Close"><i>close</i></button>
     </header>
     <div>

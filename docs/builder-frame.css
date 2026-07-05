@@ -1,0 +1,80 @@
+/* ============================================================
+   Builder canvas, inside the preview <iframe>.
+
+   This file is loaded ONLY in the canvas frame (injected by builder.js via
+   srcdoc), on top of the core library + add-ons + dev overlay. The frame is a
+   real document with its own viewport, so position:fixed and width media
+   queries resolve here, not against the docs page. These rules cover the frame
+   shell (the grid backdrop, the scrolling canvas root) and the builder's own
+   selection / hover / edit / drop cues painted over the user's blocks.
+
+   Everything here is unlayered, so it always wins over the framework. Cues are
+   outlines only, never layout-affecting, so they can never shift what the user
+   is composing.
+   ============================================================ */
+
+html,
+body {
+  margin: 0;
+}
+
+/* The canvas root fills the frame viewport and provides the grid backdrop; the
+   frame itself is the scroller, so a .floating toolbar docks to the viewport
+   floor and a mobile drawer pins to the edge, exactly as on a real page. */
+#canvas.builder-canvas {
+  min-block-size: 100vh;
+  background-color: var(--bg-base);
+  background-image: var(--grid-fine);
+  background-size: var(--grid-fine-size);
+}
+
+#canvas.builder-canvas:empty {
+  display: grid;
+  place-items: center;
+}
+
+#canvas.builder-canvas:empty::after {
+  content: 'Drop blocks here (or select one in the palette)';
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+}
+
+/* Empty droppable wrappers keep a visible, targetable body. */
+.builder-canvas [data-b]:empty {
+  min-block-size: 44px;
+  outline: 1px dashed var(--hairline-strong);
+  outline-offset: -4px;
+}
+
+/* Selection + hover cues. Outlines only: never layout-affecting. */
+.builder-canvas [data-bhover] {
+  outline: 1px dashed var(--hairline-accent);
+  outline-offset: 1px;
+}
+
+.builder-canvas [data-bsel] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.builder-canvas [contenteditable='true'] {
+  outline: 2px solid var(--amber-500);
+  outline-offset: 2px;
+}
+
+/* Drop cues while dragging. */
+.builder-canvas [data-bdrop] {
+  outline: 2px dashed var(--green-500);
+  outline-offset: 2px;
+}
+
+.builder-dropline {
+  block-size: 3px;
+  margin-block: 2px;
+  background-color: var(--green-500);
+  box-shadow: var(--glow-green-md);
+  pointer-events: none;
+}

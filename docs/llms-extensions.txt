@@ -2,6 +2,8 @@
 
 > Add-ons live outside the core bundle. You import each one separately, so core stays slim and you only ship what you use. Three ship today: VantaProse (long-form layout), VantaStats (data-viz widgets), and the dev linter (a development-only mistake-spotter). The UI add-ons require the core tokens and author into VantaUI's cascade layers at zero specificity, so they theme from your tokens and never need `!important`.
 
+Authoritative as of v3.0.0.
+
 Prerequisites: load core (`class="vui"` on a root, plus the core stylesheet). Then load the add-on you want. See the hub: https://vantaui-css.khodok.com/llms.txt
 
 ## The add-on model
@@ -26,7 +28,24 @@ import 'vantaui-css/stats';      // VantaStats
 
 # Dev linter (`vantaui-css/dev` + `vantaui-css/lint`)
 
-A DEVELOPMENT-ONLY companion that flags the mistakes VantaUI's semantic-first design cannot style its way out of: bad HTML/a11y (two `<h1>`, a skipped heading level like h2 → h4, an `<img>` with no alt, a stray `[role="tab"]` outside a `[role="tablist"]`) and VantaUI helper-word conflicts (two mutually-exclusive words on one element, e.g. `fill ghost` or `raised inset`). Never ship it to production.
+A DEVELOPMENT-ONLY companion that flags the mistakes VantaUI's semantic-first design cannot style its way out of. Never ship it to production.
+
+Structural / a11y checks (universal HTML, WCAG 2.2 oriented):
+
+- two `<h1>` on the page; a skipped heading level (h2 → h4), with both remedies named: renumber, or use a `.label` span for a group caption that is not outline content
+- `<img>` with no alt; a stray `[role="tab"]` outside a `[role="tablist"]`
+- an icon-only button without an accessible name (and the reverse: visible text plus `aria-label`, a label-in-name conflict)
+- a form control with no label (no wrapping `<label>`, no `label[for]` match, no `aria-label`); a `label[for]` pointing at no id; a `<label>` wrapping more than one control
+- `aria-invalid="true"` without a resolvable `aria-describedby`/`aria-errormessage` (the WCAG 3.3.x pairing)
+- a `div`/`span` acting as a button (`onclick` or `role="button"`); interactive elements nested inside each other
+- non-`<li>` children in a `<ul>`/`<ol>`; a `<dl>` with children other than `<dt>`/`<dd>`/`<div>`
+- a `<dialog>` with no accessible name; a `commandfor`/`data-open` trigger pointing at a missing id
+- prose written into a bare `<i>` (the icon element in VantaUI); use `<em>` for emphasis
+
+VantaUI-specific checks (generated from the compatibility catalog, so they never drift):
+
+- helper-word conflicts: two mutually-exclusive words on one element (`fill ghost`, `raised inset`)
+- sole-host words missing their trigger class: a word that belongs to exactly one class-triggered component styles nothing without it, e.g. `raised` on an `<article>` without `.vui-panel` (the classic v2 → v3 migration slip); a direct `<data>` child in a bare `<article>` (the old zero-class stat card) gets the same nudge
 
 Two halves that share one visual language:
 
@@ -72,7 +91,7 @@ The `vui-prose` long-form layout. A grid that centers text to a readable measure
 </article>
 ```
 
-Note: `vui-prose` is a layout, so apply it to an `<article>` that is NOT a panel. The panel selector is `.vui article:not(.vui-prose):not(.prose)`, so the prose class opts the article out of panel styling. Migrating from v1.x: the only change is the new import; the markup is identical.
+Note: `vui-prose` is a layout. A bare `<article>` is neutral flow content (v3.0), so the class simply gives it the long-form measure; a panel is the separate `.vui-panel` word, and the two are exclusive on one element. Migrating from v1.x: the only change is the new import; the markup is identical.
 
 ---
 
@@ -92,7 +111,7 @@ A single headline metric on a chamfered, standalone plate (no core panel needed)
 </div>
 ```
 
-The tone word sets the value's glow, the value is readout-sized, and the label renders as a `//` system eyebrow. Lay several out in a `vui-autogrid`. The explicit child classes (`vui-stat-label` / `vui-stat-value` / `vui-stat-sub`) still work and also apply the same parts anywhere OUTSIDE a card. (Core alone gets the same look from a bare `<article>` with a `<data>` child — see the data file; this widget is the free-floating version.)
+The tone word sets the value's glow, the value is readout-sized, and the label renders as a `//` system eyebrow. Lay several out in a `vui-autogrid`. The explicit child classes (`vui-stat-label` / `vui-stat-value` / `vui-stat-sub`) still work and also apply the same parts anywhere OUTSIDE a card. (Core alone gets the same look from a `.vui-panel` with a direct `<data>` child — see the data file; this widget is the free-floating version.)
 
 ```js
 // stats: [{label, value, sub, tone}]

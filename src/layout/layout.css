@@ -22,8 +22,8 @@
 
 /* ---------- Container ----------
    A layout WRAPPER, not a component: nest panels/sections INSIDE it
-   (`<div class="vui-container"><article>…</article></div>`). Don't apply it to
-   a panel `<article>` directly — inside an app frame the stage zeroes its
+   (`<div class="vui-container"><article class="vui-panel">…</article></div>`).
+   Don't put it on a panel directly — inside an app frame the stage zeroes its
    inline padding (appshell.css), which would then strip the panel's own inset. */
 .vui-container {
   max-inline-size: var(--container-max);
@@ -46,12 +46,13 @@
    document (the first drops its divider). A child heading is the title; a
    `.blurb` paragraph is the lead.
 
-   Context-aware: a <section> nested inside an <article> panel or another
-   <section> is a SUB-zone, so it lightens to a smaller block rhythm (the parent
-   already owns the outer padding).
+   Context-aware: a <section> nested inside a .vui-panel or another <section>
+   is a SUB-zone, so it lightens to a smaller block rhythm (the parent already
+   owns the outer padding).
 
-   No surface by default, so it nests cleanly, unlike the chamfered <article>
-   panel, which is a self-contained, independently-distributable composition.
+   No surface by default, so it nests cleanly, unlike the chamfered panel
+   (.vui-panel), which is a self-contained, independently-distributable
+   composition you opt into by name.
    Tune with one word: `flush` (no divider) or `boxed` (a faint inset zone
    surface, bounded but lighter than a panel, with no chamfer or shadow).
 
@@ -77,14 +78,15 @@
   color: var(--text-secondary);
 }
 
-/* Nested = sub-zone: a section that is a DIRECT child of an <article> panel or
+/* Nested = sub-zone: a section that is a DIRECT child of a .vui-panel or
    another <section> lightens to a smaller block rhythm (the parent owns the
    outer padding). Direct child, not descendant: wrapping a section in its own
    box is deliberate structure, and a descendant rule would also lighten
-   sections sitting inside any structural <article> (e.g. a demo shell). After
-   the base rule so it wins. */
-:where(.vui :is(article, section) > section:not(:where(footer *))),
-:where(.vui :is(article, section) > .vui-section) {
+   sections sitting inside any structural wrapper (e.g. a demo shell). After
+   the base rule so it wins. (A bare <article> is neutral as of v3.0 and owns
+   no padding, so it no longer lightens its sections.) */
+:where(.vui :is(.vui-panel, section) > section:not(:where(footer *))),
+:where(.vui :is(.vui-panel, section) > .vui-section) {
   padding-block: var(--space-6);
 }
 
@@ -95,7 +97,7 @@
 }
 
 /* `boxed`: a faint inset zone surface. Bounded, but visibly lighter than the
-   chamfered <article> panel (no clip-path, no shadow). The full border also
+   chamfered .vui-panel (no clip-path, no shadow). The full border also
    supersedes the leading divider, so the box reads cleanly. */
 :where(.vui section.boxed:not(:where(footer *))),
 .vui-section.boxed {
@@ -190,7 +192,7 @@
    the s/m/l classes only set a custom property.
 
    Custom properties inherit, so without this reset a grid item that sets
-   --col-l (e.g. an <article class="vui-l4">) would leak that value into the
+   --col-l (e.g. a <div class="vui-panel vui-l4">) would leak that value into the
    children of ANY grid nested inside it — making bare .vui-s12 rows silently
    span 4 and pile onto one line (and overflow). Resetting the three span vars
    to the guaranteed-invalid value on every grid item walls each grid off: a

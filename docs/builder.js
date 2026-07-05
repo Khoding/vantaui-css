@@ -22,7 +22,33 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 (function () {
   'use strict';
 
-  var canvas = document.getElementById('canvas');
+  /* The canvas is a same-origin <iframe>: a real document with its own viewport,
+     so the framework's position:fixed docks and width media queries render as
+     they would on a consumer's page. `canvas` (the #canvas root), `frameDoc`
+     and `frameWin` are filled once the frame loads (onFrameLoad); everything
+     that touches canvas content runs after that. Nodes destined for the canvas
+     are created with fel()/frameDoc so they belong to the frame document. */
+  var frame = null, frameDoc = null, frameWin = null, canvas = null;
+
+  /* Injected into the frame: core + add-ons + dev overlay + the in-canvas cues,
+     plus vantaui.js itself so the preview is genuinely live (tabs switch,
+     dropdowns/drawers/tooltips behave). vantaui.js auto-inits on the frame
+     document, so its DELEGATED behaviours (drawers, menus, tooltips) cover the
+     canvas for the whole session; the PER-ELEMENT ones (tabs, toolbar roving)
+     are re-run on each edit by initFrameBehaviors(). Relative hrefs resolve
+     against this page's base URL (the docs/ folder). */
+  var FRAME_SRCDOC =
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block">' +
+    '<link rel="stylesheet" href="dist/vantaui.min.css">' +
+    '<link rel="stylesheet" href="dist/ext/stats.min.css">' +
+    '<link rel="stylesheet" href="dist/ext/prose.min.css">' +
+    '<link rel="stylesheet" href="dist/ext/dev.min.css">' +
+    '<link rel="stylesheet" href="builder-frame.css">' +
+    '</head><body><div id="canvas" class="vui builder-canvas" aria-label="Your page"></div>' +
+    '<script type="module" src="js/vantaui.js"><\/script></body></html>';
+
   var CMP = {};
   COMPONENTS.forEach(function (c) { CMP[c.id] = c; });
 
@@ -41,7 +67,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     { id: 'rail', cmp: 'navigation', cat: 'App frame', name: 'Side rail', icon: 'dock_to_right', slot: true,
       html: '<nav class="left" aria-label="Rail"><a class="active"><i>space_dashboard</i>Ops</a><a><i>folder</i>Files</a><a><i>handyman</i>Tools</a><span class="max"></span><a><i>settings</i>Setup</a></nav>' },
     { id: 'drawer', cmp: 'drawer', cat: 'App frame', name: 'Drawer sidebar', icon: 'side_navigation', slot: true,
-      html: '<aside class="drawer"><header><span>VANTA<b>UI</b></span></header><nav><h6>Telemetry</h6><a class="active"><i>space_dashboard</i>Overview</a><a><i>radar</i>Scan</a><h6>System</h6><a><i>settings</i>Setup</a></nav></aside>' },
+      html: '<aside class="drawer"><header><span>VANTA<b>UI</b></span></header><nav><span class="label">Telemetry</span><a class="active"><i>space_dashboard</i>Overview</a><a><i>radar</i>Scan</a><span class="label">System</span><a><i>settings</i>Setup</a></nav></aside>' },
     { id: 'footerbar', cmp: 'footer', cat: 'App frame', name: 'Footer', icon: 'call_to_action', slot: true,
       html: '<footer><a href="#">VANTA<b>UI</b></a><nav><a>Docs</a><a>Status</a></nav><small>© 2091 KHODTECH</small></footer>' },
 
@@ -74,7 +100,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 
     /* ---- Data ---- */
     { id: 'panel', cmp: 'panel', cat: 'Data', name: 'Panel', icon: 'dashboard',
-      html: '<article><header><h4>Sector status</h4><small>PNL-01</small></header><p>A chamfered plate. Drop more blocks inside it.</p></article>' },
+      html: '<article class="vui-panel"><header><h4>Sector status</h4><small>PNL-01</small></header><p>A chamfered plate. Drop more blocks inside it.</p></article>' },
     { id: 'table', cmp: 'table', cat: 'Data', name: 'Table', icon: 'table',
       html: '<div class="scroll"><table><thead><tr><th>Unit</th><th>Status</th><th data-num>Integrity</th></tr></thead><tbody><tr><td>Raven-1</td><td>Online</td><td data-num>98</td></tr><tr class="amber"><td>Raven-2</td><td>Contested</td><td data-num>61</td></tr><tr><td>Raven-3</td><td>Secure</td><td data-num>87</td></tr></tbody></table></div>' },
     { id: 'dl', cmp: 'lists', cat: 'Data', name: 'Description list', icon: 'data_object',
@@ -94,9 +120,9 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     { id: 'tree', cmp: 'tree', cat: 'Data', name: 'Tree', icon: 'account_tree',
       html: '<ul class="tree"><li><details open><summary><i>folder</i>evidence</summary><ul><li><a href="#"><i>draft</i>report.txt</a></li><li><a class="active" href="#"><i>image</i>scan-04.png</a></li></ul></details></li><li><a href="#"><i>draft</i>readme.md</a></li></ul>' },
     { id: 'carousel', cmp: 'carousel', cat: 'Data', name: 'Carousel', icon: 'view_carousel',
-      html: '<div class="carousel"><article><h4>Slide 1</h4><p>Swipe or use the arrows.</p></article><article><h4>Slide 2</h4><p>Scroll-snap filmstrip.</p></article><article><h4>Slide 3</h4><p>No JS needed.</p></article></div>' },
+      html: '<div class="carousel"><article class="vui-panel"><h4>Slide 1</h4><p>Swipe or use the arrows.</p></article><article class="vui-panel"><h4>Slide 2</h4><p>Scroll-snap filmstrip.</p></article><article class="vui-panel"><h4>Slide 3</h4><p>No JS needed.</p></article></div>' },
     { id: 'rating', cmp: 'rating', cat: 'Data', name: 'Rating', icon: 'star',
-      html: '<fieldset class="rating"><legend>Threat level</legend><label><i>star</i></label><input type="radio" name="__NAME__" value="1"><label><i>star</i></label><input type="radio" name="__NAME__" value="2"><label><i>star</i></label><input type="radio" name="__NAME__" value="3" checked><label><i>star</i></label><input type="radio" name="__NAME__" value="4"><label><i>star</i></label><input type="radio" name="__NAME__" value="5"></fieldset>' },
+      html: '<fieldset class="rating"><legend>Threat level</legend><label><i>star</i></label><input type="radio" name="__NAME__" value="1" aria-label="1 of 5"><label><i>star</i></label><input type="radio" name="__NAME__" value="2" aria-label="2 of 5"><label><i>star</i></label><input type="radio" name="__NAME__" value="3" aria-label="3 of 5" checked><label><i>star</i></label><input type="radio" name="__NAME__" value="4" aria-label="4 of 5"><label><i>star</i></label><input type="radio" name="__NAME__" value="5" aria-label="5 of 5"></fieldset>' },
     { id: 'segmented', cmp: 'segmented', cat: 'Data', name: 'Segmented', icon: 'tune',
       html: '<div class="segmented"><label><input type="radio" name="__NAME__" checked>Map</label><label><input type="radio" name="__NAME__">Feed</label><label><input type="radio" name="__NAME__">Log</label></div>' },
 
@@ -149,7 +175,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     { id: 'pagination', cmp: 'pagination', cat: 'Navigation', name: 'Pagination', icon: 'more_horiz',
       html: '<nav class="pagination" aria-label="Pages"><ul><li><a href="#" aria-label="Previous"><i>chevron_left</i></a></li><li><a href="#" aria-current="page">1</a></li><li><a href="#">2</a></li><li><span>…</span></li><li><a href="#">9</a></li><li><a href="#" aria-label="Next"><i>chevron_right</i></a></li></ul></nav>' },
     { id: 'dropdown', cmp: 'menu', cat: 'Navigation', name: 'Dropdown', icon: 'menu_open',
-      html: '<details class="dropdown"><summary>Actions <i>expand_more</i></summary><menu><h6>Case</h6><button><i>visibility</i>Inspect</button><button><i>share</i>Share</button><hr><button class="danger"><i>delete</i>Purge</button></menu></details>' },
+      html: '<details class="dropdown"><summary>Actions <i>expand_more</i></summary><menu><span class="label">Case</span><button><i>visibility</i>Inspect</button><button><i>share</i>Share</button><hr><button class="danger"><i>delete</i>Purge</button></menu></details>' },
     { id: 'toolbar', cmp: 'toolbar', cat: 'Navigation', name: 'Toolbar', icon: 'handyman',
       html: '<div role="toolbar" aria-label="Case tools"><button class="icon" aria-label="Scan"><i>radar</i></button><button class="icon" aria-label="Tag"><i>sell</i></button><hr><span>EVIDENCE</span><span class="max"></span><button class="icon" aria-label="Purge"><i>delete</i></button></div>' },
 
@@ -192,6 +218,15 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 
   function el(tag, cls, html) {
     var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (html != null) node.innerHTML = html;
+    return node;
+  }
+
+  /* Same as el(), but the node belongs to the frame document (for anything
+     inserted into the canvas). */
+  function fel(tag, cls, html) {
+    var node = frameDoc.createElement(tag);
     if (cls) node.className = cls;
     if (html != null) node.innerHTML = html;
     return node;
@@ -271,7 +306,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     container = container || targetContainer(block);
     var problem = dropProblem(container, block);
     if (problem) { refuse(problem); return; }
-    var tpl = document.createElement('template');
+    var tpl = frameDoc.createElement('template');
     tpl.innerHTML = uniquify(block.html);
     var root = tpl.content.firstElementChild;
     root.setAttribute('data-b', block.id);
@@ -293,40 +328,51 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     markTreeSelection();
   }
 
-  canvas.addEventListener('click', function (e) {
-    var t = e.target.closest('#canvas *');
-    // keep <summary>/<input> interactive for previewing; block navigation/submit
-    if (e.target.closest('a, button')) e.preventDefault();
-    select(t);
-  });
+  /* All canvas pointer + keyboard listeners bind here, once the frame document
+     exists (called from onFrameLoad). Keydown binds to BOTH documents: key
+     events land in whichever document holds focus, and the user is usually
+     focused inside the frame. */
+  function wireCanvas() {
+    canvas.addEventListener('click', function (e) {
+      var t = e.target.closest('#canvas *');
+      // keep <summary>/<input> interactive for previewing; block navigation/submit
+      if (e.target.closest('a, button')) e.preventDefault();
+      select(t);
+    });
 
-  canvas.addEventListener('mouseover', function (e) {
-    canvas.querySelectorAll('[data-bhover]').forEach(function (n) { n.removeAttribute('data-bhover'); });
-    var t = e.target.closest('#canvas *');
-    if (t && !t.hasAttribute('data-bsel')) t.setAttribute('data-bhover', '');
-  });
-  canvas.addEventListener('mouseleave', function () {
-    canvas.querySelectorAll('[data-bhover]').forEach(function (n) { n.removeAttribute('data-bhover'); });
-  });
+    canvas.addEventListener('mouseover', function (e) {
+      canvas.querySelectorAll('[data-bhover]').forEach(function (n) { n.removeAttribute('data-bhover'); });
+      var t = e.target.closest('#canvas *');
+      if (t && !t.hasAttribute('data-bsel')) t.setAttribute('data-bhover', '');
+    });
+    canvas.addEventListener('mouseleave', function () {
+      canvas.querySelectorAll('[data-bhover]').forEach(function (n) { n.removeAttribute('data-bhover'); });
+    });
 
-  /* ---- Inline text editing ---- */
-  canvas.addEventListener('dblclick', function (e) {
-    var t = e.target.closest('#canvas *');
-    if (!t) return;
-    e.preventDefault();
-    t.setAttribute('contenteditable', 'true');
-    t.draggable = false; // let the caret select text instead of starting a drag
-    t.focus();
-    var end = function () {
-      t.removeAttribute('contenteditable');
-      t.draggable = t.hasAttribute('data-b');
-      t.removeEventListener('blur', end);
-      commit();
-    };
-    t.addEventListener('blur', end);
-  });
+    /* ---- Inline text editing ---- */
+    canvas.addEventListener('dblclick', function (e) {
+      var t = e.target.closest('#canvas *');
+      if (!t) return;
+      e.preventDefault();
+      t.setAttribute('contenteditable', 'true');
+      t.draggable = false; // let the caret select text instead of starting a drag
+      t.focus();
+      var end = function () {
+        t.removeAttribute('contenteditable');
+        t.draggable = t.hasAttribute('data-b');
+        t.removeEventListener('blur', end);
+        commit();
+      };
+      t.addEventListener('blur', end);
+    });
 
-  document.addEventListener('keydown', function (e) {
+    document.addEventListener('keydown', onKeydown);
+    frameDoc.addEventListener('keydown', onKeydown);
+
+    wireCanvasDnd();
+  }
+
+  function onKeydown(e) {
     if (e.target.isContentEditable || /^(input|textarea|select)$/i.test(e.target.tagName)) {
       if (e.key === 'Escape') e.target.blur();
       return;
@@ -334,7 +380,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     if (e.key === 'Delete' && selected) { removeSelected(); }
     if (e.key === 'Escape') select(null);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-  });
+  }
 
   function removeSelected() {
     if (!selected) return;
@@ -347,12 +393,12 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
   /* ============================================================
      Drag & drop
      ============================================================ */
-  var dropline = el('div', 'builder-dropline');
+  var dropline = null;     // a frame-owned insertion marker, created in wireCanvasDnd
   var dragBlockId = null;  // a palette block being inserted, or…
   var dragNode = null;     // …an existing canvas element being reparented.
 
   function clearDropCues() {
-    dropline.remove();
+    if (dropline) dropline.remove();
     canvas.querySelectorAll('[data-bdrop]').forEach(function (n) { n.removeAttribute('data-bdrop'); });
   }
 
@@ -364,58 +410,96 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     });
   }
 
-  /* An existing element starts a move drag (palette items start an insert). */
-  canvas.addEventListener('dragstart', function (e) {
-    var n = e.target.closest('[data-b]');
-    if (!n || n.getAttribute('contenteditable') === 'true') return;
-    dragNode = n;
-    dragBlockId = null;
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', n.getAttribute('data-b') || '');
-    e.stopPropagation();
-  });
-  canvas.addEventListener('dragend', function () { dragNode = null; clearDropCues(); });
+  /* ---- Live framework behaviours in the frame ----
+     The frame runs its own vantaui.js. Its delegated behaviours (drawers,
+     menus, tooltips) were bound once at the frame's auto-init and cover the
+     canvas by event bubbling; carousels stay native (Chrome draws CSS controls,
+     no DOM to inject). Only the per-element behaviours need re-running when
+     blocks are added: tabs() and toolbars() are guarded, so this is idempotent.
+     They stamp data-vui-*-ready + roving tabindex on the nodes they touch. */
+  function initFrameBehaviors() {
+    var v = frameWin && frameWin.vui;
+    if (!v) return;
+    v.tabs(canvas);
+    v.toolbars(canvas);
+  }
 
-  canvas.addEventListener('dragover', function (e) {
-    if (!dragBlockId && !dragNode) return;
-    e.preventDefault();
-    var moving = !!dragNode;
-    e.dataTransfer.dropEffect = moving ? 'move' : 'copy';
-    var slot = dragBlockId ? BLOCK[dragBlockId].slot
-      : (BLOCK[dragNode.getAttribute('data-b')] || {}).slot;
-    var container = slot ? canvas : containerFor(e.target.closest('#canvas *') || canvas);
-    clearDropCues();
-    // A node can never land inside itself or its own subtree.
-    if (moving && (container === dragNode || dragNode.contains(container))) return;
-    if (container !== canvas) container.setAttribute('data-bdrop', '');
-    // position the dropline between the container's children by pointer Y
-    var kids = Array.prototype.filter.call(container.children, function (k) {
-      return k !== dropline && k !== dragNode;
+  /* Those stamps are runtime state, not authored markup. Strip them wherever the
+     DOM round-trips through innerHTML / cloneNode (so re-init re-wires a fresh
+     copy instead of skipping a guarded-but-listener-less node) and from
+     exported / persisted HTML (so it stays clean). */
+  var RUNTIME_ATTRS = ['data-vui-tabs-ready', 'data-vui-toolbar-ready', 'tabindex'];
+
+  function stripRuntime(scope, includeSelf) {
+    var nodes = Array.prototype.slice.call(scope.querySelectorAll('*'));
+    if (includeSelf) nodes.push(scope);
+    nodes.forEach(function (n) {
+      RUNTIME_ATTRS.forEach(function (a) { n.removeAttribute(a); });
     });
-    var beforeNode = null;
-    for (var i = 0; i < kids.length; i++) {
-      var r = kids[i].getBoundingClientRect();
-      if (e.clientY < r.top + r.height / 2) { beforeNode = kids[i]; break; }
-    }
-    container.insertBefore(dropline, beforeNode);
-  });
+  }
 
-  canvas.addEventListener('drop', function (e) {
-    if (!dragBlockId && !dragNode) return;
-    e.preventDefault();
-    if (!dropline.parentElement) { clearDropCues(); dragNode = null; dragBlockId = null; return; }
-    var container = dropline.parentElement;
-    var before = dropline.nextElementSibling;
-    clearDropCues();
-    if (dragNode) moveNode(dragNode, container, before);
-    else insertBlock(dragBlockId, container, before);
-    dragNode = null;
-    dragBlockId = null;
-  });
+  /* Canvas drag & drop. A move drag (an existing block) starts and lands inside
+     the frame; a palette insert starts in this document and crosses the
+     same-origin frame boundary, so these listeners live on the frame document.
+     Pointer Y and child rects are both frame-viewport coordinates, so the
+     dropline math stays consistent. The palette-drop path is a convenience:
+     clicking a palette item and dragging rows in the HTML tree both work too. */
+  function wireCanvasDnd() {
+    dropline = fel('div', 'builder-dropline');
 
-  canvas.addEventListener('dragleave', function (e) {
-    if (e.target === canvas && !canvas.contains(e.relatedTarget)) clearDropCues();
-  });
+    /* An existing element starts a move drag (palette items start an insert). */
+    canvas.addEventListener('dragstart', function (e) {
+      var n = e.target.closest('[data-b]');
+      if (!n || n.getAttribute('contenteditable') === 'true') return;
+      dragNode = n;
+      dragBlockId = null;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', n.getAttribute('data-b') || '');
+      e.stopPropagation();
+    });
+    canvas.addEventListener('dragend', function () { dragNode = null; clearDropCues(); });
+
+    canvas.addEventListener('dragover', function (e) {
+      if (!dragBlockId && !dragNode) return;
+      e.preventDefault();
+      var moving = !!dragNode;
+      e.dataTransfer.dropEffect = moving ? 'move' : 'copy';
+      var slot = dragBlockId ? BLOCK[dragBlockId].slot
+        : (BLOCK[dragNode.getAttribute('data-b')] || {}).slot;
+      var container = slot ? canvas : containerFor(e.target.closest('#canvas *') || canvas);
+      clearDropCues();
+      // A node can never land inside itself or its own subtree.
+      if (moving && (container === dragNode || dragNode.contains(container))) return;
+      if (container !== canvas) container.setAttribute('data-bdrop', '');
+      // position the dropline between the container's children by pointer Y
+      var kids = Array.prototype.filter.call(container.children, function (k) {
+        return k !== dropline && k !== dragNode;
+      });
+      var beforeNode = null;
+      for (var i = 0; i < kids.length; i++) {
+        var r = kids[i].getBoundingClientRect();
+        if (e.clientY < r.top + r.height / 2) { beforeNode = kids[i]; break; }
+      }
+      container.insertBefore(dropline, beforeNode);
+    });
+
+    canvas.addEventListener('drop', function (e) {
+      if (!dragBlockId && !dragNode) return;
+      e.preventDefault();
+      if (!dropline.parentElement) { clearDropCues(); dragNode = null; dragBlockId = null; return; }
+      var container = dropline.parentElement;
+      var before = dropline.nextElementSibling;
+      clearDropCues();
+      if (dragNode) moveNode(dragNode, container, before);
+      else insertBlock(dragBlockId, container, before);
+      dragNode = null;
+      dragBlockId = null;
+    });
+
+    canvas.addEventListener('dragleave', function (e) {
+      if (e.target === canvas && !canvas.contains(e.relatedTarget)) clearDropCues();
+    });
+  }
 
   /* Reparent (or reorder) an existing element. Same "only what's possible"
      rules as a fresh insert: no interactive parents, landmarks stay at root. */
@@ -447,7 +531,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     BLOCKS.forEach(function (b) { if (cats.indexOf(b.cat) === -1) cats.push(b.cat); });
     cats.forEach(function (cat) {
       var group = el('div', 'palette-group');
-      group.appendChild(el('h6', null, esc(cat)));
+      group.appendChild(el('span', 'label', esc(cat)));
       var items = el('div', 'palette-items');
       BLOCKS.filter(function (b) { return b.cat === cat; }).forEach(function (b) {
         var item = el('button', 'palette-item');
@@ -522,7 +606,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     var host = document.getElementById('inspector');
     host.innerHTML = '';
     if (!selected) {
-      host.appendChild(el('h6', null, 'Inspector'));
+      host.appendChild(el('span', 'label', 'Inspector'));
       host.appendChild(el('p', 'insp-empty', 'Select anything on the canvas to tune it. Double-click text to edit it. Delete removes the selection.'));
       return;
     }
@@ -533,7 +617,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 
     /* ---- Selected element ---- */
     var title = el('div', 'insp-title');
-    title.appendChild(el('h6', null, 'Selected'));
+    title.appendChild(el('span', 'label', 'Selected'));
     title.appendChild(el('code', null, esc('<' + selected.tagName.toLowerCase() + '>')));
     host.appendChild(title);
 
@@ -542,7 +626,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
       ['north_west', 'Select parent', function () { var p = selected.parentElement; if (p && p !== canvas) select(p); }],
       ['arrow_upward', 'Move up', function () { var s = selected.previousElementSibling; if (s) { selected.parentElement.insertBefore(selected, s); commit(); } }],
       ['arrow_downward', 'Move down', function () { var s = selected.nextElementSibling; if (s) { selected.parentElement.insertBefore(s, selected); commit(); } }],
-      ['content_copy', 'Duplicate', function () { var c = selected.cloneNode(true); c.removeAttribute('data-bsel'); selected.after(c); select(c); commit(); }],
+      ['content_copy', 'Duplicate', function () { var c = selected.cloneNode(true); c.removeAttribute('data-bsel'); stripRuntime(c, true); selected.after(c); select(c); commit(); }],
       ['delete', 'Delete', removeSelected],
     ].forEach(function (a) {
       var btn = el('button', 'icon small');
@@ -557,7 +641,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 
     /* classes on the selected element: removable chips + free input */
     var classes = el('div', 'insp-section');
-    classes.appendChild(el('h6', null, 'Classes'));
+    classes.appendChild(el('span', 'label', 'Classes'));
     var chips = el('div', 'insp-chips');
     Array.prototype.forEach.call(selected.classList, function (w) {
       var chip = el('button', 'insp-chip is-on', esc(w));
@@ -583,7 +667,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     /* ---- Component (from the compatibility catalog) ---- */
     if (cmp) {
       var head = el('div', 'insp-title');
-      head.appendChild(el('h6', null, esc(cmp.name)));
+      head.appendChild(el('span', 'label', esc(cmp.name)));
       var links = el('span');
       links.innerHTML = '<a href="' + cmp.doc + '" style="font-size: var(--fs-2xs)">docs</a>';
       head.appendChild(links);
@@ -595,7 +679,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
       var classHelpers = (cmp.helpers || []);
       if (classHelpers.length) {
         var hs = el('div', 'insp-section');
-        hs.appendChild(el('h6', null, 'Helper words'));
+        hs.appendChild(el('span', 'label', 'Helper words'));
         var hchips = el('div', 'insp-chips');
         classHelpers.forEach(function (h) {
           var chip = el('button', 'insp-chip', esc(h.word));
@@ -612,7 +696,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 
       if (cmp.knobs && cmp.knobs.length) {
         var ks = el('div', 'insp-section');
-        ks.appendChild(el('h6', null, 'Knobs'));
+        ks.appendChild(el('span', 'label', 'Knobs'));
         cmp.knobs.forEach(function (k) {
           var row = el('label', 'insp-knob');
           row.appendChild(el('code', null, esc(k.name)));
@@ -659,7 +743,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
 
     var host = document.getElementById('problems');
     host.innerHTML = '';
-    host.appendChild(el('h6', null, 'Problems'));
+    host.appendChild(el('span', 'label', 'Problems'));
     if (!findings.length) {
       host.appendChild(el('p', 'problems-clear', '✓ Nothing impossible on the canvas.'));
       return;
@@ -686,6 +770,7 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
   function commit() {
     if (restoring) return;
     markDraggable();
+    initFrameBehaviors();
     runChecks();
     renderInspector();
     renderCode();
@@ -701,7 +786,12 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     canvas.innerHTML = history[history.length - 1];
     restoring = false;
     selected = canvas.querySelector('[data-bsel]');
+    // Restored nodes carry guard stamps but lost their listeners: strip the
+    // stamps (descendants only; #canvas keeps the delegated behaviours) so the
+    // re-init wires a fresh copy.
+    stripRuntime(canvas, false);
     markDraggable();
+    initFrameBehaviors();
     runChecks();
     renderInspector();
     renderCode();
@@ -890,13 +980,16 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     });
     return clone.innerHTML;
   }
-  /* Export strips everything builder-owned; persistence keeps data-b so the
-     inspector's block-to-component mapping survives a reload. */
+  /* Export strips everything builder-owned AND every vantaui.js runtime stamp
+     (RUNTIME_ATTRS) so the HTML is exactly what the consumer would author.
+     Persistence keeps data-b so the inspector's block-to-component mapping
+     survives a reload, and also drops the runtime stamps so the re-init after
+     a reload re-wires the restored blocks. */
   function cleanHtml() {
-    return stripped(['data-b', 'data-bsel', 'data-bhover', 'data-bdrop', 'data-vui-lint', 'contenteditable', 'draggable']);
+    return stripped(['data-b', 'data-bsel', 'data-bhover', 'data-bdrop', 'data-vui-lint', 'contenteditable', 'draggable'].concat(RUNTIME_ATTRS));
   }
   function persistHtml() {
-    return stripped(['data-bsel', 'data-bhover', 'data-bdrop', 'data-vui-lint', 'contenteditable', 'draggable']);
+    return stripped(['data-bsel', 'data-bhover', 'data-bdrop', 'data-vui-lint', 'contenteditable', 'draggable'].concat(RUNTIME_ATTRS));
   }
 
   function pretty(html) {
@@ -976,7 +1069,9 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
     var label = btn.querySelector('span');
     var KEY = 'vui-geometry';
     function apply(clip) {
+      // Toggle on both documents: the chrome (this page) and the canvas (frame).
       document.body.classList.toggle('vui-clip', clip);
+      frameDoc.body.classList.toggle('vui-clip', clip);
       btn.setAttribute('aria-pressed', String(clip));
       if (label) label.textContent = clip ? 'Clip' : 'Shape';
     }
@@ -991,17 +1086,37 @@ import { lint as vuiLint, clear as vuiLintClear } from './js/vantaui-lint.js';
   }
 
   /* ============================================================
-     Boot
+     Boot: mount the canvas frame, then wire everything once it loads.
      ============================================================ */
+  var booted = false;
+
   function boot() {
+    frame = document.getElementById('canvas-frame');
+    frame.addEventListener('load', onFrameLoad);
+    frame.srcdoc = FRAME_SRCDOC; // triggers the load we wait on
+  }
+
+  function onFrameLoad() {
+    // Ignore any stray about:blank load; act once, when the real doc is in.
+    var doc = frame.contentDocument;
+    var root = doc && doc.getElementById('canvas');
+    if (!root || booted) return;
+    booted = true;
+    frameDoc = doc;
+    frameWin = frame.contentWindow;
+    canvas = root;
+
+    wireCanvas();
     renderPalette();
     wireExport();
     wireChrome();
     wireCodeTree();
+
     var saved = null;
     try { saved = localStorage.getItem('vui-builder-doc'); } catch (e) {}
-    if (saved) canvas.innerHTML = saved; // persisted with data-b intact
+    if (saved) canvas.innerHTML = saved; // persisted with data-b intact, stamps stripped
     markDraggable();
+    initFrameBehaviors();
     runChecks();
     renderInspector();
     renderCode();

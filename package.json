@@ -1,6 +1,6 @@
 {
   "name": "vantaui-css",
-  "version": "2.6.0",
+  "version": "3.0.0",
   "description": "VantaUI — a dark, angular, military-telemetry HUD CSS library. Semantic-first like BeerCSS: write proper HTML, get a tactical UI. Responsive, OKLCH, zero-dependency, framework-agnostic (Vue / Nuxt / vanilla).",
   "type": "module",
   "license": "MIT",
@@ -77,7 +77,8 @@
     "verify:compat": "node scripts/probe-css.mjs && node scripts/reconcile-compat.mjs",
     "gen:lint": "node scripts/gen-lint-rules.mjs",
     "prepare": "husky",
-    "prepublishOnly": "node scripts/build.mjs"
+    "prepublishOnly": "node scripts/build.mjs",
+    "lint:docs": "node scripts/lint-docs.mjs"
   },
   "lint-staged": {
     "src/**/*.css": "eslint",

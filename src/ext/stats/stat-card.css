@@ -13,7 +13,7 @@
    Tone (cyan default · amber · green · red) sets the value glow.
    Standalone surface (chamfer via clip-path, corner-shape where supported),
    so it needs no core panel underneath. (Core alone gets the same look
-   from a bare <article> with a <data> child; this widget is the
+   from a .vui-panel with a direct <data> child; this widget is the
    free-floating version with the explicit knobs.)
    ============================================================ */
 

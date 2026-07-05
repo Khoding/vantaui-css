@@ -118,7 +118,7 @@
       id: 'philosophy',
       title: 'Philosophy',
       blurb:
-        'Three ingredients: <strong>Settings, Elements, Helpers</strong>. Add <code>class="vui"</code> to a root element and bare, semantic HTML (<code>header</code>, <code>nav</code>, <code>article</code>, <code>button</code>, <code>input</code>, <code>table</code>, <code>meter</code>, <code>dialog</code>…) comes alive with zero classes. Deviate from a default with one short <em>helper</em> word (<code>glow</code>, <code>danger</code>, <code>small</code>, <code>left</code>). Icons are <code>&lt;i&gt;home&lt;/i&gt;</code>. Everything ships inside <code>@layer</code>s at zero specificity, so your own styles always win.<br><br>Every component below is <strong>live</strong>: flip the checkboxes and selects to reconfigure it, then hit <strong>View code</strong> for the exact, copy-ready markup of that variant with nothing more.',
+        'Three ingredients: <strong>Settings, Elements, Helpers</strong>. Add <code>class="vui"</code> to a root element and bare, semantic HTML (<code>header</code>, <code>nav</code>, <code>section</code>, <code>button</code>, <code>input</code>, <code>table</code>, <code>meter</code>, <code>dialog</code>…) comes alive with zero classes, but only where the component meaning matches the element\'s spec meaning. Chrome you must ask for is a named word: <code>&lt;article class="vui-panel"&gt;</code> is the chamfered panel; a bare <code>&lt;article&gt;</code> stays neutral flow content. Deviate from a default with one short <em>helper</em> word (<code>glow</code>, <code>danger</code>, <code>small</code>, <code>left</code>). Icons are <code>&lt;i&gt;home&lt;/i&gt;</code>. Everything ships inside <code>@layer</code>s at zero specificity, so your own styles always win.<br><br>Every component below is <strong>live</strong>: flip the checkboxes and selects to reconfigure it, then hit <strong>View code</strong> for the exact, copy-ready markup of that variant with nothing more.',
     },
     {
       group: 'Getting started',
@@ -173,8 +173,8 @@
           ) +
           row(
             'drawers()',
-            'Use inline <code>onclick="…showModal()"</code>',
-            '<code>[data-open]</code> / <code>[data-close]</code> declarative wiring',
+            'Native Invoker Commands on Chrome 135+ / FF 137+ / Safari 18.4+; inline <code>onclick="…showModal()"</code> below that',
+            '<code>commandfor</code>/<code>command</code> polyfilled everywhere + <code>[data-open]</code>/<code>[data-close]</code> classic wiring',
           ) +
           row(
             'tooltips()',
@@ -250,6 +250,10 @@
       examples: [
         {
           code: '<h1>Knightfall Protocol</h1>\n<h2>Detective Mode</h2>\n<h3>Gadget Loadout</h3>\n<p>Body copy in the UI voice: terse, operational, and system-to-operator.</p>',
+          /* the rendered specimen uses vui-h* on <p>: a type sample is
+             presentation, not document structure (no stray h1 in the docs
+             outline); the copyable code above stays real headings */
+          demo: '<p class="vui-h1">Knightfall Protocol</p>\n<p class="vui-h2">Detective Mode</p>\n<p class="vui-h3">Gadget Loadout</p>\n<p>Body copy in the UI voice: terse, operational, and system-to-operator.</p>',
         },
         {
           code: '<p class="vui-display">DISPLAY</p>\n<p class="vui-title">TITLE ROLE</p>\n<p class="vui-heading">HEADING ROLE</p>\n<span class="vui-readout">87.4</span>\n<p class="vui-eyebrow">System eyebrow</p>\n<p class="vui-signal">CRITICAL DATA 042.7</p>',
@@ -661,9 +665,9 @@
               '<footer' +
               cls +
               '>\n' +
-              '  <section>\n    <h6>Framework</h6>\n    <nav><a>Install</a><a>Vue</a><a>Nuxt</a></nav>\n  </section>\n' +
-              '  <section>\n    <h6>Components</h6>\n    <nav><a>Buttons</a><a>Panels</a><a>Forms</a></nav>\n  </section>\n' +
-              '  <section>\n    <h6>Resources</h6>\n    <nav><a>GitHub</a><a>Changelog</a><a>License</a></nav>\n  </section>\n' +
+              '  <div>\n    <span class="label">Framework</span>\n    <nav><a>Install</a><a>Vue</a><a>Nuxt</a></nav>\n  </div>\n' +
+              '  <div>\n    <span class="label">Components</span>\n    <nav><a>Buttons</a><a>Panels</a><a>Forms</a></nav>\n  </div>\n' +
+              '  <div>\n    <span class="label">Resources</span>\n    <nav><a>GitHub</a><a>Changelog</a><a>License</a></nav>\n  </div>\n' +
               '  <div class="bottom"><small>© 2025 VantaUI · MIT</small></div>\n' +
               '</footer>'
             );
@@ -737,7 +741,7 @@
       id: 'drawer',
       title: 'Off-canvas drawer',
       blurb:
-        '<code>&lt;dialog class="left"&gt;</code> / <code>&lt;dialog class="right"&gt;</code> is an edge drawer that slides in with a <code>@starting-style</code> transition. Open with <code>showModal()</code>; close with <code>close()</code>, <code>Esc</code>, or a backdrop click. Inside: a <code>&lt;header&gt;</code> (brand + close), a <code>&lt;nav&gt;</code> (links + optional <code>&lt;h5&gt;</code> group headings), an optional <code>&lt;footer&gt;</code>.',
+        '<code>&lt;dialog class="left"&gt;</code> / <code>&lt;dialog class="right"&gt;</code> is an edge drawer that slides in with a <code>@starting-style</code> transition. Open it with Invoker Commands: <code>&lt;button commandfor="id" command="show-modal"&gt;</code>, close with <code>command="close"</code>, <kbd>Esc</kbd>, or a backdrop click (the optional JS polyfills the commands below Chrome 135+ / FF 137+ / Safari 18.4+, so one syntax works everywhere; <code>data-open</code>/<code>data-close</code> stay wired as the classic fallback). Inside: a <code>&lt;header&gt;</code> (brand + close), a <code>&lt;nav&gt;</code> (links + optional <code>.label</code> group captions), an optional <code>&lt;footer&gt;</code>.',
       play: {
         state: {side: 'left'},
         controls: [
@@ -753,21 +757,21 @@
         ],
         render: function (s) {
           return (
-            '<button onclick="this.nextElementSibling.showModal()">Open ' +
+            '<button commandfor="demo-edge-drawer" command="show-modal">Open ' +
             s.side +
             ' drawer</button>\n\n' +
             '<dialog class="' +
             s.side +
-            '">\n' +
+            '" id="demo-edge-drawer" aria-label="Menu">\n' +
             '  <header>\n    <a>VANTA<b>UI</b></a>\n' +
-            '    <button class="icon" aria-label="Close"\n      onclick="this.closest(\'dialog\').close()"><i>close</i></button>\n  </header>\n' +
+            '    <button class="icon" aria-label="Close"\n      commandfor="demo-edge-drawer" command="close"><i>close</i></button>\n  </header>\n' +
             '  <nav>\n' +
             '    <a class="active"><i>space_dashboard</i>Overview</a>\n' +
             '    <a><i>folder</i>Case Files</a>\n' +
             '    <a><i>map</i>City Map</a>\n' +
             '    <a><i>handyman</i>Loadout</a>\n' +
             '    <span class="max"></span>\n  </nav>\n' +
-            '  <footer>\n    <button class="ghost block"\n      onclick="this.closest(\'dialog\').close()">Sign out</button>\n  </footer>\n' +
+            '  <footer>\n    <button class="ghost block"\n      commandfor="demo-edge-drawer" command="close">Sign out</button>\n  </footer>\n' +
             '</dialog>'
           );
         },
@@ -783,8 +787,8 @@
         {
           frame: true,
           resize: true,
-          code: '<aside class="drawer" id="demoDrawer">\n  <header>\n    <span><img src="assets/emblem.svg" alt="">VANTA<b>UI</b></span>\n    <button class="icon vui-until-m" data-close aria-label="Close"><i>close</i></button>\n  </header>\n  <nav>\n    <h6>Telemetry</h6>\n    <a class="active"><i>space_dashboard</i>Overview</a>\n    <a><i>radar</i>Scan</a>\n    <a><i>map</i>City Map</a>\n    <h6>System</h6>\n    <a><i>handyman</i>Loadout</a>\n    <a><i>settings</i>Setup</a>\n  </nav>\n  <footer>\n    <button class="ghost block"><i>home</i>Sign out</button>\n  </footer>\n</aside>',
-          demo: '<div class="vui" style="block-size:600px;min-block-size:0;overflow:auto">\n  <aside class="drawer" id="demoDrawer">\n    <header>\n      <span><img src="assets/emblem.svg" alt="">VANTA<b>UI</b></span>\n      <button class="icon vui-until-m" data-close aria-label="Close"><i>close</i></button>\n    </header>\n    <nav>\n      <h6>Telemetry</h6>\n      <a class="active"><i>space_dashboard</i>Overview</a>\n      <a><i>radar</i>Scan</a>\n      <a><i>map</i>City Map</a>\n      <h6>System</h6>\n      <a><i>handyman</i>Loadout</a>\n      <a><i>settings</i>Setup</a>\n    </nav>\n    <footer>\n      <button class="ghost block"><i>home</i>Sign out</button>\n    </footer>\n  </aside>\n  <header>\n    <button class="icon vui-until-m" data-open="demoDrawer" aria-label="Open menu"><i>menu</i></button>\n    <a>WAYNE<b>TECH</b></a>\n    <menu><button aria-label="Profile"><i>account_circle</i></button></menu>\n  </header>\n  <main>\n    <div class="vui-container">\n      <h1>Command Center</h1>\n      <p>The sidebar is pinned on desktop and collapses to an off-canvas drawer on phones (resize to see it switch).</p>\n    </div>\n  </main>\n</div>',
+          code: '<aside class="drawer" id="demoDrawer">\n  <header>\n    <span><img src="assets/emblem.svg" alt="">VANTA<b>UI</b></span>\n    <button class="icon vui-until-m" data-close aria-label="Close"><i>close</i></button>\n  </header>\n  <nav>\n    <span class="label">Telemetry</span>\n    <a class="active"><i>space_dashboard</i>Overview</a>\n    <a><i>radar</i>Scan</a>\n    <a><i>map</i>City Map</a>\n    <span class="label">System</span>\n    <a><i>handyman</i>Loadout</a>\n    <a><i>settings</i>Setup</a>\n  </nav>\n  <footer>\n    <button class="ghost block"><i>home</i>Sign out</button>\n  </footer>\n</aside>',
+          demo: '<div class="vui" style="block-size:600px;min-block-size:0;overflow:auto">\n  <aside class="drawer" id="demoDrawer">\n    <header>\n      <span><img src="assets/emblem.svg" alt="">VANTA<b>UI</b></span>\n      <button class="icon vui-until-m" data-close aria-label="Close"><i>close</i></button>\n    </header>\n    <nav>\n      <span class="label">Telemetry</span>\n      <a class="active"><i>space_dashboard</i>Overview</a>\n      <a><i>radar</i>Scan</a>\n      <a><i>map</i>City Map</a>\n      <span class="label">System</span>\n      <a><i>handyman</i>Loadout</a>\n      <a><i>settings</i>Setup</a>\n    </nav>\n    <footer>\n      <button class="ghost block"><i>home</i>Sign out</button>\n    </footer>\n  </aside>\n  <header>\n    <button class="icon vui-until-m" data-open="demoDrawer" aria-label="Open menu"><i>menu</i></button>\n    <a>WAYNE<b>TECH</b></a>\n    <menu><button aria-label="Profile"><i>account_circle</i></button></menu>\n  </header>\n  <main>\n    <div class="vui-container">\n      <h3 class="vui-h1">Command Center</h3>\n      <p>The sidebar is pinned on desktop and collapses to an off-canvas drawer on phones (resize to see it switch).</p>\n    </div>\n  </main>\n</div>',
         },
       ],
     },
@@ -811,10 +815,10 @@
             '" style="--vui-min:' +
             s.min +
             'rem">\n' +
-            '  <article>Sector 14-C</article>\n' +
-            '  <article>Sector 22-A</article>\n' +
-            '  <article>Sector 09-F</article>\n' +
-            '  <article>Sector 31-B</article>\n' +
+            '  <article class="vui-panel">Sector 14-C</article>\n' +
+            '  <article class="vui-panel">Sector 22-A</article>\n' +
+            '  <article class="vui-panel">Sector 09-F</article>\n' +
+            '  <article class="vui-panel">Sector 31-B</article>\n' +
             '</div>'
           );
         },
@@ -829,7 +833,7 @@
       examples: [
         {
           resize: true,
-          code: '<div class="vui-grid">\n  <article class="vui-s12 vui-m8">main</article>\n  <article class="vui-s12 vui-m4">aside</article>\n</div>',
+          code: '<div class="vui-grid">\n  <article class="vui-panel vui-s12 vui-m8">main</article>\n  <article class="vui-panel vui-s12 vui-m4">aside</article>\n</div>',
         },
       ],
     },
@@ -838,7 +842,7 @@
       id: 'section',
       title: 'Section (zone)',
       blurb:
-        'A bare <code>&lt;section&gt;</code> is a titled <strong>zone</strong>: a leading hairline divider, generous block padding, and a scroll anchor, so stacked sections read as one rhythmic document (the first drops its divider). Unlike a self-contained <code>&lt;article&gt;</code> panel it has no surface, so it nests cleanly — a <code>&lt;section&gt;</code> placed directly inside a panel (or another section) lightens to a sub-zone. Tune with one word: <code>flush</code> (no divider) or <code>boxed</code> (a faint inset zone surface, lighter than a panel). <code>.vui-section</code> is the alias for non-section elements; a styling-only wrapper should be a <code>&lt;div&gt;</code>.',
+        'A bare <code>&lt;section&gt;</code> is a titled <strong>zone</strong>: a leading hairline divider, generous block padding, and a scroll anchor, so stacked sections read as one rhythmic document (the first drops its divider). Unlike a <code>.vui-panel</code> it has no surface (safe rhythm, not chrome — that is why the zone stays zero-class), so it nests cleanly — a <code>&lt;section&gt;</code> placed directly inside a panel (or another section) lightens to a sub-zone. Tune with one word: <code>flush</code> (no divider) or <code>boxed</code> (a faint inset zone surface, lighter than a panel). <code>.vui-section</code> is the alias for non-section elements; a styling-only wrapper should be a <code>&lt;div&gt;</code>.',
       examples: [
         {
           label: 'Stacked top-level zones (the first drops its divider)',
@@ -849,7 +853,7 @@
         {
           label: 'A section directly inside a panel lightens to a sub-zone',
           code:
-            '<article>\n  <h3>Self-contained panel</h3>\n' +
+            '<article class="vui-panel">\n  <h3>Self-contained panel</h3>\n' +
             '  <section>\n    <h4>Sub-zone</h4>\n    <p>Lighter block rhythm — the panel owns the outer padding.</p>\n  </section>\n' +
             '  <section>\n    <h4>Another sub-zone</h4>\n    <p>Divided from the one above.</p>\n  </section>\n</article>',
         },
@@ -858,7 +862,7 @@
           code:
             '<section>\n  <h3>First zone</h3>\n  <p>Sets up the rhythm.</p>\n</section>\n' +
             '<section class="flush">\n  <h3>Flush zone</h3>\n  <p>Would normally show a leading divider — flush drops it.</p>\n</section>\n' +
-            '<section class="boxed">\n  <h3>Boxed zone</h3>\n  <p>A faint inset surface, lighter than an &lt;article&gt; panel.</p>\n</section>',
+            '<section class="boxed">\n  <h3>Boxed zone</h3>\n  <p>A faint inset surface, lighter than a panel.</p>\n</section>',
         },
       ],
     },
@@ -871,7 +875,7 @@
       examples: [
         {
           label: 'Long unbroken strings wrap without pushing the layout',
-          code: '<article>\n  <p class="vui-eyebrow">Decryption key</p>\n  <p>VANTA0x4f2a9c1b2e8d3f6a509c1b2e8d3f6a509c1b2e8d3f6a509c1b2e8d3f6a509c1b2e8d</p>\n</article>',
+          code: '<article class="vui-panel">\n  <p class="vui-eyebrow">Decryption key</p>\n  <p>VANTA0x4f2a9c1b2e8d3f6a509c1b2e8d3f6a509c1b2e8d3f6a509c1b2e8d3f6a509c1b2e8d</p>\n</article>',
         },
         {
           label: 'A wide <pre> scrolls itself without needing a wrapper',
@@ -964,7 +968,7 @@
       id: 'panels',
       title: 'Panels',
       blurb:
-        'A bare <code>&lt;article&gt;</code> is a chamfered plate; a nested <code>&lt;header&gt;</code>/<code>&lt;footer&gt;</code> auto-spans with a hairline divider. Tune depth, tint and intensity independently and combine freely. Give it a direct <code>&lt;data&gt;</code> child and the plate reads as a stat card: <code>&lt;small&gt;</code> label, <code>&lt;data&gt;</code> headline value, trailing footnote — structure, not classes.',
+        'You NAME a panel: <code>&lt;article class="vui-panel"&gt;</code> is the canonical form, and the word works on any element (a bare <code>&lt;article&gt;</code> is neutral flow content as of v3.0, so conforming pages never grow chrome they did not ask for). A nested <code>&lt;header&gt;</code>/<code>&lt;footer&gt;</code> auto-spans with a hairline divider. Tune depth, tint and intensity independently and combine freely. Give it a direct <code>&lt;data&gt;</code> child and the plate reads as a stat card: <code>&lt;small&gt;</code> label, <code>&lt;data&gt;</code> headline value, trailing footnote — structure beyond the one word.',
       play: {
         state: {
           surface: '',
@@ -1017,6 +1021,7 @@
         ],
         render: function (s) {
           var c = [
+            'vui-panel',
             s.surface,
             s.tint,
             s.intensity,
@@ -1024,7 +1029,7 @@
             s.notch && 'notch',
             s.brackets && 'brackets',
           ].filter(Boolean);
-          var cls = c.length ? ' class="' + c.join(' ') + '"' : '';
+          var cls = ' class="' + c.join(' ') + '"';
           if (s.sections) {
             return (
               '<article' +
@@ -1045,8 +1050,8 @@
       },
       examples: [
         {
-          label: 'A <data> child turns the plate into a stat card — no add-on, no classes',
-          code: '<div class="vui-autogrid" style="--vui-min:12rem">\n  <article>\n    <small>Notes today</small>\n    <data value="1284">1,284</data>\n    <small>+12 vs. yesterday</small>\n  </article>\n  <article class="amber">\n    <small>Open cases</small>\n    <data value="7">07</data>\n    <small>2 escalated</small>\n  </article>\n</div>',
+          label: 'A <data> child turns the panel into a stat card — no add-on, just structure',
+          code: '<div class="vui-autogrid" style="--vui-min:12rem">\n  <article class="vui-panel">\n    <small>Notes today</small>\n    <data value="1284">1,284</data>\n    <small>+12 vs. yesterday</small>\n  </article>\n  <article class="vui-panel amber">\n    <small>Open cases</small>\n    <data value="7">07</data>\n    <small>2 escalated</small>\n  </article>\n</div>',
         },
       ],
     },
@@ -1449,10 +1454,10 @@
       id: 'overlays',
       title: 'Dialog, tooltip, divider',
       blurb:
-        'Native <code>&lt;dialog&gt;</code> as a chamfered modal with a scrim, a hover/focus tooltip (<code>[data-tip]</code>), a labelled <code>.divider</code>, and <code>.kv</code> / <code>.stat</code> readouts (tone a stat with <code>signal</code> or <code>amber</code>).',
+        'Native <code>&lt;dialog&gt;</code> as a chamfered modal with a scrim, opened with Invoker Commands (<code>commandfor</code>/<code>command</code>; the optional JS polyfills them below Chrome 135+ / FF 137+ / Safari 18.4+, and <code>data-open</code>/<code>data-close</code> remain the classic wiring). Plus a hover/focus tooltip (<code>[data-tip]</code>), a labelled <code>.divider</code>, and <code>.kv</code> / <code>.stat</code> readouts (tone a stat with <code>signal</code> or <code>amber</code>).',
       examples: [
         {
-          code: '<button onclick="this.nextElementSibling.showModal()">Open dialog</button>\n<dialog>\n  <header>\n    <small class="vui-eyebrow">Confirm</small>\n    <button class="icon" aria-label="Close" onclick="this.closest(\'dialog\').close()"><i>close</i></button>\n  </header>\n  <div>Engage the Knightfall protocol?</div>\n  <footer>\n    <button class="ghost" onclick="this.closest(\'dialog\').close()">Cancel</button>\n    <button type="submit" class="danger" onclick="this.closest(\'dialog\').close()">Engage</button>\n  </footer>\n</dialog>',
+          code: '<button commandfor="demo-modal" command="show-modal">Open dialog</button>\n<dialog id="demo-modal" aria-label="Confirm">\n  <header>\n    <small class="vui-eyebrow">Confirm</small>\n    <button class="icon" aria-label="Close" commandfor="demo-modal" command="close"><i>close</i></button>\n  </header>\n  <div>Engage the Knightfall protocol?</div>\n  <footer>\n    <button class="ghost" commandfor="demo-modal" command="close">Cancel</button>\n    <button type="submit" class="danger" commandfor="demo-modal" command="close">Engage</button>\n  </footer>\n</dialog>',
         },
         {
           code: '<span data-tip="Decryption in progress" tabindex="0">\n  <button class="icon" aria-label="Locked"><i>lock</i></button>\n</span>\n<div class="divider" data-label="Sector 14-C" style="margin-block:16px"></div>\n<div class="kv"><span>Operator</span><span>B. Wayne</span></div>\n<div class="stat signal"><b>98.6</b><span>Integrity</span></div>',
@@ -1543,7 +1548,7 @@
       examples: [
         {
           label: 'Composite: a loading card',
-          code: '<article style="inline-size:300px" aria-hidden="true">\n  <div class="vui-row" style="gap:12px;align-items:center">\n    <span class="skeleton circle"></span>\n    <div style="flex:1">\n      <span class="skeleton text"></span>\n      <span class="skeleton text last" style="margin-block-start:8px"></span>\n    </div>\n  </div>\n  <div class="skeleton block" style="margin-block-start:14px"></div>\n</article>',
+          code: '<article class="vui-panel" style="inline-size:300px" aria-hidden="true">\n  <div class="vui-row" style="gap:12px;align-items:center">\n    <span class="skeleton circle"></span>\n    <div style="flex:1">\n      <span class="skeleton text"></span>\n      <span class="skeleton text last" style="margin-block-start:8px"></span>\n    </div>\n  </div>\n  <div class="skeleton block" style="margin-block-start:14px"></div>\n</article>',
         },
       ],
     },
@@ -1727,7 +1732,7 @@
               i +
               '" value="' +
               i +
-              '"' +
+              '" aria-label="' + i + ' of 5"' +
               (i === Number(s.value) ? ' checked' : '') +
               (s.readonly ? ' disabled' : '') +
               '>';
@@ -1898,17 +1903,17 @@
       id: 'dropdown',
       title: 'Dropdown menu',
       blurb:
-        'Two ways in, one look. The robust path is <code>&lt;details class="dropdown"&gt;</code>, which requires no JavaScript and works everywhere; the <code>&lt;summary&gt;</code> is the trigger and the panel is a <code>&lt;menu&gt;</code>. The optional JS adds outside-click / <kbd>Esc</kbd> dismissal. For the modern top-layer path, point a <code>&lt;button popovertarget&gt;</code> at a <code>[popover].menu</code> (anchor-positioned where supported). Items are <code>&lt;a&gt;</code>/<code>&lt;button&gt;</code>; <code>&lt;hr&gt;</code> divides, an <code>&lt;h6&gt;</code> is a group heading, <code>.danger</code> tones an item, and <code>.right</code> aligns the panel to the trailing edge.',
+        'Two ways in, one look. The robust path is <code>&lt;details class="dropdown"&gt;</code>, which requires no JavaScript and works everywhere; the <code>&lt;summary&gt;</code> is the trigger and the panel is a <code>&lt;menu&gt;</code>. The optional JS adds outside-click / <kbd>Esc</kbd> dismissal. For the modern top-layer path, point a <code>&lt;button popovertarget&gt;</code> at a <code>[popover].menu</code> (anchor-positioned where supported). Items are <code>&lt;a&gt;</code>/<code>&lt;button&gt;</code>; <code>&lt;hr&gt;</code> divides, a <code>.label</code> span is a group caption (any heading level also works, but a caption is not outline content), <code>.danger</code> tones an item, and <code>.right</code> aligns the panel to the trailing edge.',
       play: {
         state: {right: false, heading: true, danger: true},
         controls: [
-          {type: 'toggle', key: 'heading', label: 'Group heading'},
+          {type: 'toggle', key: 'heading', label: 'Group caption'},
           {type: 'toggle', key: 'danger', label: 'Danger item'},
           {type: 'toggle', key: 'right', label: 'Align right'},
         ],
         render: function (s) {
           var cls = s.right ? 'dropdown right' : 'dropdown';
-          var heading = s.heading ? '\n    <h6>Unit</h6>' : '';
+          var heading = s.heading ? '\n    <span class="label">Unit</span>' : '';
           var danger = s.danger
             ? '\n    <hr>\n    <button class="danger"><i>delete</i>Decommission</button>'
             : '';
@@ -2055,10 +2060,10 @@
             '<div class="' +
             cls.join(' ') +
             '">\n' +
-            '  <article><div class="stat signal"><b>14-C</b><span>Sector</span></div><p>Contested · 6 contacts</p></article>\n' +
-            '  <article><div class="stat amber"><b>22-A</b><span>Sector</span></div><p>Hostile · 12 contacts</p></article>\n' +
-            '  <article><div class="stat"><b>09-F</b><span>Sector</span></div><p>Secure · 0 contacts</p></article>\n' +
-            '  <article><div class="stat signal"><b>31-B</b><span>Sector</span></div><p>Contested · 3 contacts</p></article>\n' +
+            '  <article class="vui-panel"><div class="stat signal"><b>14-C</b><span>Sector</span></div><p>Contested · 6 contacts</p></article>\n' +
+            '  <article class="vui-panel"><div class="stat amber"><b>22-A</b><span>Sector</span></div><p>Hostile · 12 contacts</p></article>\n' +
+            '  <article class="vui-panel"><div class="stat"><b>09-F</b><span>Sector</span></div><p>Secure · 0 contacts</p></article>\n' +
+            '  <article class="vui-panel"><div class="stat signal"><b>31-B</b><span>Sector</span></div><p>Contested · 3 contacts</p></article>\n' +
             '</div>'
           );
         },
@@ -2088,8 +2093,8 @@
         {
           frame: true,
           resize: true,
-          code: '<body class="vui">\n  <nav class="left" aria-label="Rail">\n    <img src="emblem.svg" alt="">\n    <a class="active"><i>space_dashboard</i>Ops</a>\n    <a><i>folder</i>Files</a>\n    <a><i>handyman</i>Tools</a>\n    <span class="max"></span>\n    <a><i>settings</i>Setup</a>\n  </nav>\n  <header>\n    <a>WAYNE<b>TECH</b></a>\n    <nav><a aria-current="page">Overview</a><a>Cases</a></nav>\n    <menu>\n      <span class="badge green dot">Online</span>\n      <button aria-label="User"><i>account_circle</i></button>\n    </menu>\n  </header>\n  <main>\n    <h1>Command Center</h1>\n    <p>Operational overview · night cycle 02:14</p>\n    <div class="vui-autogrid" style="--vui-min:10rem">\n      <article><div class="stat signal"><b>07</b><span>Active cases</span></div></article>\n      <article><div class="stat amber"><b>12</b><span>Hostiles</span></div></article>\n      <article><div class="stat"><b>04:18</b><span>Elapsed</span></div></article>\n    </div>\n  </main>\n</body>',
-          demo: '<div class="vui" style="block-size:600px;min-block-size:0;overflow:auto">\n  <nav class="left" aria-label="Rail">\n    <img src="assets/emblem.svg" alt="">\n    <a class="active"><i>space_dashboard</i>Ops</a>\n    <a><i>folder</i>Files</a>\n    <a><i>handyman</i>Tools</a>\n    <span class="max"></span>\n    <a><i>settings</i>Setup</a>\n  </nav>\n  <header>\n    <a>WAYNE<b>TECH</b></a>\n    <nav><a aria-current="page">Overview</a><a>Cases</a></nav>\n    <menu>\n      <span class="badge green dot">Online</span>\n      <button aria-label="User"><i>account_circle</i></button>\n    </menu>\n  </header>\n  <main>\n    <h1>Command Center</h1>\n    <p>Operational overview · night cycle 02:14</p>\n    <div class="vui-autogrid" style="--vui-min:10rem">\n      <article><div class="stat signal"><b>07</b><span>Active cases</span></div></article>\n      <article><div class="stat amber"><b>12</b><span>Hostiles</span></div></article>\n      <article><div class="stat"><b>04:18</b><span>Elapsed</span></div></article>\n    </div>\n  </main>\n</div>',
+          code: '<body class="vui">\n  <nav class="left" aria-label="Rail">\n    <img src="emblem.svg" alt="">\n    <a class="active"><i>space_dashboard</i>Ops</a>\n    <a><i>folder</i>Files</a>\n    <a><i>handyman</i>Tools</a>\n    <span class="max"></span>\n    <a><i>settings</i>Setup</a>\n  </nav>\n  <header>\n    <a>WAYNE<b>TECH</b></a>\n    <nav><a aria-current="page">Overview</a><a>Cases</a></nav>\n    <menu>\n      <span class="badge green dot">Online</span>\n      <button aria-label="User"><i>account_circle</i></button>\n    </menu>\n  </header>\n  <main>\n    <h1>Command Center</h1>\n    <p>Operational overview · night cycle 02:14</p>\n    <div class="vui-autogrid" style="--vui-min:10rem">\n      <article class="vui-panel"><div class="stat signal"><b>07</b><span>Active cases</span></div></article>\n      <article class="vui-panel"><div class="stat amber"><b>12</b><span>Hostiles</span></div></article>\n      <article class="vui-panel"><div class="stat"><b>04:18</b><span>Elapsed</span></div></article>\n    </div>\n  </main>\n</body>',
+          demo: '<div class="vui" style="block-size:600px;min-block-size:0;overflow:auto">\n  <nav class="left" aria-label="Rail">\n    <img src="assets/emblem.svg" alt="">\n    <a class="active"><i>space_dashboard</i>Ops</a>\n    <a><i>folder</i>Files</a>\n    <a><i>handyman</i>Tools</a>\n    <span class="max"></span>\n    <a><i>settings</i>Setup</a>\n  </nav>\n  <header>\n    <a>WAYNE<b>TECH</b></a>\n    <nav><a aria-current="page">Overview</a><a>Cases</a></nav>\n    <menu>\n      <span class="badge green dot">Online</span>\n      <button aria-label="User"><i>account_circle</i></button>\n    </menu>\n  </header>\n  <main>\n    <h3 class="vui-h1">Command Center</h3>\n    <p>Operational overview · night cycle 02:14</p>\n    <div class="vui-autogrid" style="--vui-min:10rem">\n      <article class="vui-panel"><div class="stat signal"><b>07</b><span>Active cases</span></div></article>\n      <article class="vui-panel"><div class="stat amber"><b>12</b><span>Hostiles</span></div></article>\n      <article class="vui-panel"><div class="stat"><b>04:18</b><span>Elapsed</span></div></article>\n    </div>\n  </main>\n</div>',
         },
       ],
     },
@@ -2098,7 +2103,7 @@
       id: 'js',
       title: 'JavaScript helpers',
       blurb:
-        'Optional and zero-dependency. <code>VantaUI.init()</code> runs on load; call it again after injecting markup. <code>VantaUI.setValue(el, n)</code> animates a meter/gauge; <code>VantaUI.drawers()</code> wires <code>data-open</code>/<code>data-close</code>; <code>[data-vui-clock]</code> ticks live.',
+        'Optional and zero-dependency. <code>VantaUI.init()</code> runs on load; call it again after injecting markup. <code>VantaUI.setValue(el, n)</code> animates a meter/gauge; <code>VantaUI.drawers()</code> polyfills <code>commandfor</code>/<code>command</code> below native support and wires <code>data-open</code>/<code>data-close</code>; <code>[data-vui-clock]</code> ticks live.',
       examples: [
         {
           noDemo: true,
@@ -2160,7 +2165,7 @@
       id: 'stat-card',
       title: 'Stat cards',
       blurb:
-        'A headline metric on a standalone chamfered plate. The children are structure-driven: a <code>&lt;small&gt;</code> before the value is the <code>//</code> eyebrow, <code>&lt;strong&gt;</code> (or <code>&lt;data&gt;</code>) is the readout-sized value, anything after it is the sub note. The explicit child classes (<code>vui-stat-label</code>/<code>-value</code>/<code>-sub</code>) still work anywhere, including outside the card. (Core alone can do this look too: a bare <code>&lt;article&gt;</code> with a <code>&lt;data&gt;</code> child.)',
+        'A headline metric on a standalone chamfered plate. The children are structure-driven: a <code>&lt;small&gt;</code> before the value is the <code>//</code> eyebrow, <code>&lt;strong&gt;</code> (or <code>&lt;data&gt;</code>) is the readout-sized value, anything after it is the sub note. The explicit child classes (<code>vui-stat-label</code>/<code>-value</code>/<code>-sub</code>) still work anywhere, including outside the card. (Core alone can do this look too: a <code>.vui-panel</code> with a direct <code>&lt;data&gt;</code> child.)',
       play: {
         state: {tone: 'cyan', value: 1284, sub: true},
         controls: [
@@ -2670,6 +2675,8 @@
         {
           resize: true,
           code: '<article class="vui-prose">\n  <p class="vui-eyebrow">Field Manual</p>\n  <h1>Lorem ipsum dolor sit amet</h1>\n  <p>Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>\n\n  <h2>Duis aute irure</h2>\n  <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error.</p>\n\n  <blockquote>The city needs a legend. Something patient, something thorough.</blockquote>\n\n  <figure class="bleed">\n    <img src="assets/hex-mesh.svg" alt="" style="aspect-ratio:16/7;object-fit:cover">\n    <figcaption>Fig. 01 — a bleeding figure widens past the text measure.</figcaption>\n  </figure>\n\n  <h3>Totam rem aperiam</h3>\n  <p>Eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. The following list keeps the reading measure:</p>\n  <ul>\n    <li>Nemo enim ipsam voluptatem</li>\n    <li>Quia voluptas sit aspernatur</li>\n    <li>Neque porro quisquam est</li>\n  </ul>\n  <ol>\n    <li>Establish the perimeter</li>\n    <li>Sweep each sector</li>\n    <li>Hold the line</li>\n  </ol>\n\n  <table>\n    <thead><tr><th>Sector</th><th>Status</th></tr></thead>\n    <tbody>\n      <tr><td>North</td><td>Secure</td></tr>\n      <tr><td>Docks</td><td>Contested</td></tr>\n    </tbody>\n  </table>\n\n  <pre><code>const ok = audit(sectors)\n  .filter(s =&gt; s.secure)\n  .length</code></pre>\n\n  <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam.</p>\n</article>',
+          /* rendered variant: headings demoted to keep the docs outline sequential (section h2 > h3...); vui-h* keeps the size, the copyable code above stays a real standalone article */
+          demo: '<article class="vui-prose">\n  <p class="vui-eyebrow">Field Manual</p>\n  <h3 class="vui-h1">Lorem ipsum dolor sit amet</h3>\n  <p>Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>\n\n  <h4 class="vui-h2">Duis aute irure</h4>\n  <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error.</p>\n\n  <blockquote>The city needs a legend. Something patient, something thorough.</blockquote>\n\n  <figure class="bleed">\n    <img src="assets/hex-mesh.svg" alt="" style="aspect-ratio:16/7;object-fit:cover">\n    <figcaption>Fig. 01 — a bleeding figure widens past the text measure.</figcaption>\n  </figure>\n\n  <h5 class="vui-h3">Totam rem aperiam</h3>\n  <p>Eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. The following list keeps the reading measure:</p>\n  <ul>\n    <li>Nemo enim ipsam voluptatem</li>\n    <li>Quia voluptas sit aspernatur</li>\n    <li>Neque porro quisquam est</li>\n  </ul>\n  <ol>\n    <li>Establish the perimeter</li>\n    <li>Sweep each sector</li>\n    <li>Hold the line</li>\n  </ol>\n\n  <table>\n    <thead><tr><th>Sector</th><th>Status</th></tr></thead>\n    <tbody>\n      <tr><td>North</td><td>Secure</td></tr>\n      <tr><td>Docks</td><td>Contested</td></tr>\n    </tbody>\n  </table>\n\n  <pre><code>const ok = audit(sectors)\n  .filter(s =&gt; s.secure)\n  .length</code></pre>\n\n  <p>Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam.</p>\n</article>',
         },
       ],
     },
@@ -2955,7 +2962,7 @@
     var play = sec.play;
     var state = Object.assign({}, play.state);
 
-    var wrap = el('article', 'doc-play bleed stage');
+    var wrap = el('article', 'vui-panel doc-play bleed stage');
     var stage = el(
       'div',
       'doc-demo doc-play__stage' + (play.frame ? ' doc-play__stage--frame' : ''),
@@ -3033,7 +3040,7 @@
       return snippet;
     }
 
-    var wrap = el('article', 'doc-example bleed stage');
+    var wrap = el('article', 'vui-panel doc-example bleed stage');
 
     var demo = el('div', 'doc-demo' + (ex.frame ? ' doc-demo--frame' : ''));
     demo.innerHTML = ex.demo || ex.code;
@@ -3093,6 +3100,12 @@
       return (sec.group === 'Extensions') === isExtPage;
     });
 
+    // The whole reference is ONE document: a single neutral <article> (bare
+    // articles carry no chrome as of v3.0) holding a bare <section> per topic.
+    // Outline: the page h1 lives in the hero; each section titles itself h2.
+    var doc = document.createElement('article');
+    main.appendChild(doc);
+
     sections.forEach(function (sec) {
       var s = el('section', 'vui-prose');
       s.id = sec.id;
@@ -3108,7 +3121,7 @@
       (sec.examples || []).forEach(function (ex) {
         s.appendChild(exampleNode(ex, sec));
       });
-      main.appendChild(s);
+      doc.appendChild(s);
 
       if (!groups[sec.group]) {
         groups[sec.group] = [];
@@ -3118,9 +3131,12 @@
     });
 
     order.forEach(function (g) {
-      var h6 = document.createElement('h6');
-      h6.textContent = g;
-      nav.appendChild(h6);
+      // Drawer group captions are .label spans, not headings: they are not
+      // outline content, and a lone h6 would skip levels (the linter's rule).
+      var label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = g;
+      nav.appendChild(label);
       groups[g].forEach(function (sec) {
         var a = document.createElement('a');
         a.href = '#' + sec.id;

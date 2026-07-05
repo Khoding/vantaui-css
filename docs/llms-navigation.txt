@@ -2,6 +2,8 @@
 
 > The app frame and every navigation surface: header/app bar, footer, side rails, off-canvas + persistent drawers, breadcrumbs, dropdown menus, tabs, pagination, and toolbars. Mostly zero-class semantic HTML; a few interactive pieces want the optional JS.
 
+Authoritative as of v3.0.0.
+
 Prerequisites: opt in with `class="vui"` on a root element. Bare semantic HTML is styled with NO prefix. State is semantic-first: current item = `aria-current="page"` (alias `class="active"`). A leading `<i>text</i>` is a Material Symbols icon. See the hub: https://vantaui-css.khodok.com/llms.txt
 
 Related: interactive behaviours (drawers/menus/tabs/toolbars JS) → https://vantaui-css.khodok.com/llms-js.txt · layout utilities → https://vantaui-css.khodok.com/llms-layout.txt
@@ -31,7 +33,7 @@ Overflow philosophy: the document (or a boxed frame's own scroller) does the scr
 
 ## Header / app bar
 
-A `<header>` becomes a tactical app bar when it carries a `<nav>`, is the top bar of an app frame, or sits directly on a `.vui` `<body>`. Compose from bare elements, with no sub-classes required:
+A `<header>` becomes a tactical app bar when it sits directly on the `.vui` root and carries a `<nav>`, when it is the top bar of an app frame, or when it is a direct child of a `.vui` `<body>`. A header nested deeper (in a panel, dialog, section…) never becomes an app bar, whatever it contains. Compose from bare elements, with no sub-classes required:
 
 ```html
 <header>
@@ -44,7 +46,7 @@ A `<header>` becomes a tactical app bar when it carries a `<nav>`, is the top ba
   <menu>                                    <!-- trailing actions cluster -->
     <button class="icon"><i>settings</i></button>
   </menu>
-  <button class="icon" aria-controls="drawer" data-open="drawer"><i>menu</i></button>  <!-- burger -->
+  <button class="icon" commandfor="drawer" command="show-modal"><i>menu</i></button>  <!-- burger -->
 </header>
 ```
 
@@ -55,11 +57,11 @@ The header is a **container-query context**: when the BAR itself (not just the v
 
 ## Footer
 
-A `<footer>` in a `.vui` scope. Three shapes, one element:
+A `<footer>` sitting directly on the `.vui` root, at the bottom of an app frame, or as a direct child of a `.vui` `<body>`. A footer nested deeper (panel, dialog, form actions row) never becomes the app strip. Three shapes, one element:
 
 - **default**: a hairline strip: brand (first link/heading) · a `<nav>` of links (or loose trailing `<a>`s) · `<small>` legal line. Helpers `max` / `right` for alignment.
 - **`footer.status`**: a dense HUD telemetry bar where each direct child is a readout cell divided by hairlines. Mark an accent-lit cell with `.signal`, push cells apart with `.max`. A `<b>` is the value.
-- **`footer.columns`**: a multi-column sitemap where columns are `<nav>`/`<section>`/`<div>` blocks with a heading (`h4`–`h6` or `.label`) + links. A child marked `.bottom` spans full width as a base bar.
+- **`footer.columns`**: a multi-column sitemap where columns are `<nav>`/`<section>`/`<div>` blocks titled by a `.label` span (preferred for a caption that is not outline content) or any heading level + links. A child marked `.bottom` spans full width as a base bar.
 - Tone helpers: `glow` · `base`.
 
 ## Navigation rails, bottom bar, drawers
@@ -68,18 +70,18 @@ Items are `<a>` (recommended) or `<button>`; mark the current one `aria-current=
 
 - **Side rail**: `<nav class="left">` / `<nav class="right">` / a bare `<aside>`. Bottom bar (icons + labels) on phones; vertical column from the `m` breakpoint up (placed by the app frame). A leading `<img>`/`<svg>` is an emblem; `.max` is a spacer.
 - **Bottom command bar**: `<nav class="bottom">`. Pin a standalone one to the viewport floor with `nav.bottom.fixed` (respects the safe-area inset).
-- **Off-canvas drawer**: `<dialog class="left">` or `<dialog class="right">`. This is a native `<dialog>` element animated with `@starting-style` and `allow-discrete` (requiring no external library). You can open it using `showModal()`. The JS `drawers()` helper automatically wires up elements with `[data-open="id"]`, `[data-close]`, and backdrop dismissal. The typical structure is: `header` (for the brand and close button), `nav` (for the link stack), and `footer` (pinned to the bottom). Active links get a glowing edge marker, while a heading or `.label` acts as a group label.
+- **Off-canvas drawer**: `<dialog class="left">` or `<dialog class="right">`. This is a native `<dialog>` element animated with `@starting-style` and `allow-discrete` (requiring no external library). Open it with Invoker Commands: `<button commandfor="id" command="show-modal">` on the trigger, `command="close"` on the close button. Where the browser lacks Invokers (they need Chrome 135+ / FF 137+ / Safari 18.4+), the JS `drawers()` helper polyfills those commands, so you write ONE syntax everywhere. Older browsers without the JS: use `[data-open="id"]`/`[data-close]` (always wired by `drawers()`) or call `showModal()` yourself. The typical structure is: `header` (for the brand and close button), `nav` (for the link stack), and `footer` (pinned to the bottom). Active links get a glowing edge marker. A `.label` span (preferred, so a group title does not inject an out-of-order `h6` into the document outline) or a heading acts as a group label.
 - **Persistent drawer sidebar**: `<aside class="drawer">` or `<nav class="drawer">`. On desktop viewports (768px and up) it is a vertical column; inside an app frame it pins one screen tall beside the scrolling page (sticky below the header) and a long nav scrolls inside it, so its links stay reachable at any scroll depth. On mobile it collapses to an off-canvas layout (toggled via `.active` or `.open`). Adding `.right` flips the drawer to the trailing side, and the width is controlled via `--drawer-width`.
 
 ```html
-<dialog class="left" id="drawer">
-  <header><a href="/"><img src="mark.svg" alt=""> VANTAUI</a><button class="icon" data-close><i>close</i></button></header>
+<dialog class="left" id="drawer" aria-label="Menu">
+  <header><a href="/"><img src="mark.svg" alt=""> VANTAUI</a><button class="icon" commandfor="drawer" command="close"><i>close</i></button></header>
   <nav>
-    <h6>Sectors</h6>
+    <span class="label">Sectors</span>
     <a aria-current="page"><i>dashboard</i> Overview</a>
     <a><i>group</i> Units</a>
   </nav>
-  <footer><button class="block" data-close>Close</button></footer>
+  <footer><button class="block" commandfor="drawer" command="close">Close</button></footer>
 </dialog>
 ```
 
@@ -98,13 +100,13 @@ Two ways in, one look:
 - **`<details class="dropdown">`**: a zero-JS solution that works everywhere. The `<summary>` is the trigger; the panel is a `<menu>`/`<nav>`/`<ul>`. The JS `menus()` helper adds outside-click / Esc dismissal and (where supported) upgrades the panel to the Popover top layer so it escapes any `overflow`/`clip-path`.
 - **`<button popovertarget>` + a `[popover].menu` panel**: a modern top-layer option with light-dismiss, anchor-positioned where supported.
 
-Items are `<a>`/`<button>` (lead with an `<i>`); an `<hr>` divides, an `<h6>`/`.label` is a group heading, `.danger` tones an item red. Add `.right` to align the panel to the trailing edge. A trailing `<i>` in the summary is a chevron that rotates open.
+Items are `<a>`/`<button>` (lead with an `<i>`); an `<hr>` divides, a `.label` span (preferred) or any heading level is a group caption, `.danger` tones an item red. Add `.right` to align the panel to the trailing edge. A trailing `<i>` in the summary is a chevron that rotates open.
 
 ```html
 <details class="dropdown">
   <summary>Actions <i>expand_more</i></summary>
   <menu>
-    <h6>Unit</h6>
+    <span class="label">Unit</span>
     <button><i>edit</i> Rename</button>
     <hr>
     <button class="danger"><i>delete</i> Decommission</button>

@@ -173,11 +173,36 @@
       true
     );
   }
+  var NATIVE_INVOKERS = isBrowser && typeof HTMLButtonElement !== "undefined" && "commandForElement" in HTMLButtonElement.prototype;
   function drawers(root = document) {
     const targetEl = root.documentElement || root;
     if (targetEl.dataset.vuiDrawersReady) return;
     targetEl.dataset.vuiDrawersReady = "1";
     root.addEventListener("click", (e) => {
+      if (!NATIVE_INVOKERS) {
+        const invoker = e.target.closest("[commandfor]");
+        if (invoker) {
+          const cmd = invoker.getAttribute("command") || "";
+          const target = document.getElementById(invoker.getAttribute("commandfor"));
+          if (target && cmd && cmd.indexOf("--") !== 0) {
+            if (cmd === "show-modal" && typeof target.showModal === "function") {
+              e.preventDefault();
+              if (!target.open) target.showModal();
+              return;
+            }
+            if (cmd === "close" && typeof target.close === "function") {
+              e.preventDefault();
+              target.close();
+              return;
+            }
+            if (cmd === "toggle-popover" && typeof target.togglePopover === "function") {
+              e.preventDefault();
+              target.togglePopover();
+              return;
+            }
+          }
+        }
+      }
       const opener = e.target.closest("[data-open]");
       if (opener) {
         const targetId = opener.getAttribute("data-open");

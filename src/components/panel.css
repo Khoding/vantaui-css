@@ -1,17 +1,21 @@
 /* ============================================================
-   Panels / surfaces (semantic, zero-class)
-   A bare <article> is a chamfered plate. A <header>/<footer> inside it
-   auto-spans edge-to-edge with a hairline divider (detected via :has,
-   laid out with negative margins). An <article> holding a direct <data>
-   child reads as a stat card: <small> label, <data> headline value,
-   trailing footnote (all structural, no classes). Tune the surface with
-   one word:
+   Panels / surfaces (.vui-panel on any element)
+   You NAME a panel: <article class="vui-panel"> is the canonical form
+   (a panel is a self-contained composition), but the word works on any
+   element (<div>, <a>, <section>...). A bare <article> is neutral flow
+   content as of v3.0, so spec-correct pages (a feed of articles, one
+   long article of prose) never grow chrome they did not ask for.
+   A <header>/<footer> inside a panel auto-spans edge-to-edge with a
+   hairline divider (detected via :has, laid out with negative margins).
+   A panel holding a direct <data> child reads as a stat card: <small>
+   label, <data> headline value, trailing footnote (structural, nothing
+   beyond the panel word). Tune the surface with one word:
      raised · inset · flat · stage · glow · notch · brackets
    Tint with a color word: cyan · amber · red · green
    Combine freely: "amber glow", "green raised", "red notch brackets".
    ============================================================ */
 
-:where(.vui article:not(.vui-prose):not(.prose)) {
+:where(.vui .vui-panel) {
   --bevel-md: 10px;
   --_surface: var(--surface-panel);
   --_c: var(--accent);
@@ -28,6 +32,8 @@
   box-shadow: var(--shadow-panel);
   color: var(--text-primary);
   clip-path: var(--clip-chamfer);
+  /* The word works on <a>/<router-link> panels too; kill the link underline */
+  text-decoration: none;
   /* Keep the scroll box in agreement with the chamfer: the clip-path already
      paints content to this shape, so a child wider than the plate is invisible
      either way — but WITHOUT this it still expands the stage's scroll width and
@@ -69,15 +75,15 @@
 }
 
 /* ---- Depth variants ---- */
-:where(.vui article.raised) {
+:where(.vui .vui-panel.raised) {
   --_surface: var(--surface-panel-2);
   box-shadow: var(--shadow-raised);
 }
-:where(.vui article.inset) {
+:where(.vui .vui-panel.inset) {
   --_surface: var(--surface-inset);
   box-shadow: var(--shadow-inset);
 }
-:where(.vui article.flat) {
+:where(.vui .vui-panel.flat) {
   box-shadow: none;
 }
 
@@ -86,25 +92,25 @@
    "viewport" (ink + scanlines, like vui-bg-scan) while any header/footer rise
    to the panel surface and read as chrome framing it. The framed-console look —
    a readout, terminal, or live-demo stage bounded by its own bars. */
-:where(.vui article.stage) {
+:where(.vui .vui-panel.stage) {
   --_surface: var(--bg-base);
   background-image: var(--scanlines);
   box-shadow: var(--shadow-inset);
 }
-:where(.vui article.stage > header),
-:where(.vui article.stage > footer) {
+:where(.vui .vui-panel.stage > header),
+:where(.vui .vui-panel.stage > footer) {
   background-color: var(--surface-panel);
 }
 
 /* ---- Notched plate ---- */
-:where(.vui article.notch) {
+:where(.vui .vui-panel.notch) {
   --bevel-sm: 8px;
   clip-path: var(--clip-notch);
 }
 
 /* ---- Corner brackets ---- */
-:where(.vui article.brackets)::before,
-:where(.vui article.brackets)::after {
+:where(.vui .vui-panel.brackets)::before,
+:where(.vui .vui-panel.brackets)::after {
   position: absolute;
   inline-size: 14px;
   block-size: 14px;
@@ -113,13 +119,13 @@
   filter: drop-shadow(0 0 4px var(--_glow));
   pointer-events: none;
 }
-:where(.vui article.brackets)::before {
+:where(.vui .vui-panel.brackets)::before {
   inset-block-start: 6px;
   inset-inline-start: 6px;
   border-inline-end: 0;
   border-block-end: 0;
 }
-:where(.vui article.brackets)::after {
+:where(.vui .vui-panel.brackets)::after {
   inset-block-end: 6px;
   inset-inline-end: 6px;
   border-inline-start: 0;
@@ -132,7 +138,7 @@
    needing var() inside a color function (avoids LightningCSS fallback issues).
    background-image layers the tint on top of background-color (--_surface),
    so depth modifiers (raised, inset) are preserved automatically. */
-:where(.vui article.cyan) {
+:where(.vui .vui-panel.cyan) {
   --_c: var(--cyan-400);
   --_glow: var(--cyan-glow);
   --_tint-dim:   oklch(84.6% 0.133 212.1 / 0.05);
@@ -146,7 +152,7 @@
   background-image: linear-gradient(var(--_tint), var(--_tint));
   color: oklch(94% 0.025 212);
 }
-:where(.vui article.amber) {
+:where(.vui .vui-panel.amber) {
   --_c: var(--amber-400);
   --_glow: var(--amber-glow);
   --_tint-dim:   oklch(81.1% 0.155 71 / 0.05);
@@ -160,7 +166,7 @@
   background-image: linear-gradient(var(--_tint), var(--_tint));
   color: oklch(94% 0.055 79);
 }
-:where(.vui article.red) {
+:where(.vui .vui-panel.red) {
   --_c: var(--red-500);
   --_glow: var(--red-glow);
   --_tint-dim:   oklch(64.7% 0.239 23.8 / 0.05);
@@ -174,7 +180,7 @@
   background-image: linear-gradient(var(--_tint), var(--_tint));
   color: oklch(94% 0.04 23);
 }
-:where(.vui article.green) {
+:where(.vui .vui-panel.green) {
   --_c: var(--green-500);
   --_glow: var(--green-glow);
   --_tint-dim:   oklch(78% 0.189 154.4 / 0.05);
@@ -190,11 +196,11 @@
 }
 
 /* ---- Tint intensity (must follow color variants to override background-image) ---- */
-:where(.vui article.dim)   { background-image: linear-gradient(var(--_tint-dim), var(--_tint-dim)); }
-:where(.vui article.vivid) { background-image: linear-gradient(var(--_tint-vivid), var(--_tint-vivid)); }
+:where(.vui .vui-panel.dim)   { background-image: linear-gradient(var(--_tint-dim), var(--_tint-dim)); }
+:where(.vui .vui-panel.vivid) { background-image: linear-gradient(var(--_tint-vivid), var(--_tint-vivid)); }
 
 /* ---- Accent rim glow (after color variants so --_c/--_glow are already set) ---- */
-:where(.vui article.glow) {
+:where(.vui .vui-panel.glow) {
   border-color: oklch(from var(--_c) l c h / 0.55);
   box-shadow:
     var(--shadow-panel),
@@ -202,8 +208,9 @@
 }
 
 /* ---- Structural stat: a panel whose value is a <data> element ----
-   Write plain HTML, get the stat-card look with no add-on and no classes:
-     <article>
+   Write plain HTML inside the panel word, get the stat-card look with
+   no add-on and nothing beyond structure:
+     <article class="vui-panel">
        <small>Notes today</small>
        <data value="1284">1,284</data>
        <small>+12 vs. yesterday</small>
@@ -211,12 +218,12 @@
    A <small> BEFORE the <data> is the label eyebrow (tone-colored `//`
    prefix); anything after it is the footnote. Tones follow the panel
    color words (cyan default · amber · red · green) via --_c. */
-:where(.vui article:has(> data)) {
+:where(.vui .vui-panel:has(> data)) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
-:where(.vui article > data) {
+:where(.vui .vui-panel > data) {
   color: var(--_c, var(--accent));
   font-weight: var(--fw-bold);
   font-size: var(--fs-3xl);
@@ -225,7 +232,7 @@
   letter-spacing: var(--ls-wide);
   text-shadow: 0 0 12px color-mix(in srgb, var(--_c, var(--accent)) 45%, transparent);
 }
-:where(.vui article > small:has(~ data)) {
+:where(.vui .vui-panel > small:has(~ data)) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -236,24 +243,24 @@
   letter-spacing: var(--ls-widest);
   text-transform: uppercase;
 }
-:where(.vui article > small:has(~ data))::before {
+:where(.vui .vui-panel > small:has(~ data))::before {
   content: '//';
   letter-spacing: 0;
   color: var(--_c, var(--accent));
 }
-:where(.vui article > data ~ :is(small, span)) {
+:where(.vui .vui-panel > data ~ :is(small, span)) {
   color: var(--text-muted);
   font-size: var(--fs-xs);
   font-family: var(--font-mono);
 }
 
 /* ---- Linked / tappable panel ---- */
-:where(.vui article.linked) {
+:where(.vui .vui-panel.linked) {
   transition:
     border-color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui article.linked:hover) {
+:where(.vui .vui-panel.linked:hover) {
   border-color: var(--hairline-accent);
   background-color: var(--surface-panel-2);
 }

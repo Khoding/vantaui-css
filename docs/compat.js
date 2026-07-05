@@ -187,7 +187,7 @@ import { COMPONENTS, UTILITIES, GROUPS, KINDS, ROLES, NESTINGS } from './compat-
   }
 
   function componentCard(c) {
-    var card = el('article', 'compat-card');
+    var card = el('article', 'compat-card vui-chamfer');
     card.id = 'cmp-' + c.id;
     card.dataset.filterable = 'component';
     card.dataset.group = c.group;

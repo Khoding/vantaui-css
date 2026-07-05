@@ -10,11 +10,11 @@
 /* ============================================================
    1 — Interactive playground (stage + controls)
    ============================================================ */
-/* The wrapper is a native `<article class="stage">`: the library paints the
-   chamfered plate, the recessed ink + scanlines stage body, and the surface
-   footer bar (the control panel below). We zero its panel padding (the stage +
-   control bar are full-bleed) and keep overflow:hidden so the live demo is
-   clipped to the plate. */
+/* The wrapper is an `<article class="vui-panel stage">` (v3.0: the panel is
+   a named word): the library paints the chamfered plate, the recessed ink +
+   scanlines stage body, and the surface footer bar (the control panel below).
+   We zero its panel padding (the stage + control bar are full-bleed) and keep
+   overflow:hidden so the live demo is clipped to the plate. */
 .doc-play {
   margin-block-end: var(--space-6);
   padding: 0;

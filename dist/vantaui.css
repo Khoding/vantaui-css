@@ -383,6 +383,32 @@
     text-transform: uppercase;
   }
 
+  :where(.vui :is(ul, ol, dl, blockquote, pre)) {
+    margin-block: 0;
+  }
+
+  :where(.vui :is(p, ul, ol, dl, pre, table, blockquote, figure) + :is(p, ul, ol, dl, pre, table, blockquote, figure)) {
+    margin-block-start: var(--space-5);
+  }
+
+  :where(.vui :is(p, ul, ol, dl, pre, table, blockquote, figure, h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h5, h6)) {
+    margin-block-start: var(--space-7);
+  }
+
+  :where(.vui :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, dl, pre, table, blockquote, figure)) {
+    margin-block-start: var(--space-3);
+  }
+
+  :where(.vui .label) {
+    color: var(--text-faint);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-2xs);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-widest);
+    text-transform: uppercase;
+    display: block;
+  }
+
   :where(.vui p, .vui li) {
     color: var(--text-secondary);
   }
@@ -628,60 +654,6 @@
       border-radius: var(--bevel-sm);
       corner-shape: bevel;
     }
-
-    .vui-panel:not(.vui-clip):not(.vui-clip *) {
-      clip-path: none;
-      corner-start-start-shape: bevel;
-      corner-end-end-shape: bevel;
-      border-start-start-radius: var(--bevel-md);
-      border-end-end-radius: var(--bevel-md);
-    }
-  }
-
-  .vui-panel {
-    --bevel-md: 10px;
-    --_c: var(--accent);
-    --_glow: var(--accent-glow);
-    padding: var(--space-5);
-    border: var(--border-hair) solid var(--hairline);
-    background-color: var(--surface-panel);
-    box-shadow: var(--shadow-panel);
-    color: var(--text-primary);
-    clip-path: var(--clip-chamfer);
-    text-decoration: none;
-    display: block;
-    position: relative;
-    overflow-x: clip;
-  }
-
-  .vui-panel.cyan {
-    --_c: var(--cyan-400);
-    --_glow: var(--cyan-glow);
-  }
-
-  .vui-panel.amber {
-    --_c: var(--amber-400);
-    --_glow: var(--amber-glow);
-  }
-
-  .vui-panel.red {
-    --_c: var(--red-500);
-    --_glow: var(--red-glow);
-  }
-
-  .vui-panel.green {
-    --_c: var(--green-500);
-    --_glow: var(--green-glow);
-  }
-
-  .vui-panel.linked {
-    transition: border-color var(--dur-fast) var(--ease-hud),
-    background-color var(--dur-fast) var(--ease-hud);
-  }
-
-  .vui-panel.linked:hover {
-    border-color: var(--hairline-accent);
-    background-color: var(--surface-panel-2);
   }
 
   .vui-brackets {
@@ -819,7 +791,7 @@
     margin-block: 0;
   }
 
-  :where(.vui :is(article, section) > section:not(:where(footer *))), :where(.vui :is(article, section) > .vui-section) {
+  :where(.vui :is(.vui-panel, section) > section:not(:where(footer *))), :where(.vui :is(.vui-panel, section) > .vui-section) {
     padding-block: var(--space-6);
   }
 
@@ -1283,7 +1255,7 @@
     display: inline-flex;
   }
 
-  :where(.vui article:not(.vui-prose):not(.prose)) {
+  :where(.vui .vui-panel) {
     --bevel-md: 10px;
     --_surface: var(--surface-panel);
     --_c: var(--accent);
@@ -1297,12 +1269,13 @@
     box-shadow: var(--shadow-panel);
     color: var(--text-primary);
     clip-path: var(--clip-chamfer);
+    text-decoration: none;
     display: block;
     position: relative;
     overflow-x: clip;
   }
 
-  :where(.vui article:not(.vui-prose):not(.prose)) > :where(header) {
+  :where(.vui .vui-panel) > :where(header) {
     justify-content: space-between;
     align-items: center;
     gap: var(--space-4);
@@ -1314,7 +1287,7 @@
     display: flex;
   }
 
-  :where(.vui article:not(.vui-prose):not(.prose)) > :where(footer) {
+  :where(.vui .vui-panel) > :where(footer) {
     justify-content: flex-end;
     align-items: center;
     gap: var(--space-3);
@@ -1326,42 +1299,42 @@
     display: flex;
   }
 
-  :where(.vui article:not(.vui-prose):not(.prose)) > :where(header) small {
+  :where(.vui .vui-panel) > :where(header) small {
     color: var(--text-faint);
     font-size: var(--fs-xs);
     font-family: var(--font-mono);
   }
 
-  :where(.vui article.raised) {
+  :where(.vui .vui-panel.raised) {
     --_surface: var(--surface-panel-2);
     box-shadow: var(--shadow-raised);
   }
 
-  :where(.vui article.inset) {
+  :where(.vui .vui-panel.inset) {
     --_surface: var(--surface-inset);
     box-shadow: var(--shadow-inset);
   }
 
-  :where(.vui article.flat) {
+  :where(.vui .vui-panel.flat) {
     box-shadow: none;
   }
 
-  :where(.vui article.stage) {
+  :where(.vui .vui-panel.stage) {
     --_surface: var(--bg-base);
     background-image: var(--scanlines);
     box-shadow: var(--shadow-inset);
   }
 
-  :where(.vui article.stage > header), :where(.vui article.stage > footer) {
+  :where(.vui .vui-panel.stage > header), :where(.vui .vui-panel.stage > footer) {
     background-color: var(--surface-panel);
   }
 
-  :where(.vui article.notch) {
+  :where(.vui .vui-panel.notch) {
     --bevel-sm: 8px;
     clip-path: var(--clip-notch);
   }
 
-  :where(.vui article.brackets):before, :where(.vui article.brackets):after {
+  :where(.vui .vui-panel.brackets):before, :where(.vui .vui-panel.brackets):after {
     border: var(--border-bold) solid var(--_c);
     content: "";
     block-size: 14px;
@@ -1371,21 +1344,21 @@
     position: absolute;
   }
 
-  :where(.vui article.brackets):before {
+  :where(.vui .vui-panel.brackets):before {
     border-block-end: 0;
     border-inline-end: 0;
     inset-block-start: 6px;
     inset-inline-start: 6px;
   }
 
-  :where(.vui article.brackets):after {
+  :where(.vui .vui-panel.brackets):after {
     border-block-start: 0;
     border-inline-start: 0;
     inset-block-end: 6px;
     inset-inline-end: 6px;
   }
 
-  :where(.vui article.cyan) {
+  :where(.vui .vui-panel.cyan) {
     --_c: var(--cyan-400);
     --_glow: var(--cyan-glow);
     --_tint-dim: oklch(84.6% .133 212.1 / .05);
@@ -1400,7 +1373,7 @@
     border-color: oklch(84.6% .133 212.1 / .4);
   }
 
-  :where(.vui article.amber) {
+  :where(.vui .vui-panel.amber) {
     --_c: var(--amber-400);
     --_glow: var(--amber-glow);
     --_tint-dim: oklch(81.1% .155 71 / .05);
@@ -1415,7 +1388,7 @@
     border-color: oklch(81.1% .155 71 / .4);
   }
 
-  :where(.vui article.red) {
+  :where(.vui .vui-panel.red) {
     --_c: var(--red-500);
     --_glow: var(--red-glow);
     --_tint-dim: oklch(64.7% .239 23.8 / .05);
@@ -1430,7 +1403,7 @@
     border-color: oklch(64.7% .239 23.8 / .4);
   }
 
-  :where(.vui article.green) {
+  :where(.vui .vui-panel.green) {
     --_c: var(--green-500);
     --_glow: var(--green-glow);
     --_tint-dim: oklch(78% .189 154.4 / .05);
@@ -1445,27 +1418,27 @@
     border-color: oklch(78% .189 154.4 / .4);
   }
 
-  :where(.vui article.dim) {
+  :where(.vui .vui-panel.dim) {
     background-image: linear-gradient(var(--_tint-dim), var(--_tint-dim));
   }
 
-  :where(.vui article.vivid) {
+  :where(.vui .vui-panel.vivid) {
     background-image: linear-gradient(var(--_tint-vivid), var(--_tint-vivid));
   }
 
-  :where(.vui article.glow) {
+  :where(.vui .vui-panel.glow) {
     border-color: oklch(from var(--_c) l c h / .55);
     box-shadow: var(--shadow-panel),
     0 0 24px -6px var(--_glow);
   }
 
-  :where(.vui article:has( > data)) {
+  :where(.vui .vui-panel:has( > data)) {
     gap: var(--space-3);
     flex-direction: column;
     display: flex;
   }
 
-  :where(.vui article > data) {
+  :where(.vui .vui-panel > data) {
     color: var(--_c, var(--accent));
     font-weight: var(--fw-bold);
     font-size: var(--fs-3xl);
@@ -1475,7 +1448,7 @@
     text-shadow: 0 0 12px color-mix(in srgb, var(--_c, var(--accent)) 45%, transparent);
   }
 
-  :where(.vui article > small:has( ~ data)) {
+  :where(.vui .vui-panel > small:has( ~ data)) {
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-2xs);
@@ -1487,24 +1460,24 @@
     display: inline-flex;
   }
 
-  :where(.vui article > small:has( ~ data)):before {
+  :where(.vui .vui-panel > small:has( ~ data)):before {
     content: "//";
     letter-spacing: 0;
     color: var(--_c, var(--accent));
   }
 
-  :where(.vui article > data ~ :is(small, span)) {
+  :where(.vui .vui-panel > data ~ :is(small, span)) {
     color: var(--text-muted);
     font-size: var(--fs-xs);
     font-family: var(--font-mono);
   }
 
-  :where(.vui article.linked) {
+  :where(.vui .vui-panel.linked) {
     transition: border-color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
   }
 
-  :where(.vui article.linked:hover) {
+  :where(.vui .vui-panel.linked:hover) {
     border-color: var(--hairline-accent);
     background-color: var(--surface-panel-2);
   }
@@ -1652,6 +1625,16 @@
 
   :where(.vui label:has( > input:not([type="checkbox"], [type="radio"])), .vui label:has( > textarea), .vui label:has( > select)) > :where(small.error) {
     color: var(--red-400);
+  }
+
+  :where(.vui label[for]:not(:has(input, select, textarea, button))) {
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-2xs);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+    display: block;
   }
 
   :where(.vui form:not([role="search"], header *, nav *)) {
@@ -2984,7 +2967,7 @@
     padding-inline: 0;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) {
     z-index: 20;
     align-items: center;
     gap: var(--space-5);
@@ -3000,7 +2983,7 @@
     container: vui-header / inline-size;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type), :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type), :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
     color: var(--text-primary);
     font-weight: var(--fw-bold);
     font-size: var(--fs-md);
@@ -3015,30 +2998,30 @@
     display: inline-flex;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type) b {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type) b {
     color: var(--accent);
     font-weight: var(--fw-bold);
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type) :where(img, svg) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(a:first-of-type) :where(img, svg) {
     block-size: 30px;
     inline-size: 30px;
     color: var(--accent);
     filter: drop-shadow(var(--glow-cyan-md));
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav) {
     flex: none;
     align-items: center;
     gap: 2px;
     display: flex;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav:first-of-type) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav:first-of-type) {
     margin-inline-end: auto;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a, nav button) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a, nav button) {
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-sm);
@@ -3061,16 +3044,16 @@
     position: relative;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a:hover, nav button:hover) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a:hover, nav button:hover) {
     background-color: color-mix(in srgb, var(--accent) 5%, transparent);
     color: var(--text-secondary);
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a[aria-current="page"], nav a.active, nav button[aria-current="page"], nav .active) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a[aria-current="page"], nav a.active, nav button[aria-current="page"], nav .active) {
     color: var(--accent);
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a[aria-current="page"], nav a.active, nav .active):after {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a[aria-current="page"], nav a.active, nav .active):after {
     background-color: var(--accent);
     block-size: 2px;
     box-shadow: var(--glow-cyan-md);
@@ -3080,12 +3063,12 @@
     inset-inline: 10px;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a:focus-visible, nav button:focus-visible) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a:focus-visible, nav button:focus-visible) {
     box-shadow: var(--focus-ring);
     outline: none;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a small, nav button small) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(nav a small, nav button small) {
     border: var(--border-hair) solid var(--hairline-strong);
     color: var(--text-faint);
     font-size: var(--fs-2xs);
@@ -3094,7 +3077,7 @@
     padding-inline: 5px;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(menu) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(menu) {
     align-items: center;
     gap: var(--space-3);
     flex: none;
@@ -3104,11 +3087,11 @@
     display: flex;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form, input[type="search"]) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form, input[type="search"]) {
     inline-size: min(22rem, 30cqi);
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form) {
     --bevel-md: 8px;
     border: var(--border-hair) solid var(--hairline-strong);
     background-color: var(--surface-inset);
@@ -3122,11 +3105,11 @@
     display: flex;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(form) i {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(form) i {
     color: var(--text-muted);
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) :where(form input) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) :where(form input) {
     min-inline-size: 0;
     box-shadow: none;
     clip-path: none;
@@ -3137,35 +3120,35 @@
     padding: 0;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form):focus-within {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form):focus-within {
     border-color: var(--hairline-accent);
     box-shadow: var(--shadow-inset),
       0 0 18px -4px var(--accent-glow);
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.max) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.max) {
     flex: auto;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.right) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.right) {
     margin-inline-start: auto;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.left) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(.left) {
     margin-inline-end: auto;
   }
 
-  :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
+  :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
     order: -1;
     display: none;
   }
 
   @container vui-header (width < 52rem) {
-    :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav), :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form, input[type="search"]) {
+    :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(nav), :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(form, input[type="search"]) {
       display: none;
     }
 
-    :where(.vui header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
+    :where(.vui > header:has(nav), .vui:has( > main) > header, body.vui > header) > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
       display: inline-flex;
     }
   }
@@ -3212,7 +3195,7 @@
     margin-inline: 0;
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) {
     align-items: center;
     gap: var(--space-4) var(--space-6);
     padding-inline: var(--hud-edge);
@@ -3226,7 +3209,7 @@
     display: flex;
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(a:first-of-type), :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(a:first-of-type), :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
     color: var(--text-secondary);
     font-weight: var(--fw-bold);
     font-size: var(--fs-sm);
@@ -3240,25 +3223,25 @@
     display: inline-flex;
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(a:first-of-type) b {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(a:first-of-type) b {
     color: var(--accent);
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(a:first-of-type) :where(img, svg) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(a:first-of-type) :where(img, svg) {
     block-size: 26px;
     inline-size: 26px;
     color: var(--accent);
     filter: drop-shadow(var(--glow-cyan-sm));
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) :where(nav) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) :where(nav) {
     align-items: center;
     gap: var(--space-3) var(--space-5);
     flex-wrap: wrap;
     display: flex;
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) :where(nav a), :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(a:not(:first-of-type)) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) :where(nav a), :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(a:not(:first-of-type)) {
     color: var(--text-muted);
     font-size: var(--fs-xs);
     font-family: var(--font-display);
@@ -3267,21 +3250,21 @@
     transition: color var(--dur-fast) var(--ease-hud);
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) :where(nav a:hover), :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(a:not(:first-of-type):hover) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) :where(nav a:hover), :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(a:not(:first-of-type):hover) {
     color: var(--accent);
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) :where(small) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) :where(small) {
     color: var(--text-faint);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-wide);
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(.max) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(.max) {
     flex: auto;
   }
 
-  :where(.vui footer:not(article footer):not(dialog footer):not(form footer)) > :where(.right) {
+  :where(.vui > footer, .vui:has( > main) > footer, body.vui > footer) > :where(.right) {
     margin-inline-start: auto;
   }
 
@@ -3379,7 +3362,7 @@
     filter: drop-shadow(var(--glow-cyan-sm));
   }
 
-  :where(.vui footer.columns) :where(h4, h5, h6, .label) {
+  :where(.vui footer.columns) :where(h1, h2, h3, h4, h5, h6, .label) {
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
     font-size: var(--fs-2xs);
@@ -3721,7 +3704,7 @@
     outline: none;
   }
 
-  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(h4, h5, h6, .label), :where(.vui nav.drawer) > :where(h4, h5, h6, .label) {
+  :where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(h1, h2, h3, h4, h5, h6, .label), :where(.vui nav.drawer) > :where(h1, h2, h3, h4, h5, h6, .label) {
     margin-block: var(--space-4) 6px;
     padding-inline: var(--space-5);
     color: var(--text-faint);
@@ -4709,7 +4692,7 @@
     margin-inline: 0;
   }
 
-  :where(.vui :is(details.dropdown, [popover].menu) :where(h6, .label)) {
+  :where(.vui :is(details.dropdown, [popover].menu) :where(h1, h2, h3, h4, h5, h6, .label)) {
     padding-inline: var(--space-5);
     color: var(--text-faint);
     font-weight: var(--fw-semibold);
@@ -5363,7 +5346,7 @@
   }
 
   @supports (corner-shape: bevel) {
-    :where(.vui :is(article:not(.vui-prose, .prose), button:not([role="tab"], [role="switch"], nav *), .button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"]), textarea, select, [popover].listbox, [role="status"]:not(.spinner), [role="alert"], details:not(.dropdown), details.dropdown > summary, details.dropdown > :is(menu, nav, ul), [popover].menu, .scroll:has( > table), .table-scroll, dialog:not(.left, .right), header form, header.float, .avatar:not(.round, .hex), .skeleton:not(.circle), .toast):not(.vui-clip, .vui-clip *)) {
+    :where(.vui :is(.vui-panel, button:not([role="tab"], [role="switch"], nav *), .button, input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"]), textarea, select, [popover].listbox, [role="status"]:not(.spinner), [role="alert"], details:not(.dropdown), details.dropdown > summary, details.dropdown > :is(menu, nav, ul), [popover].menu, .scroll:has( > table), .table-scroll, dialog:not(.left, .right), header form, header.float, .avatar:not(.round, .hex), .skeleton:not(.circle), .toast):not(.vui-clip, .vui-clip *)) {
       clip-path: none;
       corner-start-start-shape: bevel;
       corner-end-end-shape: bevel;
@@ -5395,29 +5378,29 @@
       corner-shape: bevel;
     }
 
-    :where(.vui article.notch:not(.vui-clip):not(.vui-clip *)) {
+    :where(.vui .vui-panel.notch:not(.vui-clip):not(.vui-clip *)) {
       border-radius: var(--bevel-sm);
       corner-shape: bevel;
     }
 
-    :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > header) {
+    :where(.vui .vui-panel.stage:not(.vui-clip):not(.vui-clip *) > header) {
       corner-start-start-shape: bevel;
       border-start-start-radius: var(--bevel-md);
     }
 
-    :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > footer) {
+    :where(.vui .vui-panel.stage:not(.vui-clip):not(.vui-clip *) > footer) {
       corner-end-end-shape: bevel;
       border-end-end-radius: var(--bevel-md);
     }
 
-    :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
+    :where(.vui .vui-panel.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
       corner-start-start-shape: bevel;
       corner-start-end-shape: bevel;
       border-start-start-radius: var(--bevel-sm);
       border-start-end-radius: var(--bevel-sm);
     }
 
-    :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
+    :where(.vui .vui-panel.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
       corner-end-start-shape: bevel;
       corner-end-end-shape: bevel;
       border-end-end-radius: var(--bevel-sm);
@@ -5959,6 +5942,55 @@
 
   .vui-text-5xl {
     font-size: var(--fs-5xl);
+  }
+
+  .vui-h1 {
+    color: var(--text-primary);
+    font-weight: var(--fw-bold);
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-tight);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+  }
+
+  .vui-h2 {
+    color: var(--text-primary);
+    font-weight: var(--fw-bold);
+    font-size: var(--fs-2xl);
+    line-height: var(--lh-snug);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+  }
+
+  .vui-h3 {
+    color: var(--text-primary);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-snug);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-wide);
+    text-transform: uppercase;
+  }
+
+  .vui-h4 {
+    color: var(--text-secondary);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-snug);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-wider);
+    text-transform: uppercase;
+  }
+
+  .vui-h5, .vui-h6 {
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-xs);
+    font-family: var(--font-display);
+    letter-spacing: var(--ls-widest);
+    text-transform: uppercase;
   }
 
   .vui-text-primary {

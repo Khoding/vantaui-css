@@ -148,37 +148,39 @@ body {
 }
 
 /* ---------- Sections ----------
-   Each doc section is a bare <section> (the framework styles it: hairline
-   divider, block rhythm, scroll anchor, first-child reset) composed with
-   .vui-prose for the measure (see gallery.js). The docs only widen the
+   The whole reference is ONE neutral <article> (v3.0) holding a bare
+   <section> per topic (the framework styles the section: hairline divider,
+   block rhythm, scroll anchor, first-child reset) composed with .vui-prose
+   for the measure (see gallery.js render()). The docs only widen the
    measure/bleed, set the grid's row rhythm, and size the lead .blurb;
    everything else is inherited from the framework, so the section chrome
    matches the rest of the library. */
-:is(#doc-main, #compat-main) > section {
+:is(#doc-main > article, #doc-main, #compat-main) > section {
   --prose-width: 72ch;
   --bleed-width: 1100px;
   row-gap: var(--space-7);
 }
 
-:is(#doc-main, #compat-main) > section > * {
+:is(#doc-main > article, #doc-main, #compat-main) > section > * {
   margin-block: 0;
 }
 
-:is(#doc-main, #compat-main) > section > .blurb {
+:is(#doc-main > article, #doc-main, #compat-main) > section > .blurb {
   font-size: var(--fs-base);
 }
 
-:is(#doc-main, #compat-main) > section > .blurb code {
+:is(#doc-main > article, #doc-main, #compat-main) > section > .blurb code {
   font-size: 0.85em;
 }
 
 /* ---------- Example: live demo + code ----------
-   The demo wrapper is a native `<article class="stage">`: the library paints
-   the chamfered plate, the recessed ink + scanlines body, and the surface
-   footer bar. We only zero the panel padding (children are full-bleed here)
-   and keep overflow:hidden so demo content is clipped to the plate in both
-   corner mechanisms (the static .doc-example.vui-chamfer code snippet — the
-   noDemo path — is a plain div and still needs this border + shape). */
+   The demo wrapper is an `<article class="vui-panel stage">` (v3.0: the
+   panel is a named word): the library paints the chamfered plate, the
+   recessed ink + scanlines body, and the surface footer bar. We only zero
+   the panel padding (children are full-bleed here) and keep
+   overflow:hidden so demo content is clipped to the plate in both corner
+   mechanisms (the static .doc-example.vui-chamfer code snippet, the
+   noDemo path, is a plain div and still needs this border + shape). */
 .doc-example {
   margin-block-end: var(--space-6);
   padding: 0;
@@ -378,7 +380,7 @@ body {
 /* Phones: tighten the rhythm so content breathes without ever shrinking type
    into illegibility. Layout reflows; gutters stay. */
 @media (max-width: 40rem) {
-  :is(#doc-main, #compat-main) > section {
+  :is(#doc-main > article, #doc-main, #compat-main) > section {
     padding-block: var(--space-7);
   }
 

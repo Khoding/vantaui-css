@@ -337,9 +337,13 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* group label inside the drawer (a heading or .label) */
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(h4, h5, h6, .label),
-:where(.vui nav.drawer) > :where(h4, h5, h6, .label) {
+/* group label inside the drawer (any heading level or .label, so the page
+   outline never has to bend for the drawer; prefer .label for captions
+   that are not outline content) */
+:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
+  nav
+  :where(h1, h2, h3, h4, h5, h6, .label),
+:where(.vui nav.drawer) > :where(h1, h2, h3, h4, h5, h6, .label) {
   margin-block: var(--space-4) 6px;
   padding-inline: var(--space-5);
   color: var(--text-faint);

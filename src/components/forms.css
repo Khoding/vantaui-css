@@ -7,7 +7,10 @@
 
    A <label> wrapping a text control lays out as a stacked field (label
    text on top, control below, a trailing <small> as the hint). A <label>
-   wrapping a checkbox/radio lays out as an inline row.
+   wrapping a checkbox/radio lays out as an inline row. A DETACHED
+   label[for] (no control inside) gets the same eyebrow voice, for when
+   the control cannot be nested; wire hints/errors to the control with
+   aria-describedby, and pair aria-invalid with the error text's id.
 
    Form structure is zero-class too: a bare <form> stacks its fields with
    even rhythm; <form role="search"> lays out as an inline row instead; a
@@ -123,6 +126,22 @@
   & > :where(small.error) {
     color: var(--red-400);
   }
+}
+
+/* ---------- Detached label: <label for="id"> beside its control ----------
+   When the control cannot be nested (a component boundary, a grid cell),
+   label[for] + id is the accessible alternative; the label text gets the
+   same eyebrow voice as the wrapping field's <span>. Labels that WRAP a
+   control are excluded: the wrapper patterns above own those (and an
+   inline checkbox row must not be uppercased). */
+:where(.vui label[for]:not(:has(input, select, textarea, button))) {
+  display: block;
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
 }
 
 /* ---------- Form layout: a bare <form> stacks its fields ----------

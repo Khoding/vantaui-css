@@ -9,8 +9,9 @@
        supported. Falls back to the <details> pattern below the
        browserslist floor.
    Items are <a>/<button> (lead with an <i>); an <hr> divides, a
-   <h6>/.label is a group heading, .danger tones an item red.
-   Add .right to align the panel to the trailing edge.
+   .label span (preferred) or any heading level is a group caption,
+   .danger tones an item red. Add .right to align the panel to the
+   trailing edge.
    ============================================================ */
 
 /* ---- <details class="dropdown">: strip the accordion box, it's a shell ---- */
@@ -166,7 +167,7 @@
   block-size: var(--border-hair);
   background-color: var(--hairline);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(h6, .label)) {
+:where(.vui :is(details.dropdown, [popover].menu) :where(h1, h2, h3, h4, h5, h6, .label)) {
   margin-block: 6px 4px;
   padding-inline: var(--space-5);
   color: var(--text-faint);

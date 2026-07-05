@@ -6,12 +6,14 @@
      • footer.status      a dense HUD telemetry bar (IDE-style readouts)
      • footer.columns     a multi-column sitemap footer
 
-   Panel footers (<article> > footer), dialog footers and form footers
-   (the actions row) are excluded; panel.css / overlay.css / forms.css
-   own those.
+   Scope is POSITIVE (v3.0): the strip is a <footer> sitting directly on
+   the .vui root, the bottom bar of an app frame, or a direct child of a
+   .vui <body>. A footer nested deeper (panel, dialog, form actions row)
+   never becomes the app strip; panel.css / overlay.css / forms.css own
+   those.
    ============================================================ */
 
-:where(.vui footer:not(article footer):not(dialog footer):not(form footer)) {
+:where(.vui > footer, .vui:has(> main) > footer, body.vui > footer) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -181,7 +183,7 @@
     color: var(--accent);
     filter: drop-shadow(var(--glow-cyan-sm));
   }
-  & :where(h4, h5, h6, .label) {
+  & :where(h1, h2, h3, h4, h5, h6, .label) {
     margin: 0;
     color: var(--text-muted);
     font-weight: var(--fw-semibold);

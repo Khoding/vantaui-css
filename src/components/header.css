@@ -19,11 +19,14 @@
    narrow (not just the viewport) the inline nav + search collapse and
    a menu button (any header <button> that controls a dialog) appears.
 
-   Panel headers (<article> > header) and dialog headers carry no <nav>
-   and aren't frame/body children, so they're left to panel/overlay css.
+   Scope is POSITIVE (v3.0): the bar is a <header> sitting directly on
+   the .vui root (with a <nav>), the top bar of an app frame, or a
+   direct child of a .vui <body>. A header nested deeper (in a panel,
+   dialog, section...) never becomes an app bar, whatever it contains;
+   panel/overlay css own those.
    ============================================================ */
 
-:where(.vui header:has(nav), .vui:has(> main) > header, body.vui > header) {
+:where(.vui > header:has(nav), .vui:has(> main) > header, body.vui > header) {
   display: flex;
   z-index: 20;
   container: vui-header / inline-size;

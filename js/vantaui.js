@@ -10,6 +10,9 @@
      • Meters: animate a .vui-meter / .vui-gauge from 0 to
                  [data-value] (sets the --value custom property).
      • Clock:  live HH:MM:SS into [data-vui-clock].
+     • Drawers/Dialogs: data-open / data-close wiring, backdrop + outside
+                 dismissal, plus an Invoker Commands polyfill
+                 (commandfor/command) below native support.
 
    Top-layer overlays (dropdown menus, tooltips, comboboxes) are placed off
    their anchor's viewport rect and kept pinned across scroll/resize via
@@ -242,13 +245,58 @@ export function tooltips(root = document) {
   );
 }
 
-/* ---------- Dialogs & Drawer Toggles ---------- */
+/* ---------- Dialogs & Drawer Toggles ----------
+   Two trigger APIs, one behaviour:
+     • Invoker Commands (the documented-first path):
+         <button commandfor="id" command="show-modal">  ·  command="close"
+         ·  command="toggle-popover"
+       Native engines (Chrome 135+ / FF 137+ / Safari 18.4+) dispatch these
+       themselves; below support the delegated handler here polyfills the
+       three commands VantaUI documents. The polyfill reads ONLY the
+       attribute strings and calls showModal()/close()/togglePopover():
+       never CommandEvent or .commandForElement, so the browserslist compat
+       gate stays quiet by construction. Custom (--prefixed) commands are
+       left alone.
+     • data-open / data-close: the classic JS API, kept wired forever (it
+       doubles as the below-floor fallback and also drives the non-dialog
+       aside.drawer class toggle, which has no native invoker concept). */
+const NATIVE_INVOKERS =
+  isBrowser &&
+  typeof HTMLButtonElement !== 'undefined' &&
+  'commandForElement' in HTMLButtonElement.prototype;
+
 export function drawers(root = document) {
   const targetEl = root.documentElement || root;
   if (targetEl.dataset.vuiDrawersReady) return;
   targetEl.dataset.vuiDrawersReady = '1';
 
   root.addEventListener('click', e => {
+    // 0. Invoker polyfill (skipped entirely where the engine is native)
+    if (!NATIVE_INVOKERS) {
+      const invoker = e.target.closest('[commandfor]');
+      if (invoker) {
+        const cmd = invoker.getAttribute('command') || '';
+        const target = document.getElementById(invoker.getAttribute('commandfor'));
+        if (target && cmd && cmd.indexOf('--') !== 0) {
+          if (cmd === 'show-modal' && typeof target.showModal === 'function') {
+            e.preventDefault();
+            if (!target.open) target.showModal();
+            return;
+          }
+          if (cmd === 'close' && typeof target.close === 'function') {
+            e.preventDefault();
+            target.close();
+            return;
+          }
+          if (cmd === 'toggle-popover' && typeof target.togglePopover === 'function') {
+            e.preventDefault();
+            target.togglePopover();
+            return;
+          }
+        }
+      }
+    }
+
     // 1. Trigger Open
     const opener = e.target.closest('[data-open]');
     if (opener) {

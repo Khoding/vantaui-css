@@ -45,8 +45,8 @@ body {
   background-color: var(--surface-panel);
 }
 
-.builder-palette h6,
-.builder-inspector h6 {
+.builder-palette > .label,
+.builder-inspector .label {
   margin-block: 0 6px;
 }
 
@@ -62,7 +62,7 @@ body {
   margin-block-end: var(--space-4);
 }
 
-.palette-group > h6 {
+.palette-group > .label {
   margin-block: var(--space-3) 4px;
   color: var(--text-faint);
 }
@@ -119,64 +119,17 @@ body {
   block-size: calc(100svh - var(--frame-header-h) - 32px);
 }
 
+/* The canvas is an <iframe>: a real viewport so position:fixed docks and width
+   media queries fire inside it. The frame paints its own grid backdrop and the
+   selection/drop cues (see builder-frame.css); the element itself is just the
+   framed, scrolling window. */
 .builder-canvas {
+  display: block;
+  inline-size: 100%;
   block-size: 100%;
   border: var(--border-hair) solid var(--hairline-strong);
   background-color: var(--bg-base);
-  background-image: var(--grid-fine);
-  background-size: var(--grid-fine-size);
-  overflow: auto;
-}
-
-.builder-canvas:empty {
-  display: grid;
-  place-items: center;
-}
-
-.builder-canvas:empty::after {
-  content: 'Drop blocks here (or select one in the palette)';
-  color: var(--text-faint);
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  letter-spacing: var(--ls-wider);
-  text-transform: uppercase;
-}
-
-/* Empty droppable wrappers keep a visible, targetable body. */
-.builder-canvas [data-b]:empty {
-  min-block-size: 44px;
-  outline: 1px dashed var(--hairline-strong);
-  outline-offset: -4px;
-}
-
-/* Selection + hover cues. Outlines only: never layout-affecting. */
-.builder-canvas [data-bhover] {
-  outline: 1px dashed var(--hairline-accent);
-  outline-offset: 1px;
-}
-
-.builder-canvas [data-bsel] {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.builder-canvas [contenteditable='true'] {
-  outline: 2px solid var(--amber-500);
-  outline-offset: 2px;
-}
-
-/* Drop cues while dragging. */
-.builder-canvas [data-bdrop] {
-  outline: 2px dashed var(--green-500);
-  outline-offset: 2px;
-}
-
-.builder-dropline {
-  block-size: 3px;
-  margin-block: 2px;
-  background-color: var(--green-500);
-  box-shadow: var(--glow-green-md);
-  pointer-events: none;
+  color-scheme: dark;
 }
 
 /* ---------- Live HTML tree (right column, under the inspector) ----------
@@ -297,7 +250,7 @@ body {
   margin-block-end: var(--space-4);
 }
 
-.insp-section > h6 {
+.insp-section > .label {
   margin-block: 0 6px;
   color: var(--text-faint);
 }

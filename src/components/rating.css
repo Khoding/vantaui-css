@@ -1,9 +1,11 @@
 /* ============================================================
    Rating / signal-strength
    A <fieldset class="rating"> reads as a row of pips: click or
-   arrow-key to set, fills up to the choice. Each pip is a <label>
+   arrow-key to set, fills up to the choice. Each pip is a <label for>
    (glyph = a leading <i>) immediately followed by its radio
-   <input>, authored LOW → HIGH (1…5). The <legend> is the group
+   <input id>, authored LOW → HIGH (1…5). Associate each pair with
+   for/id and give each radio an aria-label ("2 of 5"): the icon
+   ligature alone is no accessible name. The <legend> is the group
    label. Tone with a colour word; add .readonly (or disable the
    inputs) for a static readout.
 

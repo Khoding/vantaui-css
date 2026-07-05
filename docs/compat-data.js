@@ -69,10 +69,11 @@ export const KINDS = {
    keeps a layout WRAPPER from being mistaken for the component you put it on. */
 export const ROLES = {
   element:
-    'A bare semantic element (or ARIA role) is the trigger — write the HTML, get the component.',
+    'A bare semantic element (or ARIA role) is the trigger — write the HTML, get the component. Kept only where the component meaning matches the element\'s spec meaning.',
   wrapper:
     'A layout box: put it on a neutral element and nest content INSIDE it. Never merge it onto a component.',
-  class: 'Opt in purely by adding a class to a generic element (e.g. .badge on a <span>).',
+  class:
+    'Opt in by NAMING it: add the class to the semantically correct element (e.g. .vui-panel on an <article>, .badge on a <span>). The element stays honest; the class buys the chrome.',
 };
 
 export const COMPONENTS = [
@@ -95,7 +96,7 @@ export const COMPONENTS = [
     combines: ['section', 'flex', 'grid', 'autogrid', 'panel'],
     conflicts: [
       'vui-container--narrow ↔ vui-container--fluid',
-      'Layout wrapper — nest <article>/panels INSIDE it; do not put .vui-container ON a panel <article> (in an app frame the stage drops its inline padding, which then strips the panel inset)',
+      'Layout wrapper — nest panels INSIDE it; do not put .vui-container ON a .vui-panel (in an app frame the stage drops its inline padding, which then strips the panel inset)',
     ],
     utilities: ['spacing', 'breakpoint'],
   },
@@ -196,17 +197,14 @@ export const COMPONENTS = [
     role: 'class',
     doc: 'llms-layout.txt',
     live: 'primitives',
-    trigger: '.vui-panel / .vui-chamfer / .vui-notch / .vui-brackets / .vui-rule',
-    helpers: [
-      {word: 'cyan', kind: 'tone'},
-      {word: 'amber', kind: 'tone'},
-      {word: 'red', kind: 'tone'},
-      {word: 'green', kind: 'tone'},
-      {word: 'linked', kind: 'modifier', note: 'On .vui-panel: hover-lift affordance'},
-    ],
+    trigger: '.vui-chamfer / .vui-notch / .vui-brackets / .vui-rule',
+    helpers: [],
     knobs: [],
-    combines: ['type-roles', 'badge', 'button', 'dot'],
-    conflicts: ['vui-chamfer ↔ vui-notch (one corner shape per box)'],
+    combines: ['type-roles', 'badge', 'button', 'dot', 'panel'],
+    conflicts: [
+      'vui-chamfer ↔ vui-notch (one corner shape per box)',
+      'The full panel surface is the panel component (.vui-panel, see Data) as of v3.0, not a primitive',
+    ],
     utilities: ['glow', 'background', 'border', 'spacing'],
   },
   {
@@ -350,10 +348,10 @@ export const COMPONENTS = [
     id: 'panel',
     name: 'Panel',
     group: 'Data',
-    role: 'element',
+    role: 'class',
     doc: 'llms-data.txt',
     live: 'panels',
-    trigger: '<article> (bare, not .vui-prose)',
+    trigger: '<article class="vui-panel"> · .vui-panel (any element; bare <article> is neutral as of v3.0)',
     helpers: [
       {word: 'raised', kind: 'depth'},
       {word: 'inset', kind: 'depth'},
@@ -392,7 +390,7 @@ export const COMPONENTS = [
       'raised ↔ inset ↔ flat ↔ stage',
       'amber ↔ cyan ↔ green ↔ red',
       'dim ↔ vivid',
-      'Do not add .vui-container to the <article> — wrap the panel in a container instead (<div class="vui-container"><article>…)',
+      'Do not add .vui-container to the panel — wrap the panel in a container instead (<div class="vui-container"><article class="vui-panel">…)',
     ],
     utilities: ['glow', 'background', 'border', 'spacing', 'text-tone'],
   },
@@ -790,7 +788,7 @@ export const COMPONENTS = [
     role: 'element',
     doc: 'llms-navigation.txt',
     live: 'header',
-    trigger: '<header> with <nav> · frame top · body > header',
+    trigger: '.vui > <header> with <nav> · frame top · body.vui > header (nested headers never trigger)',
     helpers: [
       {word: 'sticky', kind: 'modifier'},
       {word: 'glow', kind: 'modifier'},
@@ -815,10 +813,11 @@ export const COMPONENTS = [
     role: 'element',
     doc: 'llms-navigation.txt',
     live: 'footer',
-    trigger: '<footer> (app-level, not article/dialog)',
+    trigger: '.vui > <footer> · frame bottom · body.vui > footer (nested footers never trigger)',
     helpers: [
       {word: 'status', kind: 'modifier', note: 'Dense telemetry bar'},
       {word: 'columns', kind: 'layout', note: 'Sitemap footer'},
+      {word: 'label', kind: 'modifier', note: 'Column caption (preferred over a heading when not outline content)'},
       {word: 'glow', kind: 'modifier'},
       {word: 'base', kind: 'modifier'},
     ],
@@ -856,10 +855,11 @@ export const COMPONENTS = [
     role: 'element',
     doc: 'llms-navigation.txt',
     live: 'drawer',
-    trigger: '<dialog class="left|right"> (data-open / data-close)',
+    trigger: '<dialog class="left|right"> (open: commandfor/command, polyfilled; data-open classic)',
     helpers: [
       {word: 'left', kind: 'layout'},
       {word: 'right', kind: 'layout'},
+      {word: 'label', kind: 'modifier', note: 'Nav group caption (preferred over a heading when not outline content)'},
     ],
     knobs: [{name: '--drawer-width', note: 'Panel width'}],
     combines: ['navigation', 'button', 'menu'],
@@ -873,7 +873,7 @@ export const COMPONENTS = [
     role: 'element',
     doc: 'llms-navigation.txt',
     live: 'overlays',
-    trigger: '<dialog> · [data-tip] · .vui-tip + .vui-tip-content',
+    trigger: '<dialog> (open: commandfor/command, polyfilled; data-open classic) · [data-tip] · .vui-tip + .vui-tip-content',
     helpers: [
       {word: 'data-tip', kind: 'modifier', note: 'Plain text tooltip'},
       {word: 'vui-tip', kind: 'modifier', note: 'Rich tooltip (needs .vui-tip-content)'},
@@ -898,7 +898,7 @@ export const COMPONENTS = [
     helpers: [
       {word: 'right', kind: 'layout', note: 'Align panel to trailing edge'},
       {word: 'danger', kind: 'tone', note: 'On an item'},
-      {word: 'label', kind: 'modifier', note: 'On a heading: group label'},
+      {word: 'label', kind: 'modifier', note: 'Group caption span (preferred over a heading when not outline content)'},
     ],
     knobs: [],
     combines: ['button', 'header', 'toolbar'],
@@ -999,7 +999,7 @@ export const COMPONENTS = [
     conflicts: [
       'vui-bleed ↔ vui-bleed-full',
       'bleed ↔ bleed-full',
-      'On an <article>, .vui-prose opts OUT of the panel plate — prose and panel are exclusive on one element',
+      'vui-prose ↔ vui-panel — prose flow and panel plate are exclusive on one element (a bare <article> is neutral; each class opts into one look)',
     ],
     utilities: ['spacing'],
   },
@@ -1210,21 +1210,21 @@ export const NESTINGS = [
     refs: ['header', 'navigation'],
   },
   {
-    markup: '<article> › <header> / <footer>',
+    markup: '.vui-panel › <header> / <footer>',
     result: 'Panel header / footer',
     note: 'A <header> or <footer> inside a panel spans the plate edge-to-edge with a hairline divider (detected via :has).',
     refs: ['panel'],
   },
   {
-    markup: '.vui-container › <article>',
+    markup: '.vui-container › .vui-panel',
     result: 'Centered, capped panel',
-    note: 'Nest the panel INSIDE the wrapper. Never put .vui-container on the <article> itself — the wrapper owns the gutter, the panel owns its inset.',
+    note: 'Nest the panel INSIDE the wrapper. Never put .vui-container on the panel itself — the wrapper owns the gutter, the panel owns its inset.',
     refs: ['container', 'panel'],
   },
   {
-    markup: '<article> › <section>',
+    markup: '.vui-panel › <section>',
     result: 'Sub-zone inside a panel (lighter)',
-    note: 'A <section> nested in a panel is a sub-zone: it lightens to a smaller block rhythm (the panel already owns the outer padding). The article is self-contained; the section is a headed part of it.',
+    note: 'A <section> nested in a panel is a sub-zone: it lightens to a smaller block rhythm (the panel already owns the outer padding). The panel is self-contained; the section is a headed part of it.',
     refs: ['panel', 'section'],
   },
   {
@@ -1258,9 +1258,9 @@ export const NESTINGS = [
     refs: ['table'],
   },
   {
-    markup: '<article> › <small> + <data> + footnote',
+    markup: '.vui-panel › <small> + <data> + footnote',
     result: 'Stat card from core',
-    note: 'A direct <data> child turns the plate into a stat card: a <small> before it is the // label eyebrow, the <data> is the headline value, anything after is the footnote. Panel colour words set the tone. Same look as the stats add-on card, no add-on needed.',
+    note: 'A direct <data> child turns the panel into a stat card: a <small> before it is the // label eyebrow, the <data> is the headline value, anything after is the footnote. Panel colour words set the tone. Same look as the stats add-on card, no add-on needed.',
     refs: ['panel', 'stat-card'],
   },
   {
@@ -1283,8 +1283,8 @@ export const NESTINGS = [
   },
   {
     markup: '<article class="vui-prose">',
-    result: 'Prose article — NOT a panel',
-    note: 'The .vui-prose class opts the <article> out of the chamfered plate and into the long-form measure. One element is either a panel or a prose flow, never both.',
+    result: 'Prose article — a bare <article> is neutral',
+    note: 'A bare <article> is plain flow content (v3.0); .vui-prose gives it the long-form measure, .vui-panel gives it the chamfered plate. One element is either a panel or a prose flow, never both.',
     refs: ['prose', 'panel'],
   },
   {
@@ -1368,6 +1368,12 @@ export const UTILITIES = [
     id: 'text-size',
     label: '.vui-text-{2xs,xs,sm,base,md,lg,xl,2xl,3xl,4xl,5xl}',
     note: 'Fluid font size (clamp-based at the larger steps).',
+    appliesTo: TEXT_GROUPS,
+  },
+  {
+    id: 'heading-roles',
+    label: '.vui-h1 · .vui-h2 · .vui-h3 · .vui-h4 · .vui-h5 · .vui-h6',
+    note: 'The full heading look detached from the outline level: <h2 class="vui-h4"> reads as h2, renders as h4. Never pick a heading tag for its size.',
     appliesTo: TEXT_GROUPS,
   },
   {

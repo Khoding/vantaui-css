@@ -434,6 +434,58 @@
   font-size: var(--fs-5xl);
 }
 
+/* ---------- Heading roles ----------
+   The h1-h6 LOOK detached from the outline level, so the document can use
+   the semantically correct heading while the design keeps its size:
+   <h2 class="vui-h4"> reads as an h2 to assistive tech, renders as an h4.
+   Never pick a heading tag for its size; pick the level the outline needs
+   and set the size here. Mirrors the roles in base/elements.css. */
+.vui-h1 {
+  color: var(--text-primary);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-3xl);
+  line-height: var(--lh-tight);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.vui-h2 {
+  color: var(--text-primary);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-snug);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.vui-h3 {
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-snug);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+}
+.vui-h4 {
+  color: var(--text-secondary);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+}
+.vui-h5,
+.vui-h6 {
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+
 /* ---------- Text colour ---------- */
 .vui-text-primary {
   color: var(--text-primary);

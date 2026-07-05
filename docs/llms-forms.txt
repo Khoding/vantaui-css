@@ -2,6 +2,8 @@
 
 > Buttons (tones, sizes, icon, groups) and form controls: text fields, textarea, select, checkbox/radio, switch, range slider, field wrappers, form structure (bare form, fieldset, actions row, search row), and validation. Native semantic elements are styled directly with almost zero classes.
 
+Authoritative as of v3.0.0.
+
 Prerequisites: opt in with `class="vui"` on a root element. Bare semantic HTML is styled with NO prefix; helpers are single element-scoped words (zero specificity). A leading `<i>text</i>` is a Material Symbols icon; use `<em>` for italics. See the hub: https://vantaui-css.khodok.com/llms.txt
 
 Related: segmented control & rating inputs → https://vantaui-css.khodok.com/llms-data.txt · color/spacing tokens → https://vantaui-css.khodok.com/llms-theming.txt
@@ -68,6 +70,21 @@ A `<label>` wrapping a text control lays out as a stacked field: a leading `<spa
 </label>
 
 <label><input type="checkbox" /> Enable telemetry</label>   <!-- inline row -->
+```
+
+### The accessible field, spelled out (WCAG 2.2)
+
+The wrapping `<label>` above gives the control its name for free. When the control cannot be nested (a component boundary, a grid cell), use the detached form: `label[for]` + `id` (the label text gets the same uppercase eyebrow voice automatically). Either way, wire hints and errors programmatically, not just visually:
+
+- **Hint**: give the `<small>` an `id` and point the control's `aria-describedby` at it, so the hint is announced with the field, not just painted under it.
+- **Error**: set `aria-invalid="true"` (red border + glow) AND point `aria-describedby` (or `aria-errormessage`) at the `<small class="error" id="…">` holding the reason. `aria-invalid` alone announces "invalid" with no explanation (fails WCAG 3.3.1).
+- **Required**: use the native `required` attribute; it is announced automatically (no `aria-required` needed on top).
+- The dev linter (`vantaui-css/lint`) checks all of this live: unlabeled controls, dangling `label[for]`, and `aria-invalid` without a resolvable description.
+
+```html
+<label for="callsign">Callsign</label>
+<input id="callsign" type="text" required aria-invalid="true" aria-describedby="callsign-err" />
+<small class="error" id="callsign-err">Callsign is taken. Letters, numbers, dash.</small>
 ```
 
 ## Form structure (zero-class)

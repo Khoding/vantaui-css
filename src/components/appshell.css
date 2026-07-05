@@ -332,7 +332,7 @@
 
    `.vui-container` is intentionally NOT bled here. It is a centered, capped,
    gutter-owning WRAPPER (you nest panels/sections inside it — you do NOT put it
-   on a panel `<article>`), and bleeding it to the frame edges leaves it with no
+   on a `.vui-panel` itself), and bleeding it to the frame edges leaves it with no
    outer gutter at all — the box kisses the edges.
    Keeping the stage's `--hud-edge` as its outer margin means it always reads as
    inset: centered and capped on a wide stage, a small symmetric gutter on a

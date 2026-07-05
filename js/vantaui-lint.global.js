@@ -28,6 +28,32 @@
     ["vui-container--fluid", "vui-container--narrow"],
     ["vui-dot--cyan", "vui-dot--threat", "vui-dot--warn"]
   ];
+  var SOLE_HOST_WORDS = {
+    "raised": "vui-panel",
+    "stage": "vui-panel",
+    "notch": "vui-panel",
+    "brackets": "vui-panel",
+    "dim": "vui-panel",
+    "vivid": "vui-panel",
+    "linked": "vui-panel",
+    "neutral": "badge",
+    "solid": "badge",
+    "dot": "badge",
+    "round": "avatar",
+    "hex": "avatar",
+    "online": "avatar",
+    "busy": "avatar",
+    "idle": "avatar",
+    "offline": "avatar",
+    "clean": "carousel",
+    "no-arrows": "carousel",
+    "no-dots": "carousel",
+    "text": "skeleton",
+    "circle": "skeleton",
+    "last": "skeleton",
+    "up": "vui-delta",
+    "down": "vui-delta"
+  };
 
   // js/vantaui-lint.js
   var isBrowser = typeof document !== "undefined";
@@ -58,7 +84,7 @@
     q("h1, h2, h3, h4, h5, h6").forEach((h) => {
       const lvl = Number(h.tagName[1]);
       if (prev && lvl > prev + 1) {
-        flag(h, `Heading level skipped (h${prev} \u2192 h${lvl}) \u2014 don't jump levels.`, found);
+        flag(h, `Heading level skipped (h${prev} \u2192 h${lvl}). Renumber to h${prev + 1}, or use <span class="label"> if this is a group caption, not an outline entry.`, found);
       }
       prev = lvl;
     });
@@ -79,6 +105,68 @@
         flag(b, "Button has visible text AND aria-label \u2014 assistive tech reads only the label, and VantaUI squares it. Drop the aria-label, or move the text into a .vui-sr-only span.", found);
       }
     });
+    q('input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]), select, textarea').forEach((c) => {
+      if (c.closest("label")) return;
+      if (c.getAttribute("aria-label") || c.getAttribute("aria-labelledby")) return;
+      if (c.id && scope.querySelector(`label[for="${CSS.escape(c.id)}"]`)) return;
+      flag(c, "Form control has no label. Wrap it in a <label>, point a <label for> at its id, or add aria-label.", found);
+    });
+    q("label[for]").forEach((l) => {
+      const id = l.getAttribute("for");
+      if (id && !scope.querySelector(`#${CSS.escape(id)}`)) {
+        flag(l, `label[for="${id}"] points at no element. Match it to the control's id.`, found);
+      }
+    });
+    q('[aria-invalid="true"]').forEach((c) => {
+      const refs = ((c.getAttribute("aria-describedby") || "") + " " + (c.getAttribute("aria-errormessage") || "")).split(/\s+/).filter(Boolean);
+      if (!refs.some((id) => scope.querySelector(`#${CSS.escape(id)}`))) {
+        flag(c, 'aria-invalid="true" without a resolvable aria-describedby/aria-errormessage. Point one at the visible error text (e.g. <small class="error" id="...">).', found);
+      }
+    });
+    q('div[onclick], span[onclick], [role="button"]').forEach((n) => {
+      if (/^(BUTTON|A|INPUT|SUMMARY)$/.test(n.tagName)) return;
+      flag(n, `<${n.tagName.toLowerCase()}> acting as a button. Use <button> (or commandfor/command for open and close): focus and keyboard come free.`, found);
+    });
+    q("a a, a button, button a, button button, label label").forEach((n) => {
+      flag(n, "Interactive element nested inside another interactive element. Split them.", found);
+    });
+    q("label").forEach((l) => {
+      if (l.querySelectorAll("input, select, textarea").length > 1) {
+        flag(l, "A <label> wraps more than one control. One label labels exactly one control.", found);
+      }
+    });
+    q("ul, ol").forEach((l) => {
+      Array.from(l.children).forEach((c) => {
+        if (!/^(LI|TEMPLATE|SCRIPT)$/.test(c.tagName)) {
+          flag(c, `<${c.tagName.toLowerCase()}> as a direct child of <${l.tagName.toLowerCase()}>. Lists accept only <li> children.`, found);
+        }
+      });
+    });
+    q("dl").forEach((l) => {
+      Array.from(l.children).forEach((c) => {
+        if (!/^(DT|DD|DIV|TEMPLATE|SCRIPT)$/.test(c.tagName)) {
+          flag(c, `<${c.tagName.toLowerCase()}> as a direct child of <dl>. A <dl> accepts only <dt>, <dd>, or <div> group children.`, found);
+        }
+      });
+    });
+    q("dialog").forEach((d) => {
+      if (!d.getAttribute("aria-label") && !d.getAttribute("aria-labelledby")) {
+        flag(d, "<dialog> has no accessible name. Add aria-label, or aria-labelledby pointing at its heading.", found);
+      }
+    });
+    q("[commandfor], [data-open]").forEach((b) => {
+      const id = b.getAttribute("commandfor") || b.getAttribute("data-open");
+      if (id && !scope.querySelector(`#${CSS.escape(id)}`)) {
+        flag(b, `Trigger points at "#${id}" but no such element exists.`, found);
+      }
+    });
+    q("i:not([class])").forEach((i) => {
+      if (!i.closest(".vui")) return;
+      const t = (i.textContent || "").trim();
+      if (/\s/.test(t) || /[A-Z]/.test(t)) {
+        flag(i, "Bare <i> is the icon element in VantaUI (renders a Material Symbols ligature). Use <em> for emphasis text.", found);
+      }
+    });
     q("[class]").forEach((node) => {
       if (!node.closest(".vui")) return;
       const list = node.classList;
@@ -89,6 +177,16 @@
           break;
         }
       }
+      for (const word in SOLE_HOST_WORDS) {
+        if (list.contains(word) && !list.contains(SOLE_HOST_WORDS[word])) {
+          flag(node, `"${word}" does nothing here without .${SOLE_HOST_WORDS[word]} on the same element.`, found);
+          break;
+        }
+      }
+    });
+    q("article:not(.vui-panel) > data").forEach((d) => {
+      if (!d.closest(".vui")) return;
+      flag(d.parentElement, 'This looks like a v2 stat card (a direct <data> child). Bare <article> is neutral as of v3.0: add class="vui-panel" to get the plate back.', found);
     });
     if (opts.observe && window.MutationObserver && !observers.has(scope)) {
       let queued = false;

@@ -56,6 +56,57 @@
   text-transform: uppercase;
 }
 
+/* ---------- Flow rhythm ----------
+   The reset zeroes heading/p/figure margins, so without this a bare
+   conforming document (main > article > section > h2/p/ul...) collapses
+   into a wall. Rhythm is SIBLING-driven on purpose: spacing only fires
+   BETWEEN two flow blocks, so a lone <p> inside a panel header, alert or
+   toast picks up nothing, and no first/last-child trims are needed
+   anywhere. vui-prose stays authoritative for long-form (its layer wins),
+   this is the everyday baseline. UA block margins on lists/quotes are
+   claimed first so the scale is token-driven, not 1em. */
+:where(.vui :is(ul, ol, dl, blockquote, pre)) {
+  margin-block: 0;
+}
+/* block follows block */
+:where(
+    .vui
+      :is(p, ul, ol, dl, pre, table, blockquote, figure)
+      + :is(p, ul, ol, dl, pre, table, blockquote, figure)
+  ) {
+  margin-block-start: var(--space-5);
+}
+/* a heading opens a new run: extra air above ... */
+:where(
+    .vui
+      :is(p, ul, ol, dl, pre, table, blockquote, figure, h1, h2, h3, h4, h5, h6)
+      + :is(h1, h2, h3, h4, h5, h6)
+  ) {
+  margin-block-start: var(--space-7);
+}
+/* ... and hugs the content it introduces */
+:where(.vui :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, dl, pre, table, blockquote, figure)) {
+  margin-block-start: var(--space-3);
+}
+
+/* ---------- Group caption: .label ----------
+   The non-outline title. Use it wherever a group needs a caption that is
+   NOT document structure (drawer/menu groups, footer sitemap columns,
+   any labelled cluster); use a real heading when the title belongs in the
+   outline. Components (menu, drawer, footer) restyle their own slots;
+   this standalone definition makes the word work anywhere. Deliberately
+   unprefixed: it is an established component word shared across scopes,
+   not a layout utility. */
+:where(.vui .label) {
+  display: block;
+  color: var(--text-faint);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-widest);
+  text-transform: uppercase;
+}
+
 /* ---------- Body copy ---------- */
 :where(.vui p, .vui li) {
   color: var(--text-secondary);

@@ -2,6 +2,8 @@
 
 > Containers, flex composites, grids, breakpoint show/hide, the full utility-class catalogue, and HUD primitives (type roles, plates, brackets, backdrops, status dot). All free-floating helpers in this file use the `vui-` prefix. (The prose layout moved to an opt-in add-on as of v2.0, see the extensions file.)
 
+Authoritative as of v3.0.0.
+
 Prerequisites: opt in with `class="vui"` on a root element (usually `<body>`). Bare semantic HTML is styled with NO prefix; the `vui-` prefix marks free-floating layout/utility/primitive helpers (collision-safe). All VantaUI styles are zero-specificity (`:where()`) inside cascade layers, so your own unlayered classes always win. You should never use `!important`. See the hub: https://vantaui-css.khodok.com/llms.txt
 
 Related: app frame & navigation rails → https://vantaui-css.khodok.com/llms-navigation.txt · design tokens (spacing/color/type values) → https://vantaui-css.khodok.com/llms-theming.txt
@@ -12,17 +14,26 @@ Related: app frame & navigation rails → https://vantaui-css.khodok.com/llms-na
 
 ## Container
 
-- `vui-container`: centered, max-width `--container-max`, inline padding `--container-pad`. It is a layout **wrapper**, not a component — nest panels/sections inside it (`<div class="vui-container"><article>…</article></div>`); do not put it on a panel `<article>` itself. Inside an app frame's `<main>` (the stage) its inline padding is dropped — the stage's `--hud-edge` already provides the gutter, so the two would otherwise stack and shrink content on phones (and on a panel that drop would strip the panel's own inset).
+- `vui-container`: centered, max-width `--container-max`, inline padding `--container-pad`. It is a layout **wrapper**, not a component — nest panels/sections inside it (`<div class="vui-container"><article class="vui-panel">…</article></div>`); do not put it on a `.vui-panel` itself. Inside an app frame's `<main>` (the stage) its inline padding is dropped — the stage's `--hud-edge` already provides the gutter, so the two would otherwise stack and shrink content on phones (and on a panel that drop would strip the panel's own inset).
 - `vui-container--narrow`: max-width `--container-narrow`.
 - `vui-container--fluid`: has no max-width.
+
+## Flow rhythm & headings (bare documents)
+
+A bare conforming document (`main > article > section > h2/p/ul…`) gets vertical rhythm with zero classes. Rhythm is sibling-driven: spacing fires only BETWEEN two flow blocks (`p ul ol dl pre table blockquote figure` and headings), so a lone `<p>` inside a panel header or alert picks up nothing. A heading gets extra air above (`--space-7`) and hugs the content it introduces (`--space-3`). For long-form reading use `vui-prose` (opt-in add-on), which owns its own rhythm and a readable measure.
+
+Heading policy: **no component requires a specific heading level.** Pick the level the document outline needs (never skip levels); components restyle whatever level lands in their slots.
+
+- **`.label`**: the non-outline group caption (uppercase micro-eyebrow). Use it for titles that are NOT document structure: drawer/menu groups, footer sitemap columns, any labelled cluster. Use a real heading when the title belongs in the outline. Works anywhere in a `.vui` scope; unprefixed because it is an established component word, not a layout utility.
+- **`vui-h1`…`vui-h6`**: the h1-h6 LOOK detached from the level — `<h2 class="vui-h4">` reads as an h2 to assistive tech, renders as an h4. Never pick a heading tag for its size.
 
 ## Section (`<section>`)
 
 A bare `<section>` is a **titled zone**: a leading hairline divider, generous block padding, and a scroll anchor for in-page links. Stacked sections read as one rhythmic document (the first drops its divider). A child heading is the title; a `<p class="blurb">` is the lead paragraph (muted, zero margin). It sets no `display`, so compose it with `vui-prose` (for a readable measure) or `vui-stack` (for child rhythm).
 
-**`<article>` vs `<section>` (per HTML):** an `<article>` is a *self-contained, independently distributable* composition (a post, a product card, a comment) → a chamfered **panel**. A `<section>` is a *headed, thematic part of a larger whole* → a **zone band**, no surface, so it nests cleanly. A styling-only wrapper is neither — use a `<div>` (the zone band only dresses real `<section>`s).
+**`<article>` vs `<section>` (per HTML):** an `<article>` is a *self-contained, independently distributable* composition (a post, a product card, a comment) — neutral flow content in VantaUI; name it `class="vui-panel"` when you want the chamfered plate. A `<section>` is a *headed, thematic part of a larger whole* → a **zone band**, no surface, so it nests cleanly (the band is safe rhythm, not chrome, which is why it stays zero-class). A styling-only wrapper is neither — use a `<div>` (the zone band only dresses real `<section>`s).
 
-- **Context-aware:** a `<section>` nested inside an `<article>` panel or another `<section>` is a sub-zone — it lightens to a smaller block rhythm (the parent already owns the outer padding).
+- **Context-aware:** a `<section>` nested inside a `.vui-panel` or another `<section>` is a sub-zone — it lightens to a smaller block rhythm (the parent already owns the outer padding). A bare `<article>` is neutral and owns no padding, so it no longer lightens its sections.
 - **`flush`:** drop the leading divider (a zone with no separator).
 - **`boxed`:** a faint inset zone surface — bounded, but lighter than a panel (no chamfer, no shadow).
 - **`.vui-section`:** the explicit alias — apply the same band to a non-section element (e.g. a `<div>`). Footer sitemap columns (`<section>` inside `footer.columns`) are excluded; they are layout columns, not zones.
@@ -33,7 +44,7 @@ A bare `<section>` is a **titled zone**: a leading hairline divider, generous bl
   <p class="blurb">One short framing sentence.</p>
   <!-- zone content … -->
 </section>
-<article>
+<article class="vui-panel">
   <h3>Self-contained panel</h3>
   <section><h4>A sub-zone inside it (lighter)</h4>…</section>
 </article>
@@ -69,8 +80,8 @@ Use this only when you need hand-counted, *asymmetric* spans (e.g. a 4/8 editori
 
 ```html
 <div class="vui-grid">
-  <article class="vui-s12 vui-m8">main</article>
-  <article class="vui-s12 vui-m4">aside</article>
+  <article class="vui-panel vui-s12 vui-m8">main</article>
+  <article class="vui-panel vui-s12 vui-m4">aside</article>
 </div>
 ```
 
@@ -89,12 +100,13 @@ Spacing index N → `--space-N`. Scale: 0=0, 1=2px, 2=4px, 3=8px, 4=12px, 5=16px
 
 - **Display**: `vui-block` `vui-inline-block` `vui-inline` `vui-flex` `vui-inline-flex` `vui-grid-d` `vui-contents` `vui-hidden` `vui-sr-only`.
 - **Flex/grid behaviour**: `vui-flex-row` `vui-flex-col` `vui-wrap` `vui-nowrap` `vui-flex-1` `vui-grow` `vui-shrink-0`; `vui-items-{start,center,end,stretch,baseline}`; `vui-justify-{start,center,end,between,around}`.
-- **Position/sizing**: `vui-relative` `vui-absolute` `vui-fixed` `vui-sticky` `vui-w-full` `vui-h-full` `vui-w-auto` `vui-min-w-0` `vui-overflow-auto` `vui-overflow-hidden`. Edge pins for a positioned element (logical): `vui-pin-top`/`vui-pin-bottom` (block) · `vui-pin-start`/`vui-pin-end` (inline) · `vui-pin` (inset 0, cover the parent). Stacking: `vui-z-1` `vui-z-10` `vui-z-100`. Idiom: `vui-relative` on the parent anchors a `vui-absolute` + pins child (`<article class="vui-relative">…<span class="badge vui-absolute vui-pin-top vui-pin-end">NEW</span></article>`).
+- **Position/sizing**: `vui-relative` `vui-absolute` `vui-fixed` `vui-sticky` `vui-w-full` `vui-h-full` `vui-w-auto` `vui-min-w-0` `vui-overflow-auto` `vui-overflow-hidden`. Edge pins for a positioned element (logical): `vui-pin-top`/`vui-pin-bottom` (block) · `vui-pin-start`/`vui-pin-end` (inline) · `vui-pin` (inset 0, cover the parent). Stacking: `vui-z-1` `vui-z-10` `vui-z-100`. Idiom: `vui-relative` on the parent anchors a `vui-absolute` + pins child (`<article class="vui-panel vui-relative">…<span class="badge vui-absolute vui-pin-top vui-pin-end">NEW</span></article>`).
 - **Gap**: `vui-gap-0…vui-gap-8`.
 - **Padding**: `vui-p-0…8` (all), `vui-pi-{0,2..8}` (inline), `vui-pb-{0,2..8}` (block).
 - **Margin**: `vui-m-{0,2,3,4,5,6}` `vui-m-auto` `vui-mi-auto`; `vui-mb-{0,2..8}` (block); `vui-mbe-{3,4,5,6}` (block-end only).
 - **Text**: `vui-text-{start,center,end}` `vui-upper` `vui-nowrap-text` `vui-truncate`.
 - **Font family**: `vui-font-{display,ui,hud,mono}`. **Weight**: `vui-fw-{light,regular,medium,semibold,bold}`. **Tracking**: `vui-tracked` `vui-tracked-wider` `vui-tracked-widest`. **Size**: `vui-text-{2xs,xs,sm,base,md,lg,xl,2xl,3xl,4xl,5xl}`.
+- **Heading roles**: `vui-h1`…`vui-h6` — the full heading look (color/weight/size/family/tracking/uppercase) detached from the outline level, so `<h2 class="vui-h4">` keeps the outline honest while rendering smaller.
 - **Text color**: `vui-text-{primary,secondary,muted,faint,cyan,amber,red,green}`.
 - **Surfaces**: `vui-bg-{void,base,raised,panel,inset}`.
 - **Borders**: `vui-border` `vui-border-strong` `vui-border-accent` `vui-border-0`.
@@ -107,7 +119,7 @@ The vocabulary every component is built from is also useful on its own.
 
 - **Type roles**: `vui-display` `vui-title` `vui-heading` `vui-mono` `vui-readout` (big numeric, HUD font) `vui-label` `vui-eyebrow` (renders a `//` prefix) `vui-signal` (glowing cyan text).
 - **Plates / frames**: `vui-chamfer` (cut top-left + bottom-right), `vui-notch` (all four corners cut), `vui-brackets` (L-shaped corner ticks), `vui-rule` (hairline with fading center). `vui-chamfer`/`vui-notch` clip their paint AND contain inline overflow (`overflow-x: clip`).
-- **Panel surface** (`vui-panel`): full panel look (background, border, shadow, chamfer/corner-shape, `overflow-x: clip`) on any element. Use when `<article>` is not possible, such as when a `<router-link>` renders as `<a>`. Tones like `cyan`, `amber`, `red`, and `green` remap `--_c` so child components pick up the accent. Add `linked` for hover interaction (shifting the border and background). Add `vui-clip` to opt out of the corner-shape upgrade (preserving the open, unstroked diagonal). You can compose freely with layout utilities, since your own classes will override the block/flex display.
+- **Panel** (`vui-panel`): the panel COMPONENT (v3.0: one name, one meaning — see the data file for the full reference). It works on any element: `<article class="vui-panel">` is canonical, and a `<router-link>` that renders as `<a>` takes the same word with the full helper set (depth, tones, `glow`, `notch`, `linked`…). Add `vui-clip` to opt out of the corner-shape upgrade (preserving the open, unstroked diagonal). Composes with layout utilities.
 
 ```html
 <!-- link that looks like a panel; router-link renders as <a> -->
@@ -122,6 +134,6 @@ The vocabulary every component is built from is also useful on its own.
 
 ## Prose layout (`vui-prose`): now an opt-in add-on
 
-The prose layout (`vui-prose`, the readable-measure grid with bleed columns for long-form articles) moved out of the core bundle in v2.0. It is now the **VantaProse** add-on: `import 'vantaui-css/prose'`. Full reference, including the bleed helpers and the panel-opt-out note, lives in the extensions file → https://vantaui-css.khodok.com/llms-extensions.txt
+The prose layout (`vui-prose`, the readable-measure grid with bleed columns for long-form articles) moved out of the core bundle in v2.0. It is now the **VantaProse** add-on: `import 'vantaui-css/prose'`. Full reference, including the bleed helpers, lives in the extensions file → https://vantaui-css.khodok.com/llms-extensions.txt
 
 The `<section>` example above still composes with `vui-prose`; just load the add-on alongside core.

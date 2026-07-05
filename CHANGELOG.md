@@ -1,0 +1,67 @@
+# Changelog
+
+## 3.0.0 (2026-07-06)
+
+The semantics release: spec-conforming HTML is never punished, chrome you must
+ask for is a named word, and the dev linter teaches the rest. Full rationale in
+the docs; the short version: `article` = panel was the one place VantaUI's
+component meaning diverged from the element's WHATWG meaning, and the carve-out
+list (`:not(.vui-prose)`...) only ever grew. v3.0 inverts it once, for good.
+
+### Breaking
+
+| v2.x wrote | v3.0 writes |
+| --- | --- |
+| `<article>` (wanted a panel) | `<article class="vui-panel">` (the word works on any element; all helper words unchanged: `raised`, `glow`, `notch`, tones...) |
+| `<article><data>...` stat card | `<article class="vui-panel"><data>...` (same structure, plus the word) |
+| `<article class="vui-prose">` | unchanged (bare articles are neutral now; prose and panel stay exclusive) |
+| `.vui-panel` primitive (plain-specificity escape hatch) | absorbed by the panel component: one name, one meaning, now inside a `.vui` scope like every component |
+| `<h6>` group captions (drawer/menu/footer columns) | `<span class="label">` preferred; ANY heading level also works (no hook is level-pinned anymore) |
+| `<header>` with a `<nav>`, anywhere | app bar only directly on the `.vui` root, as the frame top bar, or as a `body.vui` child; nested headers never trigger |
+| `<footer>` outside article/dialog/form | same positive scoping as the header |
+| section sub-zone under `<article>` | sub-zone under `.vui-panel` (a neutral article owns no padding to lighten under) |
+
+Migration is mechanical: add `vui-panel` where a bare `<article>` wanted the
+plate. Run the dev linter (`vantaui-css/lint`): it flags every spot (a panel
+word without `.vui-panel`, the old `<data>` stat-card pattern) with the fix in
+the message.
+
+(Housekeeping: commit a8e8c47's title mentioned a `<sections>` element; none
+ever shipped in current source. Nothing to migrate.)
+
+### Added
+
+- **Flow rhythm**: a bare conforming document (`main > article > section >
+  h2/p/ul...`) reads with vertical rhythm, zero classes. Sibling-driven, so a
+  lone `<p>` inside a component picks up nothing.
+- **`.label`** works anywhere in a `.vui` scope: the non-outline group caption.
+- **`vui-h1`...`vui-h6`**: the heading LOOK detached from the outline level
+  (`<h2 class="vui-h4">` reads as h2, renders as h4).
+- **Detached `label[for]`** gets the field-label eyebrow voice, so the
+  accessible pattern for un-nestable controls looks right.
+- **Invoker Commands are the documented-first open/close API**: write
+  `<button commandfor="id" command="show-modal|close|toggle-popover">`
+  everywhere; native engines handle it, `drawers()` polyfills it below support,
+  `data-open`/`data-close` stay wired forever as the classic fallback.
+- **Dev linter, grown from 5 to 15 checks**: unlabeled controls, dangling
+  `label[for]`, `aria-invalid` without a description, fake buttons, nested
+  interactive elements, stray list children, unnamed dialogs, dead trigger
+  refs, prose in a bare `<i>`, catalog-derived sole-host words, the v2
+  stat-card pattern. `npm run lint:docs` renders every docs page headless and
+  fails on any finding; all four pages pass with zero.
+- Forms docs spell out the WCAG 2.2 accessible field (label association,
+  `aria-describedby` wiring, `aria-invalid` + error id pairing); the rating
+  component's canonical markup now associates and names its radios.
+
+### Docs
+
+- The gallery reference is one neutral `<article>` of bare `<section>`s with a
+  sequential outline; rendered demos of full-page patterns demote their
+  headings via `vui-h*` while the copyable code keeps the real levels.
+- Compatibility catalog: panel is a class-role trigger, plates no longer own
+  the panel surface, NESTINGS and ROLES rewritten; `compat-facts.json`
+  regenerated (0 hard drift).
+
+## 2.x
+
+See the git history and GitHub releases.

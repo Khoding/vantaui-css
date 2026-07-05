@@ -15,7 +15,7 @@ The vibe: cold near-black surfaces, sharp **chamfered** corners, a single **elec
 VantaUI is built the BeerCSS way (Settings, Elements, Helpers) rather than BEM or utility-first:
 
 - **Settings**: design tokens (colors, type, spacing, and effects) defined as CSS custom properties. You can override any of them, anywhere.
-- **Elements**: semantic HTML styled directly. For example, a `<header>` with a `<nav>` acts as an app bar, an `<article>` represents a panel, a `<dialog class="left">` serves as a drawer, and any `.vui` element holding a `<main>` forms the complete app frame. **No component classes.**
+- **Elements**: semantic HTML styled directly. For example, a `<header>` with a `<nav>` acts as an app bar, a `<dialog class="left">` serves as a drawer, and any `.vui` element holding a `<main>` forms the complete app frame. Bare elements are styled only where the component meaning matches the spec meaning; chrome you must ask for is a named word (`<article class="vui-panel">` is the chamfered panel; a bare `<article>` is neutral flow content as of v3.0).
 - **Helpers**: a single short word used to deviate from a default style, such as `glow`, `danger`, `small`, `left`, or `status`. Usually, one helper is enough.
 
 ---
@@ -62,7 +62,7 @@ Add **`class="vui"`** to a root element (usually `<body>`). Inside it, plain sem
 
   <main>
     <h1>Command Center</h1>
-    <article>
+    <article class="vui-panel">
       <header><small class="vui-eyebrow">Diagnostics</small></header>
       <p>A chamfered panel. The header drew its own divider.</p>
       <footer><button type="submit">Authorize</button></footer>
@@ -96,7 +96,7 @@ Add **`class="vui"`** to a root element (usually `<body>`). Inside it, plain sem
 | `<button><i>close</i></button>` | Square icon button (detected via `:has`) |
 | `<i>home</i>` | The home glyph (Material Symbols) |
 | `<a>` `<code>` `<kbd>` `<mark>` `<pre>` `<blockquote>` `<hr>` | Tactical inline + block styles |
-| `<article>` | Chamfered panel; `<header>`/`<footer>` auto-divide |
+| `<article class="vui-panel">` | Chamfered panel; `<header>`/`<footer>` auto-divide (bare `<article>` is neutral) |
 | `<input>` `<textarea>` `<select>` | Inset terminal fields with focus glow |
 | `<input type="checkbox \| radio">` | Notched / round emissive marks |
 | `<input type="checkbox" role="switch">` | Angular toggle switch |
@@ -119,7 +119,7 @@ Add **`class="vui"`** to a root element (usually `<body>`). Inside it, plain sem
 Helpers are short, element-scoped, and authored at zero specificity, so your own classes still win.
 
 - **Buttons**: options include `fill`, `ghost`, tones (`amber`, `danger`, `secure`), sizes (`small`, `large`), `block`, and `icon`. You can style a non-button element as a button using `.button`.
-- **Panels** (`<article>`): options include `raised`, `inset`, `flat`, `glow`, `notch`, and `brackets`.
+- **Panels** (`.vui-panel` on `<article>` or any element): options include `raised`, `inset`, `flat`, `glow`, `notch`, and `brackets`.
 - **Badges**: `.badge` with color classes (`cyan`, `amber`, `red`, `green`, `neutral`), optionally combined with `.solid` or `.dot`.
 - **Alerts**: re-tone `[role=status]` or `[role=alert]` with `warn`, `secure`, or `info`.
 - **Meters / gauges**: `.meter` or `.gauge` styled with colors (`cyan`, `amber`, `red`, `green`), sizes (`small`, `large`), or `.segmented` for ticks.
@@ -160,8 +160,8 @@ Mobile-first breakpoints: **s** 36rem · **m** 48rem · **l** 64rem · **xl** 80
 ```html
 <!-- 12-col grid: stacks on phones, columns from each breakpoint up -->
 <div class="vui-grid">
-  <article class="vui-s12 vui-m6 vui-l4">…</article>
-  <article class="vui-s12 vui-m6 vui-l8">…</article>
+  <article class="vui-panel vui-s12 vui-m6 vui-l4">…</article>
+  <article class="vui-panel vui-s12 vui-m6 vui-l8">…</article>
 </div>
 
 <!-- zero-config auto grid (set the min track) -->

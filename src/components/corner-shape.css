@@ -18,9 +18,10 @@
    switch parallelograms) have no corner-shape equivalent and keep their
    clip-path everywhere; they are deliberately absent here.
 
-   The base-layer primitives (.vui-chamfer/.vui-notch/.vui-panel, <pre>)
-   convert in base/primitives.css: they must stay in the earlier vui.base
-   position so component rules keep beating them on layer order.
+   The base-layer primitives (.vui-chamfer/.vui-notch, <pre>) convert in
+   base/primitives.css: they must stay in the earlier vui.base position so
+   component rules keep beating them on layer order. (.vui-panel is the
+   panel component itself as of v3.0 and converts here, in the list below.)
    ============================================================ */
 
 @supports (corner-shape: bevel) {
@@ -28,7 +29,7 @@
   :where(
     .vui
       :is(
-        article:not(.vui-prose, .prose),
+        .vui-panel,
         button:not([role='tab'], [role='switch'], nav *),
         .button,
         input:not(
@@ -107,31 +108,31 @@
   /* ---- Per-component follow-ups (must come after the generic rules) ---- */
 
   /* panel `notch` = all four corners cut */
-  :where(.vui article.notch:not(.vui-clip):not(.vui-clip *)) {
+  :where(.vui .vui-panel.notch:not(.vui-clip):not(.vui-clip *)) {
     border-radius: var(--bevel-sm);
     corner-shape: bevel;
   }
   /* Stage chrome must echo the plate's cut corners. corner-shape clips the
-     article's own background/border but NOT its children, so the opaque
+     panel's own background/border but NOT its children, so the opaque
      header/footer bar in a stage panel would otherwise square off the bevelled
      corners. Give the top bar the plate's top-start cut and the bottom bar its
      bottom-end cut (notch cuts both ends of each bar). The clip-path fallback
      needs none of this: it clips the whole subtree. */
-  :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > header) {
+  :where(.vui .vui-panel.stage:not(.vui-clip):not(.vui-clip *) > header) {
     border-start-start-radius: var(--bevel-md);
     corner-start-start-shape: bevel;
   }
-  :where(.vui article.stage:not(.vui-clip):not(.vui-clip *) > footer) {
+  :where(.vui .vui-panel.stage:not(.vui-clip):not(.vui-clip *) > footer) {
     border-end-end-radius: var(--bevel-md);
     corner-end-end-shape: bevel;
   }
-  :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
+  :where(.vui .vui-panel.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
     border-start-start-radius: var(--bevel-sm);
     border-start-end-radius: var(--bevel-sm);
     corner-start-start-shape: bevel;
     corner-start-end-shape: bevel;
   }
-  :where(.vui article.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
+  :where(.vui .vui-panel.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
     border-end-start-radius: var(--bevel-sm);
     border-end-end-radius: var(--bevel-sm);
     corner-end-start-shape: bevel;
