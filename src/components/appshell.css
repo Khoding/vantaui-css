@@ -46,6 +46,8 @@
     'top'
     'main'
     'foot';
+  /* containing block for the absolutely-positioned stage backdrop (below) */
+  position: relative;
   min-block-size: 100svh;
   scroll-padding-block-start: var(--frame-header-h); /* anchor jumps clear the sticky header */
   /* No `overflow-x: hidden` here. The frame doesn't need to clip the inline axis:
@@ -194,23 +196,21 @@
 }
 
 /* ---------- Stage backdrop ----------
-   The texture rides on the FRAME's pseudo-elements, placed in the `main` grid
-   cell and pinned with `position: sticky` so it covers the viewport and holds
-   still while the page scrolls beneath it. Sticky (not fixed) keeps it scoped to
-   the frame's own scroll context, so a boxed demo's backdrop stays inside the box
-   instead of escaping to the whole viewport. `block-size: 100svh` + `align-self:
-   start` size it to one screen and stop it stretching the (now content-tall) cell.
-   The hex grid is on by default; the atmospheric overlay (vignette + scanlines)
-   is opt-in via `.vignette` on the frame (or on <body>), and off by default since
-   a dark vignette + scanlines over scrolling text hurts readability. <main> is
-   transparent and sits above the backdrop. */
+   The texture rides on the FRAME's pseudo-elements, absolutely positioned to fill
+   the frame (`inset: 0`, the frame is `position: relative`). Absolute, NOT a sticky
+   grid item: a sticky `block-size: 100svh` pseudo-element is IN FLOW, so on a page
+   whose content is shorter than the viewport it inflates the `1fr` main row to a
+   whole screen and the frame ends up header+footer taller than the viewport (a dead
+   scrollbar on a page that should fit). Taking it out of flow removes that entirely
+   and it still covers its frame (and only its frame, so a boxed demo's backdrop
+   stays inside the box). The hex grid is on by default; the atmospheric overlay
+   (vignette + scanlines) is opt-in via `.vignette` on the frame (or on <body>), and
+   off by default since a dark vignette + scanlines over scrolling text hurts
+   readability. <main> is transparent and sits above the backdrop. */
 :where(.vui:has(> main))::before {
-  position: sticky;
+  position: absolute;
   z-index: 0;
-  inset-block-start: 0;
-  grid-area: main;
-  align-self: start;
-  block-size: 100svh;
+  inset: 0;
   background-image: var(--grid-fine);
   background-size: var(--grid-fine-size);
   content: '';
@@ -221,12 +221,9 @@
   background-size: cover, var(--grid-fine-size);
 }
 :where(.vui:has(> main).vignette, body.vignette .vui:has(> main))::after {
-  position: sticky;
+  position: absolute;
   z-index: 0;
-  inset-block-start: 0;
-  grid-area: main;
-  align-self: start;
-  block-size: 100svh;
+  inset: 0;
   background-image: var(--scanlines);
   content: '';
   opacity: 0.6;

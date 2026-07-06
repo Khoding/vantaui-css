@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.0.2 (2026-07-06)
+
+### Fixed
+
+- **App frame no longer forces a scrollbar on short pages.** The stage backdrop
+  (the HUD texture on the frame's `::before`/`::after`) was a sticky, in-flow grid
+  item sized `block-size: 100svh`. On a page whose content was shorter than the
+  viewport it inflated the `1fr` main row to a full screen, leaving the frame
+  header+footer taller than the viewport: a dead scrollbar with ~68px of empty
+  scroll on a page that should have fit. The backdrop is now absolutely positioned
+  (`inset: 0` on a `position: relative` frame), so it covers its frame without
+  taking part in track sizing. Note: it now covers and scrolls with the frame
+  rather than pinning to the viewport, so with the opt-in `.vignette`/scanlines the
+  atmospheric overlay sits at the frame edges instead of holding still against the
+  screen. The default hex grid looks identical.
+
 ## 3.0.0 (2026-07-06)
 
 The semantics release: spec-conforming HTML is never punished, chrome you must

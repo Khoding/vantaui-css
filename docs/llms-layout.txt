@@ -2,7 +2,7 @@
 
 > Containers, flex composites, grids, breakpoint show/hide, the full utility-class catalogue, and HUD primitives (type roles, plates, brackets, backdrops, status dot). All free-floating helpers in this file use the `vui-` prefix. (The prose layout moved to an opt-in add-on as of v2.0, see the extensions file.)
 
-Authoritative as of v3.0.0.
+Authoritative as of v3.0.2.
 
 Prerequisites: opt in with `class="vui"` on a root element (usually `<body>`). Bare semantic HTML is styled with NO prefix; the `vui-` prefix marks free-floating layout/utility/primitive helpers (collision-safe). All VantaUI styles are zero-specificity (`:where()`) inside cascade layers, so your own unlayered classes always win. You should never use `!important`. See the hub: https://vantaui-css.khodok.com/llms.txt
 

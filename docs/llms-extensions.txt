@@ -2,7 +2,7 @@
 
 > Add-ons live outside the core bundle. You import each one separately, so core stays slim and you only ship what you use. Three ship today: VantaProse (long-form layout), VantaStats (data-viz widgets), and the dev linter (a development-only mistake-spotter). The UI add-ons require the core tokens and author into VantaUI's cascade layers at zero specificity, so they theme from your tokens and never need `!important`.
 
-Authoritative as of v3.0.0.
+Authoritative as of v3.0.2.
 
 Prerequisites: load core (`class="vui"` on a root, plus the core stylesheet). Then load the add-on you want. See the hub: https://vantaui-css.khodok.com/llms.txt
 

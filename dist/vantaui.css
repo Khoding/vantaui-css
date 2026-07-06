@@ -2799,6 +2799,7 @@
                    / 1fr;
     scroll-padding-block-start: var(--frame-header-h);
     display: grid;
+    position: relative;
   }
 
   :where(html:has(.vui > main)) {
@@ -2857,11 +2858,8 @@
     background-size: var(--grid-fine-size);
     content: "";
     pointer-events: none;
-    grid-area: main;
-    align-self: start;
-    block-size: 100svh;
-    position: sticky;
-    inset-block-start: 0;
+    position: absolute;
+    inset: 0;
   }
 
   :where(.vui:has( > main).vignette, body.vignette .vui:has( > main)):before {
@@ -2875,11 +2873,8 @@
     content: "";
     opacity: .6;
     pointer-events: none;
-    grid-area: main;
-    align-self: start;
-    block-size: 100svh;
-    position: sticky;
-    inset-block-start: 0;
+    position: absolute;
+    inset: 0;
   }
 
   @media (width >= 48rem) {
