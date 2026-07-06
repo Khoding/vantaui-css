@@ -78,6 +78,17 @@
 :where(html:has(.vui > header.tall)) {
   --frame-header-h: 76px;
 }
+/* No header at all: the top row collapses to 0, so the header height IS 0. Zero
+   the token (the header.tall override, opposite direction) or the sticky rail —
+   offset by `--frame-header-h` below — would float a phantom gap above itself,
+   and anchor jumps would over-pad. Frame rule feeds the rail (custom props
+   inherit); html rule feeds the document scroll-padding. */
+:where(.vui:has(> main):not(:has(> header))) {
+  --frame-header-h: 0px;
+}
+:where(html:has(.vui > main):not(:has(.vui > header))) {
+  --frame-header-h: 0px;
+}
 /* A frame nested INSIDE another frame (e.g. a demo box in the docs) fills its
    own slot, not the viewport. Two separate :has() in a descendant selector — no
    nesting — so this is valid. */

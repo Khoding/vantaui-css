@@ -2809,6 +2809,10 @@
     --frame-header-h: 76px;
   }
 
+  :where(.vui:has( > main):not(:has( > header))), :where(html:has(.vui > main):not(:has(.vui > header))) {
+    --frame-header-h: 0px;
+  }
+
   :where(.vui:has( > main) .vui:has( > main)) {
     min-block-size: 100%;
   }
