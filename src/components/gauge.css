@@ -1,27 +1,17 @@
 /* ============================================================
-   Radial gauge (pure CSS)
-   A 270° arc readout built from a conic-gradient ring (masked to a
-   ring, glow follows the arc). Driven entirely by --value, no SVG,
-   no JS:
-     <div class="gauge" style="--value:72">
-       <b></b><small>%</small><span>Integrity</span>
-     </div>
-   Leave <b> empty and it renders --value via a counter.
-   Fluid by default (clamps between ~6rem and ~11rem with viewport);
-   set --size for a fixed footprint. Tone with cyan · amber · red · green.
+   Radial Gauge (.vui-gauge)
+   Pure CSS 270deg arc readout driven by --value and --max.
+   Universal attribute:
+     data-tone="accent | info | warn | danger | success | muted"
+   Knobs: --size, --thickness.
    ============================================================ */
 
-:where(.vui .gauge) {
+:where(.vui .vui-gauge) {
   --value: 0;
   --max: 100;
-  /* Fluid footprint: grows with the viewport, clamped both ends. Set --size to
-     a fixed value (e.g. --size:7rem) to opt out. */
   --size: clamp(6rem, 4.8rem + 6vw, 11rem);
-  /* Ring + spacing scale WITH --size so the whole gauge resizes as a unit, not
-     just the number. Override --thickness for a thinner/heavier ring. */
   --thickness: calc(var(--size) * 0.055);
-  --_c: var(--cyan-400);
-  /* resolved sweep angle of the filled arc — used by ring + end-cap */
+  --_g-tone: var(--_tone, var(--accent));
   --_deg: calc(var(--value) / var(--max) * 270deg);
   display: inline-flex;
   position: relative;
@@ -33,16 +23,14 @@
   gap: calc(var(--size) * 0.016);
   font-family: var(--font-hud);
 }
-:where(.vui .gauge)::before {
+:where(.vui .vui-gauge)::before {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  /* Colour stops + ring mask are FEATHERED by a sub-pixel amount so the
-     curved edges anti-alias cleanly at every DPR instead of stair-stepping. */
   background: conic-gradient(
     from 225deg,
-    var(--_c) 0,
-    var(--_c) calc(var(--_deg) - 0.6deg),
+    var(--_g-tone) 0,
+    var(--_g-tone) calc(var(--_deg) - 0.6deg),
     var(--surface-inset) calc(var(--_deg) + 0.6deg),
     var(--surface-inset) 269.4deg,
     transparent 270deg
@@ -55,7 +43,7 @@
     #000 99.3%,
     transparent
   );
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--_c) 70%, transparent));
+  filter: drop-shadow(0 0 5px color-mix(in oklch, var(--_g-tone) 70%, transparent));
   mask: radial-gradient(
     farthest-side,
     transparent calc(100% - var(--thickness) - 0.7px),
@@ -65,43 +53,42 @@
   );
   transition: background var(--dur-slow) var(--ease-hud);
 }
-/* Rounded end-cap on the arc tip */
-:where(.vui .gauge)::after {
+:where(.vui .vui-gauge)::after {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% calc(var(--thickness) / 2),
-    var(--_c) 0,
-    var(--_c) calc(var(--thickness) / 2 - 0.5px),
+    var(--_g-tone) 0,
+    var(--_g-tone) calc(var(--thickness) / 2 - 0.5px),
     transparent calc(var(--thickness) / 2 + 0.2px)
   );
   transform: rotate(calc(225deg + var(--_deg)));
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--_c) 70%, transparent));
+  filter: drop-shadow(0 0 5px color-mix(in oklch, var(--_g-tone) 70%, transparent));
   transition: transform var(--dur-slow) var(--ease-hud);
   pointer-events: none;
 }
-:where(.vui .gauge) > b {
+:where(.vui .vui-gauge) > b {
   position: relative;
-  color: var(--_c);
+  color: var(--_g-tone);
   font-weight: var(--fw-bold);
   font-size: calc(var(--size) * 0.26);
   line-height: 1;
-  text-shadow: 0 0 12px color-mix(in srgb, var(--_c) 55%, transparent);
+  text-shadow: 0 0 12px color-mix(in oklch, var(--_g-tone) 55%, transparent);
 }
-:where(.vui .gauge) > b:empty {
+:where(.vui .vui-gauge) > b:empty {
   counter-reset: vui-gauge var(--value);
 }
-:where(.vui .gauge) > b:empty::after {
+:where(.vui .vui-gauge) > b:empty::after {
   content: counter(vui-gauge);
 }
-:where(.vui .gauge) small {
+:where(.vui .vui-gauge) small {
   position: relative;
   color: var(--text-muted);
   font-size: calc(var(--size) * 0.1);
 }
-:where(.vui .gauge) > span {
+:where(.vui .vui-gauge) > span {
   position: relative;
   margin-block-start: calc(var(--size) * 0.016);
   color: var(--text-muted);
@@ -109,18 +96,4 @@
   font-family: var(--font-display);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
-}
-
-/* ---- Tones ---- */
-:where(.vui .gauge.amber) {
-  --_c: var(--amber-500);
-}
-:where(.vui .gauge.red) {
-  --_c: var(--red-500);
-}
-:where(.vui .gauge.green) {
-  --_c: var(--green-500);
-}
-:where(.vui .gauge.cyan) {
-  --_c: var(--cyan-400);
 }

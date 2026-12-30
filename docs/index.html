@@ -4,75 +4,74 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VantaUI CSS: Tactical HUD design system</title>
+  <title>VantaUI CSS v4: Tactical HUD Design System</title>
   <meta name="description"
-    content="VantaUI CSS is a dark, angular, military-telemetry tactical HUD design system. It is a semantic-first CSS library that is framework-agnostic with Vue & Nuxt adapters." />
+    content="VantaUI CSS v4: dark, angular, tactical HUD design system built for dashboards, wikis, and AI-assisted authoring." />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#03070c" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+  <link rel="stylesheet" href="dist/fonts.css" />
   <link rel="stylesheet" href="dist/vantaui.min.css" />
-  <!-- Prose add-on powers the doc layout (one neutral <article> of bare
-       <section>s, each composed with .vui-prose for the measure);
-       the extension demos themselves live on extensions.html. -->
   <link rel="stylesheet" href="dist/ext/prose.min.css" />
   <link rel="stylesheet" href="playground.css" />
   <link rel="stylesheet" href="docs-chrome.css" />
 </head>
 
-<body class="vui vignette">
-  <header>
-    <button class="icon vui-until-m" data-open="doc-side" aria-label="Open navigation"><i>menu</i></button>
-    <a href="#"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span class="vui-from-s">
-        Vanta<b>UI</b>
-        CSS
-      </span></a>
+<body class="vui vui-shell" data-backdrop="vignette">
+  <header class="vui-header">
+    <button data-icon class="vui-until-m" data-open="doc-side" aria-label="Open navigation">
+      <span class="vui-icon" aria-hidden="true">menu</span>
+    </button>
+    <a class="vui-brand" href="#"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span
+        class="vui-from-s">Vanta<b>UI</b> v4</span></a>
     <nav>
       <a aria-current="page">Gallery</a>
-      <a href="compat.html">Compat</a>
+      <a href="recipes.html">Recipes</a>
       <a href="extensions.html">Extensions</a>
       <a href="builder.html">Builder</a>
     </nav>
-    <menu class="right">
-      <a class="icon" href="https://github.com/Khoding/vantaui-css" aria-label="GitHub repository" target="_blank"
-        rel="noopener"><i>code</i></a>
+    <menu>
+      <a class="vui-btn" data-icon href="https://github.com/Khoding/vantaui-css" aria-label="GitHub repository"
+        target="_blank" rel="noopener"><span class="vui-icon" aria-hidden="true">code</span></a>
     </menu>
   </header>
 
-  <aside class="drawer" id="doc-side">
+  <aside class="vui-sidebar" id="doc-side">
     <header class="vui-until-m">
-      <span><img src="assets/logo-mark.svg" alt="" width="28" height="28" />Vanta<b>UI</b> CSS</span>
-      <button class="icon" data-close aria-label="Close navigation"><i>close</i></button>
+      <span><img src="assets/logo-mark.svg" alt="" width="28" height="28" />Vanta<b>UI</b> v4</span>
+      <button data-icon data-close aria-label="Close navigation">
+        <span class="vui-icon" aria-hidden="true">close</span>
+      </button>
     </header>
     <nav id="doc-nav" aria-label="Documentation"></nav>
   </aside>
 
-  <main class="doc-main">
-    <div role="toolbar" class="floating" aria-label="Page tools">
+  <main class="vui-main doc-main">
+    <div role="toolbar" class="vui-toolbar" data-floating aria-label="Page tools">
       <input id="doc-search-input" class="doc-search" type="search" placeholder="Search docs (/)" autocomplete="off"
         spellcheck="false" role="combobox" aria-expanded="false" aria-controls="doc-search-results"
         aria-autocomplete="list" aria-label="Search documentation" />
-      <button id="geo-toggle" class="ghost small" type="button" aria-pressed="false"
-        title="Corner geometry: shape engine (click to force clip-path)"><i>deployed_code</i><span
-          class="vui-from-s">Shape</span></button>
-      <span class="max"></span>
-      <a class="badge cyan" href="https://github.com/Khoding/vantaui-css/releases">Releases</a>
+      <button id="geo-toggle" data-variant="ghost" data-size="sm" type="button" aria-pressed="false"
+        title="Corner geometry: shape engine (click to force clip-path)">
+        <span class="vui-icon" aria-hidden="true">deployed_code</span><span class="vui-from-s">Shape</span>
+      </button>
+      <span class="vui-spacer"></span>
+      <a class="vui-badge" data-tone="accent" href="https://github.com/Khoding/vantaui-css/releases">v4.0.0</a>
     </div>
     <ul id="doc-search-results" class="doc-search__results" role="listbox" aria-label="Search results" hidden></ul>
+
     <header class="doc-hero vui-chamfer">
       <div class="doc-hero__in">
-        <p class="vui-eyebrow">KHODTECH Tactical Interface</p>
+        <p class="vui-eyebrow">KHODTECH Tactical Interface · v4.0</p>
         <h1>Vanta<b>UI</b> CSS</h1>
-        <p>A dark, angular, military-telemetry <strong>tactical HUD</strong> design system, built as a semantic-first
-          CSS
-          library. Write proper HTML, get a HUD. Framework-agnostic, with first-class Vue &amp; Nuxt adapters and a
-          zero-dependency JS layer.</p>
+        <p>A dark, angular, tactical HUD design system built for <strong>dashboards, wikis, and AI-assisted
+            authoring</strong>. Explicit <code>vui-*</code> chrome, clean semantic HTML, universal
+          <code>data-*</code> variants, dynamic OKLCH theming, and an official AI Skill.</p>
         <div class="doc-hero__meta">
-          <span class="badge green dot">Zero-CLS fonts</span>
-          <span class="badge cyan">Cascade layers</span>
-          <span class="badge neutral">No build required</span>
+          <span class="vui-badge" data-tone="success" data-dot>AI-First Skill</span>
+          <span class="vui-badge" data-tone="accent">Universal data-*</span>
+          <span class="vui-badge" data-tone="muted">Zero remote @import</span>
         </div>
       </div>
     </header>
@@ -80,18 +79,19 @@
     <div id="doc-main"></div>
   </main>
 
-  <!-- Shared source panel, featuring a native edge drawer (<dialog class="right">).
-       The framework supplies the slide-in, scrim, Esc + backdrop close;
-       gallery.js fills it with the current variant's clean code. -->
-  <dialog class="right" id="doc-codepanel" aria-label="Source code">
+  <dialog class="vui-drawer" data-side="right" id="doc-codepanel" aria-label="Source code">
     <header>
       <div class="doc-codepanel__id">
         <small class="vui-eyebrow">Source</small>
         <span class="doc-codepanel__title"></span>
       </div>
       <div class="doc-codepanel__tools">
-        <button class="icon doc-codepanel__copy" type="button" aria-label="Copy code"><i>content_copy</i></button>
-        <button class="icon" type="button" data-close aria-label="Close code"><i>close</i></button>
+        <button data-icon class="doc-codepanel__copy" type="button" aria-label="Copy code">
+          <span class="vui-icon" aria-hidden="true">content_copy</span>
+        </button>
+        <button data-icon type="button" data-close aria-label="Close code">
+          <span class="vui-icon" aria-hidden="true">close</span>
+        </button>
       </div>
     </header>
     <pre class="doc-codepanel__pre"><code></code></pre>

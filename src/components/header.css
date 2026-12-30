@@ -1,38 +1,24 @@
 /* ============================================================
-   Header / app bar (semantic, zero-class)
-   A <header> becomes a tactical app bar when it carries a <nav>, when
-   it's the top bar of an app frame, or when it sits directly on a
-   .vui <body>. Compose it from bare elements, no __sub-classes:
+   Header / App Bar (.vui-header)
+   Explicit app bar chrome that works anywhere (no direct-child or
+   :has(nav) traps). Uses a container query so narrow bars collapse
+   their inline nav and search automatically.
 
-     <header>
-       <a href="/">VANTA<b>UI</b></a>          → brand (first link/heading)
-       <nav>                                    → inline primary nav
-         <a aria-current="page">Overview</a>
-         <a>Units</a>
-       </nav>
-       <menu>                                   → trailing actions cluster
-         <button><i>search</i></button>
-       </menu>
-     </header>
-
-   The header is a container query context: when the BAR itself gets
-   narrow (not just the viewport) the inline nav + search collapse and
-   a menu button (any header <button> that controls a dialog) appears.
-
-   Scope is POSITIVE (v3.0): the bar is a <header> sitting directly on
-   the .vui root (with a <nav>), the top bar of an app frame, or a
-   direct child of a .vui <body>. A header nested deeper (in a panel,
-   dialog, section...) never becomes an app bar, whatever it contains;
-   panel/overlay css own those.
+   Attributes on .vui-header:
+     data-sticky                 pins bar to viewport top
+     data-glow                   accent bottom border + glow
+     data-variant="bare | float" transparent or floating chamfered bar
+     data-size="tall"            76px bar height
+     data-align="center"         centers primary nav
    ============================================================ */
 
-:where(.vui > header:has(nav), .vui:has(> main) > header, body.vui > header) {
+:where(.vui .vui-header) {
   display: flex;
   z-index: 20;
   container: vui-header / inline-size;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-block-size: var(--frame-header-h);
   padding-inline: var(--hud-edge);
   padding-block: 0;
@@ -41,13 +27,12 @@
   color: var(--text-primary);
   font-family: var(--font-ui);
 
-  /* ---------- Brand: the first link or heading (a burger may precede it) ---------- */
-  & > :where(a:first-of-type),
-  & > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
+  /* Brand: .vui-brand or first direct link/heading */
+  & > :where(.vui-brand, a:first-of-type, :is(h1, h2, h3, h4, h5, h6):first-of-type) {
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
     margin: 0;
     color: var(--text-primary);
     font-weight: var(--fw-bold);
@@ -55,29 +40,27 @@
     font-family: var(--font-display);
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
+    text-decoration: none;
     white-space: nowrap;
   }
-  & > :where(a:first-of-type) b {
+  & > :where(.vui-brand, a:first-of-type) b {
     color: var(--accent);
     font-weight: var(--fw-bold);
   }
-  /* brand emblem (an <img>/<svg> riding in the brand link) */
-  & > :where(a:first-of-type) :where(img, svg) {
-    inline-size: 30px;
-    block-size: 30px;
+  & > :where(.vui-brand, a:first-of-type) :where(img, svg) {
+    inline-size: 28px;
+    block-size: 28px;
     color: var(--accent);
-    filter: drop-shadow(var(--glow-cyan-md));
+    filter: drop-shadow(var(--glow-accent-md));
   }
 
-  /* ---------- Inline primary nav ---------- */
+  /* Inline primary nav */
   & > :where(nav) {
     display: flex;
     flex: none;
     align-items: center;
     gap: 2px;
   }
-  /* the first nav pushes everything after it to the end of the bar —
-     brand + nav cluster left, actions right, with no spacer element. */
   & > :where(nav:first-of-type) {
     margin-inline-end: auto;
   }
@@ -85,7 +68,7 @@
     display: inline-flex;
     position: relative;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     padding-inline: 14px;
     padding-block: 9px;
     border: 0;
@@ -105,27 +88,25 @@
       background-color var(--dur-fast) var(--ease-hud);
   }
   & :where(nav a:hover, nav button:hover) {
-    background-color: color-mix(in srgb, var(--accent) 5%, transparent);
+    background-color: color-mix(in oklch, var(--accent) 6%, transparent);
     color: var(--text-secondary);
   }
-  & :where(nav a[aria-current='page'], nav a.active, nav button[aria-current='page'], nav .active) {
+  & :where(nav a[aria-current='page'], nav button[aria-current='page'], nav [data-active]) {
     color: var(--accent);
   }
-  /* glowing underline on the active link */
-  & :where(nav a[aria-current='page'], nav a.active, nav .active)::after {
+  & :where(nav a[aria-current='page'], nav button[aria-current='page'], nav [data-active])::after {
     position: absolute;
     block-size: 2px;
     inset-block-end: -1px;
     inset-inline: 10px;
     background-color: var(--accent);
-    box-shadow: var(--glow-cyan-md);
+    box-shadow: var(--glow-accent-md);
     content: '';
   }
   & :where(nav a:focus-visible, nav button:focus-visible) {
     outline: none;
     box-shadow: var(--focus-ring);
   }
-  /* count / status chip riding a nav link (a trailing <small>) */
   & :where(nav a small, nav button small) {
     padding-inline: 5px;
     padding-block: 1px;
@@ -135,18 +116,19 @@
     font-family: var(--font-mono);
   }
 
-  /* ---------- Trailing actions cluster (a <menu> or <div>) ---------- */
-  & > :where(menu) {
+  /* Trailing actions cluster */
+  & > :where(menu, .vui-header-actions) {
     display: flex;
     flex: none;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2);
     margin: 0;
+    margin-inline-start: auto;
     padding: 0;
     list-style: none;
   }
 
-  /* ---------- Inline search: a <form> holding an <i> + <input> ---------- */
+  /* Inline search box */
   & > :where(form, input[type='search']) {
     inline-size: min(22rem, 30cqi);
   }
@@ -155,15 +137,15 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 8px;
-    padding-inline: 12px;
-    padding-block: 8px;
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+    padding-block: var(--space-2);
     border: var(--border-hair) solid var(--hairline-strong);
     background-color: var(--surface-inset);
     box-shadow: var(--shadow-inset);
     clip-path: var(--clip-chamfer);
   }
-  & :where(form) i {
+  & :where(form .vui-icon) {
     color: var(--text-muted);
   }
   & :where(form input) {
@@ -183,20 +165,19 @@
       0 0 18px -4px var(--accent-glow);
   }
 
-  /* ---------- Alignment helpers ---------- */
-  & > :where(.max) {
-    flex: 1 1 auto;
-  }
-  & > :where(.right) {
-    margin-inline-start: auto;
-  }
-  & > :where(.left) {
-    margin-inline-end: auto;
+  /* Vertical divider inside header */
+  & > :where(hr) {
+    align-self: stretch;
+    inline-size: var(--border-hair);
+    block-size: auto;
+    margin-block: 14px;
+    margin-inline: 0;
+    border: 0;
+    background-color: var(--hairline);
   }
 
-  /* ---------- Menu button (burger): a header button that opens a dialog.
-     Hidden while the bar is wide; revealed when it gets narrow. ---------- */
-  & > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
+  /* Mobile menu toggle button (revealed when header container is narrow) */
+  & > :where([data-nav-toggle]) {
     display: none;
     order: -1;
   }
@@ -206,51 +187,37 @@
     & > :where(form, input[type='search']) {
       display: none;
     }
-    & > :where(button[aria-controls], button[commandfor], button[command], button[data-open]) {
+    & > :where([data-nav-toggle]) {
       display: inline-flex;
     }
   }
 }
 
-/* ---------- Shape / tone helpers ---------- */
-:where(.vui header.sticky) {
+/* ---------- Variants ---------- */
+:where(.vui .vui-header[data-sticky]) {
   position: sticky;
   inset-block-start: 0;
 }
-:where(.vui header.glow) {
+:where(.vui .vui-header[data-glow]) {
   border-block-end-color: var(--hairline-accent);
   box-shadow:
     0 1px 0 var(--accent-glow),
     0 12px 30px -22px var(--accent-glow);
 }
-:where(.vui header.bare) {
+:where(.vui .vui-header[data-variant='bare']) {
   border-block-end: 0;
   background-color: transparent;
 }
-:where(.vui header.tall) {
+:where(.vui .vui-header[data-size='tall']) {
   min-block-size: 76px;
 }
-/* centre the nav between brand and actions */
-:where(.vui header.center) > nav:first-of-type {
+:where(.vui .vui-header[data-align='center']) > :where(nav:first-of-type) {
   margin-inline: auto;
 }
-/* detached, fully chamfered bar floating over the stage */
-:where(.vui header.float) {
+:where(.vui .vui-header[data-variant='float']) {
   --bevel-md: 12px;
-  margin: var(--space-5);
+  margin: var(--space-4);
   border: var(--border-hair) solid var(--hairline);
   box-shadow: var(--shadow-raised);
   clip-path: var(--clip-chamfer);
 }
-/* a vertical hairline divider between header regions */
-:where(.vui header hr) {
-  align-self: stretch;
-  inline-size: var(--border-hair);
-  block-size: auto;
-  margin-block: 14px;
-  margin-inline: 0;
-  border: 0;
-  background-color: var(--hairline);
-}
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

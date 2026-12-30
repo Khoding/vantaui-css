@@ -19,23 +19,13 @@
    ============================================================ */
 
 :where(.vui-leaderboard) {
-  --_c: var(--cyan-400);
+  --_c: var(--_tone, var(--accent));
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-block: 0;
   padding-inline-start: 0;
   list-style: none;
-}
-
-:where(.vui-leaderboard.amber) {
-  --_c: var(--amber-500);
-}
-:where(.vui-leaderboard.green) {
-  --_c: var(--green-500);
-}
-:where(.vui-leaderboard.red) {
-  --_c: var(--red-500);
 }
 
 :where(.vui-board-row) {

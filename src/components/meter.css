@@ -1,15 +1,11 @@
 /* ============================================================
-   Meters & progress
-   Native <meter> and <progress> are restyled into telemetry bars
-   (no classes, <meter> colours itself by threshold). The .meter helper
-   is a labelled, accent-toned bar driven by a custom property: the
-   track is one element (a hard-stop gradient), the value text renders
-   from --value via a counter, so no JS is required:
-     <div class="meter" style="--value:72"><span>Power</span><b></b></div>
-   Tone with one word: cyan · amber · red · green.  Add .segmented.
+   Meters & Progress (<meter>, <progress>, .vui-meter)
+   Attributes on .vui-meter:
+     data-tone="accent | info | warn | danger | success | muted"
+     data-segmented     segmented ticks overlay
    ============================================================ */
 
-/* ---------- Native <progress> ---------- */
+/* Native <progress> */
 :where(.vui progress) {
   appearance: none;
   inline-size: 100%;
@@ -17,23 +13,21 @@
   overflow: hidden;
   border: var(--border-hair) solid var(--hairline);
   background-color: var(--surface-inset);
-  color: var(--cyan-400);
-  /* A one-sided full-height diagonal (parallelogram), not a corner bevel, so it
-     intentionally stays on clip-path — corner-shape has no equivalent. */
+  color: var(--_tone, var(--accent));
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 :where(.vui progress)::-webkit-progress-bar {
   background-color: var(--surface-inset);
 }
 :where(.vui progress)::-webkit-progress-value {
-  background-color: var(--cyan-400);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--cyan-400) 70%, transparent);
+  background-color: var(--_tone, var(--accent));
+  box-shadow: 0 0 10px color-mix(in oklch, var(--_tone, var(--accent)) 70%, transparent);
 }
 :where(.vui progress)::-moz-progress-bar {
-  background-color: var(--cyan-400);
+  background-color: var(--_tone, var(--accent));
 }
 
-/* ---------- Native <meter> (coloured by threshold) ---------- */
+/* Native <meter> */
 :where(.vui meter) {
   appearance: none;
   inline-size: 100%;
@@ -48,29 +42,29 @@
   background: var(--surface-inset);
 }
 :where(.vui meter)::-webkit-meter-optimum-value {
-  background-color: var(--green-500);
+  background-color: var(--tone-success);
 }
 :where(.vui meter)::-webkit-meter-suboptimum-value {
-  background-color: var(--amber-500);
+  background-color: var(--tone-warn);
 }
 :where(.vui meter)::-webkit-meter-even-less-good-value {
-  background-color: var(--red-500);
+  background-color: var(--tone-danger);
 }
 :where(.vui meter:-moz-meter-optimum)::-moz-meter-bar {
-  background-color: var(--green-500);
+  background-color: var(--tone-success);
 }
 :where(.vui meter:-moz-meter-sub-optimum)::-moz-meter-bar {
-  background-color: var(--amber-500);
+  background-color: var(--tone-warn);
 }
 :where(.vui meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar {
-  background-color: var(--red-500);
+  background-color: var(--tone-danger);
 }
 
-/* ---------- .meter helper (CSS-driven, accent-toned) ---------- */
-:where(.vui .meter) {
+/* Labelled .vui-meter */
+:where(.vui .vui-meter) {
   --value: 0;
   --max: 100;
-  --_c: var(--cyan-400);
+  --_m-tone: var(--_tone, var(--accent));
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -78,7 +72,6 @@
   inline-size: 100%;
   gap: 6px 8px;
 
-  /* label */
   & > :where(span, label) {
     flex: 1 1 auto;
     color: var(--text-muted);
@@ -88,14 +81,13 @@
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
   }
-  /* value readout */
   & > :where(b) {
-    color: var(--_c);
+    color: var(--_m-tone);
     font-weight: var(--fw-bold);
     font-size: var(--fs-base);
     font-family: var(--font-hud);
     letter-spacing: 0.02em;
-    text-shadow: 0 0 10px color-mix(in srgb, var(--_c) 55%, transparent);
+    text-shadow: 0 0 10px color-mix(in oklch, var(--_m-tone) 55%, transparent);
   }
   & > :where(b):empty {
     counter-reset: vui-meter var(--value);
@@ -103,7 +95,6 @@
   & > :where(b):empty::after {
     content: counter(vui-meter) '%';
   }
-  /* track + fill, baked into one hard-stop gradient on a full-width row */
   &::after {
     --_fill: clamp(0%, calc(var(--value) / var(--max) * 100%), 100%);
     content: '';
@@ -111,12 +102,11 @@
     block-size: 8px;
     border: var(--border-hair) solid var(--hairline);
     background-color: var(--surface-inset);
-    background-image: linear-gradient(90deg, var(--_c) 0 var(--_fill), transparent var(--_fill));
-    box-shadow: inset 0 0 10px -4px color-mix(in srgb, var(--_c) 80%, transparent);
+    background-image: linear-gradient(90deg, var(--_m-tone) 0 var(--_fill), transparent var(--_fill));
+    box-shadow: inset 0 0 10px -4px color-mix(in oklch, var(--_m-tone) 80%, transparent);
     clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
   }
-  /* segmented ticks overlaid on the fill */
-  &.segmented::after {
+  &[data-segmented]::after {
     background-image:
       repeating-linear-gradient(
         90deg,
@@ -125,20 +115,6 @@
         var(--bg-base) 10px,
         var(--bg-base) 12px
       ),
-      linear-gradient(90deg, var(--_c) 0 var(--_fill), transparent var(--_fill));
+      linear-gradient(90deg, var(--_m-tone) 0 var(--_fill), transparent var(--_fill));
   }
-}
-
-/* ---- Tones ---- */
-:where(.vui .meter.amber) {
-  --_c: var(--amber-500);
-}
-:where(.vui .meter.red) {
-  --_c: var(--red-500);
-}
-:where(.vui .meter.green) {
-  --_c: var(--green-500);
-}
-:where(.vui .meter.cyan) {
-  --_c: var(--cyan-400);
 }

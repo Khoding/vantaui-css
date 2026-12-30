@@ -160,7 +160,6 @@ export function tooltips(root = document) {
 
   let untrack = null;
   const GAP = 8;
-  const TONES = ['cyan', 'amber', 'green', 'red'];
   const triggerOf = node => (node && node.closest ? node.closest('[data-tip], .vui-tip') : null);
 
   const place = el => {
@@ -184,7 +183,9 @@ export function tooltips(root = document) {
     // HTML and any framework); otherwise fall back to the data-tip string.
     const content = el.matches('.vui-tip') ? el.querySelector(':scope > .vui-tip-content') : null;
     tip.classList.toggle('is-rich', !!content);
-    TONES.forEach(t => tip.classList.toggle(t, el.classList.contains(t)));
+    const tone = el.getAttribute('data-tone');
+    if (tone) tip.setAttribute('data-tone', tone);
+    else tip.removeAttribute('data-tone');
     if (content) tip.replaceChildren(...[...content.childNodes].map(n => n.cloneNode(true)));
     else tip.textContent = el.dataset.tip || '';
     place(el);
@@ -307,7 +308,8 @@ export function drawers(root = document) {
         if (typeof target.showModal === 'function') {
           target.showModal();
         } else {
-          target.classList.add('active', 'open');
+          target.setAttribute('data-open', 'true');
+          target.classList.add('is-open');
         }
       }
       return;
@@ -321,10 +323,11 @@ export function drawers(root = document) {
         e.preventDefault();
         dlg.close();
       } else {
-        const drawer = closer.closest('.drawer');
-        if (drawer) {
+        const sidebar = closer.closest('.vui-sidebar');
+        if (sidebar) {
           e.preventDefault();
-          drawer.classList.remove('active', 'open');
+          sidebar.removeAttribute('data-open');
+          sidebar.classList.remove('is-open');
         }
       }
       return;
@@ -348,23 +351,27 @@ export function drawers(root = document) {
       }
     }
 
-    // 4. Click outside non-dialog drawer closes it
-    if (!e.target.closest('.drawer')) {
-      document.querySelectorAll('.drawer.active, .drawer.open').forEach(drawer => {
-        drawer.classList.remove('active', 'open');
+    // 4. Click outside non-dialog sidebar closes it
+    if (!e.target.closest('.vui-sidebar')) {
+      document.querySelectorAll('.vui-sidebar[data-open="true"], .vui-sidebar.is-open').forEach(sb => {
+        sb.removeAttribute('data-open');
+        sb.classList.remove('is-open');
       });
     }
 
-    // 5. Drawer/Dialog link click closes the drawer
-    const link = e.target.closest('.drawer a, dialog.left nav a, dialog.right nav a');
+    // 5. Drawer/Sidebar link click closes it
+    const link = e.target.closest('.vui-sidebar a, dialog.vui-drawer nav a');
     if (link) {
       const dlg = link.closest('dialog');
       if (dlg) {
         setTimeout(() => dlg.close(), 80);
       } else {
-        const drawer = link.closest('.drawer');
-        if (drawer) {
-          setTimeout(() => drawer.classList.remove('active', 'open'), 80);
+        const sb = link.closest('.vui-sidebar');
+        if (sb) {
+          setTimeout(() => {
+            sb.removeAttribute('data-open');
+            sb.classList.remove('is-open');
+          }, 80);
         }
       }
     }
@@ -431,21 +438,18 @@ export function menus(root = document) {
   // dynamically rendered dropdowns are caught even on subsequent init() calls.
   if (hasPopover) {
     (root === document ? document : root)
-      .querySelectorAll('.vui details.dropdown')
+      .querySelectorAll('.vui details.vui-dropdown')
       .forEach(details => {
         const panel = details.querySelector(':scope > menu, :scope > nav, :scope > ul');
         const summary = details.querySelector(':scope > summary');
         if (!panel || !summary || panel.hasAttribute('popover')) return;
 
         panel.setAttribute('popover', 'auto');
-        panel.classList.add('menu');
+        panel.classList.add('vui-menu');
 
-        // Position the panel below its trigger via getBoundingClientRect.
-        // JS inline styles override any CSS positioning (including position-area),
-        // so this works reliably in all browsers with the Popover API.
         const placePanel = () =>
           placePopover(panel, summary, {
-            align: details.classList.contains('right') ? 'end' : 'start',
+            align: details.getAttribute('data-align') === 'end' ? 'end' : 'start',
           });
 
         // Drive state via Popover API; prevent <details> native toggle.
@@ -489,8 +493,8 @@ export function menus(root = document) {
     'toggle',
     e => {
       const d = e.target;
-      if (d.matches && d.matches('details.dropdown') && d.open) {
-        document.querySelectorAll('details.dropdown[open]').forEach(o => {
+      if (d.matches && d.matches('details.vui-dropdown') && d.open) {
+        document.querySelectorAll('details.vui-dropdown[open]').forEach(o => {
           if (o !== d) o.open = false;
         });
       }
@@ -499,22 +503,20 @@ export function menus(root = document) {
   );
 
   document.addEventListener('click', e => {
-    // outside click closes every open dropdown
-    if (!e.target.closest('details.dropdown')) {
-      document.querySelectorAll('details.dropdown[open]').forEach(o => (o.open = false));
+    if (!e.target.closest('details.vui-dropdown')) {
+      document.querySelectorAll('details.vui-dropdown[open]').forEach(o => (o.open = false));
       return;
     }
-    // choosing an item closes its dropdown (let the activation happen first)
-    const item = e.target.closest('details.dropdown a, details.dropdown button');
+    const item = e.target.closest('details.vui-dropdown a, details.vui-dropdown button');
     if (item && !e.target.closest('summary')) {
-      const d = item.closest('details.dropdown');
+      const d = item.closest('details.vui-dropdown');
       if (d) setTimeout(() => (d.open = false), 80);
     }
   });
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const open = document.querySelector('details.dropdown[open]');
+    const open = document.querySelector('details.vui-dropdown[open]');
     if (!open) return;
     open.open = false;
     const summary = open.querySelector(':scope > summary');
@@ -539,7 +541,7 @@ export function toolbars(root = document) {
     if (list.length) setStop(list[0]);
 
     bar.addEventListener('keydown', e => {
-      const vertical = bar.classList.contains('vertical');
+      const vertical = bar.getAttribute('data-orientation') === 'vertical';
       const fwd = vertical ? 'ArrowDown' : 'ArrowRight';
       const back = vertical ? 'ArrowUp' : 'ArrowLeft';
       const cur = items();
@@ -564,11 +566,12 @@ export function toolbars(root = document) {
 }
 
 /* ---------- Toast / snackbar ---------- */
-function ensureToaster(placement) {
-  let region = document.querySelector('.vui.toaster, .vui .toaster');
+function ensureToaster(position) {
+  let region = document.querySelector('.vui.vui-toaster, .vui .vui-toaster');
   if (!region) {
     region = document.createElement('div');
-    region.className = 'vui toaster' + (placement ? ' ' + placement : '');
+    region.className = 'vui vui-toaster';
+    if (position) region.setAttribute('data-position', position);
     region.setAttribute('aria-live', 'polite');
     region.setAttribute('aria-atomic', 'false');
     document.body.appendChild(region);
@@ -585,12 +588,13 @@ export function toast(message, options = {}) {
     duration = 4000,
     role = 'status',
     dismissible = true,
-    placement = '',
+    position = '',
   } = options;
 
-  const region = ensureToaster(placement);
+  const region = ensureToaster(position);
   const el = document.createElement('div');
-  el.className = 'toast' + (tone ? ' ' + tone : '');
+  el.className = 'vui-toast';
+  if (tone) el.setAttribute('data-tone', tone);
   el.setAttribute('role', role === 'alert' ? 'alert' : 'status');
 
   const body = document.createElement('div');
@@ -616,10 +620,11 @@ export function toast(message, options = {}) {
   if (dismissible) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'icon small';
+    btn.setAttribute('data-icon', '');
+    btn.setAttribute('data-size', 'sm');
     btn.setAttribute('aria-label', 'Dismiss');
     btn.setAttribute('data-close', '');
-    btn.innerHTML = '<i>close</i>';
+    btn.innerHTML = '<span class="vui-icon" aria-hidden="true">close</span>';
     btn.addEventListener('click', dismiss);
     el.appendChild(btn);
   }
@@ -647,9 +652,11 @@ export function carousels(root = document) {
   const scope = root === document ? document : root;
 
   const icon = glyph => {
-    const i = document.createElement('i');
-    i.textContent = glyph;
-    return i;
+    const span = document.createElement('span');
+    span.className = 'vui-icon';
+    span.setAttribute('aria-hidden', 'true');
+    span.textContent = glyph;
+    return span;
   };
   const button = (cls, label, glyph) => {
     const b = document.createElement('button');
@@ -660,7 +667,7 @@ export function carousels(root = document) {
     return b;
   };
 
-  scope.querySelectorAll('.vui .carousel, .vui.carousel').forEach(track => {
+  scope.querySelectorAll('.vui .vui-carousel, .vui.vui-carousel').forEach(track => {
     if (track.dataset.vuiCarouselReady) return;
     track.dataset.vuiCarouselReady = '1';
 
@@ -696,7 +703,7 @@ export function carousels(root = document) {
 
     let prev = null;
     let next = null;
-    if (!track.classList.contains('no-arrows')) {
+    if (!track.hasAttribute('data-no-arrows')) {
       prev = button('vui-carousel-prev', 'Previous', 'chevron_left');
       next = button('vui-carousel-next', 'Next', 'chevron_right');
       prev.addEventListener('click', () => goto(current() - 1));
@@ -705,7 +712,7 @@ export function carousels(root = document) {
     }
 
     let dots = [];
-    if (!track.classList.contains('no-dots')) {
+    if (!track.hasAttribute('data-no-dots')) {
       const group = document.createElement('div');
       group.className = 'vui-carousel-dots';
       group.setAttribute('aria-label', 'Choose slide');

@@ -1,16 +1,11 @@
 /* ============================================================
-   Semantic element defaults (scoped to .vui)
-   "Write proper HTML, get a tactical UI." Everything here is scoped
-   under the `.vui` root and authored at zero specificity via
-   :where(), so your app's own classes always win. Add class="vui"
-   to <body> (the Vue/Nuxt integration does this for you) and bare
-   semantic markup comes alive, no classes required.
-
-   Elements that already carry an explicit vui-* component class are
-   excluded, so the class layer stays in full control when you opt in.
+   Semantic Element Defaults (scoped to .vui, zero specificity)
+   Clean, surprise-free typography and content styling. Bare <i>
+   stays normal italic text (icons use .vui-icon); bare <section>
+   and <article> stay neutral flow elements.
    ============================================================ */
 
-/* ---------- Headings → display / heading roles ---------- */
+/* ---------- Headings ---------- */
 :where(.vui h1) {
   color: var(--text-primary);
   font-weight: var(--fw-bold);
@@ -56,55 +51,26 @@
   text-transform: uppercase;
 }
 
-/* ---------- Flow rhythm ----------
-   The reset zeroes heading/p/figure margins, so without this a bare
-   conforming document (main > article > section > h2/p/ul...) collapses
-   into a wall. Rhythm is SIBLING-driven on purpose: spacing only fires
-   BETWEEN two flow blocks, so a lone <p> inside a panel header, alert or
-   toast picks up nothing, and no first/last-child trims are needed
-   anywhere. vui-prose stays authoritative for long-form (its layer wins),
-   this is the everyday baseline. UA block margins on lists/quotes are
-   claimed first so the scale is token-driven, not 1em. */
+/* ---------- Flow rhythm (sibling-driven) ---------- */
 :where(.vui :is(ul, ol, dl, blockquote, pre)) {
   margin-block: 0;
 }
-/* block follows block */
 :where(
     .vui
       :is(p, ul, ol, dl, pre, table, blockquote, figure)
       + :is(p, ul, ol, dl, pre, table, blockquote, figure)
   ) {
-  margin-block-start: var(--space-5);
+  margin-block-start: var(--space-4);
 }
-/* a heading opens a new run: extra air above ... */
 :where(
     .vui
       :is(p, ul, ol, dl, pre, table, blockquote, figure, h1, h2, h3, h4, h5, h6)
       + :is(h1, h2, h3, h4, h5, h6)
   ) {
-  margin-block-start: var(--space-7);
+  margin-block-start: var(--space-6);
 }
-/* ... and hugs the content it introduces */
 :where(.vui :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, dl, pre, table, blockquote, figure)) {
-  margin-block-start: var(--space-3);
-}
-
-/* ---------- Group caption: .label ----------
-   The non-outline title. Use it wherever a group needs a caption that is
-   NOT document structure (drawer/menu groups, footer sitemap columns,
-   any labelled cluster); use a real heading when the title belongs in the
-   outline. Components (menu, drawer, footer) restyle their own slots;
-   this standalone definition makes the word work anywhere. Deliberately
-   unprefixed: it is an established component word shared across scopes,
-   not a layout utility. */
-:where(.vui .label) {
-  display: block;
-  color: var(--text-faint);
-  font-weight: var(--fw-semibold);
-  font-size: var(--fs-2xs);
-  font-family: var(--font-display);
-  letter-spacing: var(--ls-widest);
-  text-transform: uppercase;
+  margin-block-start: var(--space-2);
 }
 
 /* ---------- Body copy ---------- */
@@ -125,16 +91,11 @@
   text-underline-offset: 3px;
 }
 :where(.vui a:not([class*='vui-']):hover) {
-  color: var(--cyan-200);
+  color: var(--accent-hi);
   text-decoration: underline;
   text-decoration-color: var(--hairline-accent);
 }
-
-/* Heading anchor wrappers — MDC-based renderers (Nuxt Content) wrap the
-   heading text in an in-page anchor: <h2 id><a href="#id">Title</a></h2>.
-   Keep the heading's own colour so the title doesn't pick up the link accent.
-   Authored after the link rules so it wins on source order (both are zero
-   specificity within the same layer); the hover underline still hints the anchor. */
+/* Heading anchor wrappers (e.g. Nuxt Content / Markdown) */
 :where(.vui :is(h1, h2, h3, h4, h5, h6) a:not([class*='vui-'])),
 :where(.vui :is(h1, h2, h3, h4, h5, h6) a:not([class*='vui-']):hover) {
   color: inherit;
@@ -151,18 +112,18 @@
   padding-block: 0.1em;
   border: var(--border-hair) solid var(--hairline);
   background-color: var(--surface-inset);
-  color: var(--cyan-200);
+  color: var(--accent-hi);
 }
 :where(.vui kbd) {
   padding-inline: 0.45em;
   padding-block: 0.15em;
   border: var(--border-hair) solid var(--hairline-strong);
   background-color: var(--surface-panel);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 -2px 0 oklch(0% 0 0 / 0.5);
   color: var(--text-primary);
 }
 :where(.vui pre) {
-  padding: var(--space-5);
+  padding: var(--space-4);
   overflow-x: auto;
   border: var(--border-hair) solid var(--hairline);
   background-color: var(--surface-inset);
@@ -170,9 +131,6 @@
   line-height: var(--lh-mono);
   clip-path: var(--clip-chamfer);
 }
-/* Where supported, the box is bevelled instead of clipped (the code still
-   self-scrolls with overflow-x:auto but is no longer painted into the chamfer).
-   That enhancement lives with the base primitives in primitives.css. */
 :where(.vui pre code) {
   padding: 0;
   border: 0;
@@ -183,14 +141,14 @@
 /* ---------- Inline highlight ---------- */
 :where(.vui mark) {
   padding-inline: 0.25em;
-  background-color: color-mix(in srgb, var(--accent) 20%, transparent);
-  color: var(--cyan-50);
+  background-color: color-mix(in oklch, var(--accent) 20%, transparent);
+  color: var(--text-primary);
 }
 
 /* ---------- Rules / quotes ---------- */
 :where(.vui hr) {
   block-size: 1px;
-  margin-block: var(--space-6);
+  margin-block: var(--space-5);
   border: 0;
   background-image: linear-gradient(
     90deg,
@@ -202,23 +160,18 @@
 }
 :where(.vui blockquote) {
   margin-inline: 0;
-  padding-inline-start: var(--space-5);
+  padding-inline-start: var(--space-4);
   border-inline-start: var(--border-bold) solid var(--accent);
   color: var(--text-secondary);
   font-style: normal;
 }
 
-/* ---------- Lists ----------
-   The custom ul marker hangs in the gutter via absolute positioning instead
-   of an in-flow inline ::before. That keeps it on the item's first line even
-   when the item's content is block-level — which happens constantly with
-   Markdown/Nuxt Content: "loose" lists wrap each <li> in a <p>, and authors
-   drop a flex/grid helper (e.g. .vui-flex) straight into an <li>. */
+/* ---------- Lists ---------- */
 :where(.vui ul, .vui ol) {
-  padding-inline-start: var(--space-6);
+  padding-inline-start: var(--space-5);
 }
 :where(.vui ul) {
-  padding-inline-start: var(--space-5);
+  padding-inline-start: var(--space-4);
   list-style: none;
 }
 :where(.vui ul > li) {
@@ -227,52 +180,9 @@
 :where(.vui ul > li)::before {
   content: '›';
   position: absolute;
-  inset-inline-start: calc(-1 * var(--space-4));
+  inset-inline-start: calc(-1 * var(--space-3));
   color: var(--accent);
 }
-
-/* Markdown "loose" lists wrap each item's content in paragraphs; the reset
-   already zeroes <p> margins, so restore the rhythm between multiple
-   paragraphs inside a single <li>. */
 :where(.vui li > p + p) {
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-3);
 }
-
-/* ---------- Icons: <i> is the icon element ----------
-   Inside .vui, a bare <i> renders from the Material Symbols ligature font, so
-   <i>home</i> draws the home glyph (the BeerCSS convention). Use <em> for
-   italic emphasis. The rule is scoped to a CLASSLESS <i> (plus the .fill
-   modifier), so an icon-font glyph like <i class="ti ti-x"> keeps its own font. */
-:where(.vui i:not([class]), .vui i.fill) {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  font-weight: var(--fw-regular);
-  font-size: 1.25em;
-  font-style: normal;
-  font-family: var(--font-icon);
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  vertical-align: middle;
-  font-variation-settings:
-    'FILL' var(--vui-icon-fill, 0),
-    'wght' 400,
-    'GRAD' 0,
-    'opsz' 24;
-  -webkit-font-feature-settings: 'liga';
-  font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
-}
-/* filled-glyph variant */
-:where(.vui i.fill) {
-  --vui-icon-fill: 1;
-}
-
-/* (No ::selection rule here: pseudo-elements never match inside :where()/:is(),
-   so a `.vui`-scoped variant is dead code. The global rule in reset.css already
-   paints selection with the same cyan values.) */

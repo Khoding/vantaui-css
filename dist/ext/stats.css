@@ -3,10 +3,10 @@
 
 @layer vui.ext {
   :where(.vui-stat-card) {
-    --_c: var(--cyan-400);
-    gap: var(--space-3);
-    padding-block: var(--space-5);
-    padding-inline: var(--space-5);
+    --_c: var(--_tone, var(--accent));
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    padding-inline: var(--space-4);
     border: var(--border-hair) solid var(--hairline);
     background-color: var(--surface-panel);
     box-shadow: var(--shadow-panel);
@@ -14,18 +14,6 @@
     clip-path: var(--clip-chamfer);
     flex-direction: column;
     display: flex;
-  }
-
-  :where(.vui-stat-card.amber) {
-    --_c: var(--amber-500);
-  }
-
-  :where(.vui-stat-card.green) {
-    --_c: var(--green-500);
-  }
-
-  :where(.vui-stat-card.red) {
-    --_c: var(--red-500);
   }
 
   :where(.vui-stat-label, .vui-stat-card > small:has( ~ :is(strong, data))) {
@@ -73,25 +61,13 @@
   }
 
   :where(.vui-bars) {
-    --_c: var(--cyan-400);
+    --_c: var(--_tone, var(--accent));
     --vui-bars-height: 200px;
     inline-size: 100%;
     block-size: var(--vui-bars-height);
     align-items: flex-end;
     gap: clamp(2px, .5vw, 8px);
     display: flex;
-  }
-
-  :where(.vui-bars.amber) {
-    --_c: var(--amber-500);
-  }
-
-  :where(.vui-bars.green) {
-    --_c: var(--green-500);
-  }
-
-  :where(.vui-bars.red) {
-    --_c: var(--red-500);
   }
 
   :where(.vui-bar) {
@@ -149,25 +125,13 @@
   }
 
   :where(.vui-leaderboard) {
-    --_c: var(--cyan-400);
-    gap: var(--space-4);
+    --_c: var(--_tone, var(--accent));
+    gap: var(--space-3);
     flex-direction: column;
     margin-block: 0;
     padding-inline-start: 0;
     list-style: none;
     display: flex;
-  }
-
-  :where(.vui-leaderboard.amber) {
-    --_c: var(--amber-500);
-  }
-
-  :where(.vui-leaderboard.green) {
-    --_c: var(--green-500);
-  }
-
-  :where(.vui-leaderboard.red) {
-    --_c: var(--red-500);
   }
 
   :where(.vui-board-row) {
@@ -234,7 +198,7 @@
   }
 
   :where(.vui-heatmap) {
-    --_c: var(--cyan-400);
+    --_c: var(--_tone, var(--accent));
     --vui-cell: 13px;
     --vui-cell-gap: 3px;
     grid-template-rows: repeat(7, var(--vui-cell));
@@ -243,18 +207,6 @@
     gap: var(--vui-cell-gap);
     inline-size: max-content;
     display: grid;
-  }
-
-  :where(.vui-heatmap.amber) {
-    --_c: var(--amber-500);
-  }
-
-  :where(.vui-heatmap.green) {
-    --_c: var(--green-500);
-  }
-
-  :where(.vui-heatmap.red) {
-    --_c: var(--red-500);
   }
 
   :where(.vui-heatmap > *) {
@@ -293,22 +245,10 @@
   }
 
   :where(.vui-sparkline) {
-    --_c: var(--cyan-400);
+    --_c: var(--_tone, var(--accent));
     block-size: 100%;
     inline-size: 100%;
     overflow: visible;
-  }
-
-  :where(.vui-sparkline.amber) {
-    --_c: var(--amber-500);
-  }
-
-  :where(.vui-sparkline.green) {
-    --_c: var(--green-500);
-  }
-
-  :where(.vui-sparkline.red) {
-    --_c: var(--red-500);
   }
 
   :where(.vui-spark-line) {
@@ -421,22 +361,10 @@
   }
 
   :where(.vui-legend > *) {
-    --_c: var(--cyan-400);
+    --_c: var(--_tone, var(--accent));
     align-items: center;
     gap: var(--space-2);
     display: inline-flex;
-  }
-
-  :where(.vui-legend > .amber) {
-    --_c: var(--amber-500);
-  }
-
-  :where(.vui-legend > .green) {
-    --_c: var(--green-500);
-  }
-
-  :where(.vui-legend > .red) {
-    --_c: var(--red-500);
   }
 
   :where(.vui-legend > *):before {

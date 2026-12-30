@@ -1,49 +1,42 @@
 /* ============================================================
-   Badges / status tags
-   A .badge is a status chip (on a <span>, <a>, <mark>…). Tone with one
-   word: cyan · amber · red · green · neutral. Add .solid to fill, .dot
-   for a leading live dot. A leading <i>/<svg> sits inline (spaced
-   automatically). A label too long for its row truncates on an ellipsis.
+   Badges (.vui-badge)
+   Status chip with universal attributes:
+     data-tone="accent | info | warn | danger | success | muted"
+     data-variant="outline | solid"
+     data-size="sm | md | lg"
+     data-dot           leading glowing status dot
    ============================================================ */
 
-:where(.vui .badge) {
-  --_c: var(--cyan-400);
+:where(.vui .vui-badge) {
+  --_b-tone: var(--_tone, var(--accent));
+  --_b-on: var(--_tone-on, var(--text-invert));
   --bevel-sm: 4px;
-  /* inline-block, NOT inline-flex: text-overflow only ellipsizes a block
-     container's own text run. In a flex badge the text becomes an anonymous
-     flex item and a long label hard-clips mid-glyph with no ellipsis. */
   display: inline-block;
   vertical-align: middle;
-  /* A badge stays a single-line chip, but a long unbroken token (a person's
-     name, an id) must never blow past its row: it can shrink to nothing
-     (min-inline-size: 0) and is capped to its container, with the label
-     truncating on an ellipsis. Without this the overflow is painted away by the
-     notch clip-path yet still drags a phantom scrollbar across the whole stage. */
   min-inline-size: 0;
   max-inline-size: 100%;
   padding-inline: 9px;
   padding-block: 4px;
-  border: var(--border-hair) solid currentColor;
-  background-color: color-mix(in srgb, currentColor 12%, transparent);
-  color: var(--_c);
+  border: var(--border-hair) solid var(--_b-tone);
+  background-color: color-mix(in oklch, var(--_b-tone) 12%, transparent);
+  color: var(--_b-tone);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
   line-height: 1;
   font-family: var(--font-display);
   letter-spacing: var(--ls-wider);
   text-transform: uppercase;
+  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   clip-path: var(--clip-notch);
 }
-/* a leading <i>/<svg> sits inline (icons already vertical-align: middle) */
-:where(.vui .badge) > :where(i, svg) {
-  margin-inline-end: 6px;
+:where(.vui .vui-badge) > :where(.vui-icon, svg) {
+  margin-inline-end: 5px;
+  font-size: 1.1em;
 }
-
-/* leading live dot */
-:where(.vui .badge.dot)::before {
+:where(.vui .vui-badge[data-dot])::before {
   display: inline-block;
   vertical-align: 0.06em;
   inline-size: 6px;
@@ -54,19 +47,18 @@
   box-shadow: 0 0 6px currentColor;
   content: '';
 }
-
-/* solid fill */
-:where(.vui .badge.solid) {
-  background-color: var(--_c);
-  border-color: var(--_c);
-  color: var(--ink-900);
+:where(.vui .vui-badge[data-variant='solid']) {
+  background-color: var(--_b-tone);
+  border-color: var(--_b-tone);
+  color: var(--_b-on);
 }
-
-/* ---- Tones ---- */
-:where(.vui .badge.cyan)    { --_c: var(--cyan-400); }
-:where(.vui .badge.amber)   { --_c: var(--amber-500); }
-:where(.vui .badge.red)     { --_c: var(--red-500); }
-:where(.vui .badge.green)   { --_c: var(--green-500); }
-:where(.vui .badge.neutral) { --_c: var(--slate-400); }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */
+:where(.vui .vui-badge[data-size='sm']) {
+  padding-inline: 6px;
+  padding-block: 3px;
+  font-size: 0.625rem;
+}
+:where(.vui .vui-badge[data-size='lg']) {
+  padding-inline: 12px;
+  padding-block: 6px;
+  font-size: var(--fs-xs);
+}

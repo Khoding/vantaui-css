@@ -1,44 +1,23 @@
 /* ============================================================
-   App frame (semantic, zero-class)
-   "Write the landmarks, get the layout." Any .vui element that
-   directly holds a <main> becomes a tactical app frame. The frame
-   places its landmarks by element, no wrapper classes:
+   App Shell (.vui-shell)
+   Explicit, nesting-safe application frame. Works at any DOM depth
+   (including inside Vue <div id="app"> or Nuxt <div id="__nuxt">).
 
-     <body class="vui">
-       <header> … </header>          → top bar
-       <nav class="left"> … </nav>   → side rail (a bare <aside> works too)
-       <main> … </main>              → the scrolling stage
-       <footer> … </footer>          → bottom bar (or <nav class="bottom">)
-     </body>
+   Structure:
+     <div class="vui vui-shell">
+       <header class="vui-header">...</header>         -> top bar
+       <aside class="vui-sidebar">...</aside>          -> left sidebar (or .vui-rail)
+       <main class="vui-main">...</main>               -> scrolling stage
+       <aside class="vui-aside">...</aside>            -> optional right rail/inspector
+       <footer class="vui-footer">...</footer>         -> bottom bar (or .vui-bottombar)
+     </div>
 
-   Mobile-first: everything stacks; a side rail drops to a bottom
-   command bar. From the `m` breakpoint up the rail becomes a vertical
-   column beside a scrolling stage. The frame fills its container, and
-   the viewport when it sits on <body>.
-
-   What the rail / bar LOOKS like lives in navigation.css; this file
-   only decides WHERE each landmark goes.
+   Attributes on .vui-shell:
+     data-layout="inset"              full-height sidebar beside header (from m up)
+     data-backdrop="grid | vignette | none"  stage backdrop (default: grid)
    ============================================================ */
 
-/* ---------- The frame ---------- */
-/* The document scrolls — not an inner box. The frame is a grid that is AT LEAST
-   the visible viewport tall (`min-block-size: 100svh`, so a short page still
-   fills the screen and the footer sits at the bottom) but is free to GROW past
-   it with content. The page then scrolls the way the platform expects: native
-   scroll restoration on back/forward, working `:target`/anchor jumps and
-   find-in-page, and a mobile toolbar that retracts to give back screen. The
-   chrome stays put because each landmark is `position: sticky` (header/footer
-   below, side rail under the media query), not because the whole shell is frozen.
-
-   `100svh` (the small, toolbar-shown viewport) is the right floor: it is the
-   height guaranteed to be on screen, so the initial fold is filled without the
-   shell ever being TALLER than the visible area at load. It needs no height on
-   any ancestor, so the frame fills its space whether it sits on <body> or is
-   mounted into <div id="app"> / Nuxt's root. A boxed frame (a docs demo, or any
-   frame given an explicit height + `overflow:auto`) becomes its own scroll
-   container, and the same sticky chrome sticks to that box instead — set
-   `min-block-size: 0` inline there so the explicit height wins. */
-:where(.vui:has(> main)) {
+:where(.vui .vui-shell, .vui.vui-shell) {
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: 1fr;
@@ -46,129 +25,58 @@
     'top'
     'main'
     'foot';
-  /* containing block for the absolutely-positioned stage backdrop (below) */
   position: relative;
   min-block-size: 100svh;
-  scroll-padding-block-start: var(--frame-header-h); /* anchor jumps clear the sticky header */
-  /* No `overflow-x: hidden` here. The frame doesn't need to clip the inline axis:
-     overflow is contained at the source — `min-inline-size: 0` on <main> (below)
-     confines a wide child to the stage, clipped house-shapes (panels, chamfer
-     utilities) keep their own inline overflow with `overflow-x: clip`, and text
-     wraps / tables + carousels self-scroll. A clip here would only hide genuine
-     misuse (and the bug from the dev) — see the <main> note and the project's
-     fail-visible philosophy. */
+  scroll-padding-block-start: var(--frame-header-h);
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-ui);
 }
-/* The document root is the scroll container whenever the frame is the page
-   (on <body> OR mounted in a wrapper like #app / a Nuxt layout div), so the
-   anchor-jump padding has to live there too. `:has(.vui > main)` matches a
-   frame anywhere in the document without nesting :has() inside :has() (which
-   the spec forbids). */
-:where(html:has(.vui > main)) {
+
+:where(html:has(.vui-shell)) {
   scroll-padding-block-start: var(--frame-header-h);
 }
-/* A tall header bumps the sticky offsets so the rail/anchors clear it. The html
-   rule mirrors the frame one onto the document root (the scroller for a page
-   frame) so anchor jumps clear a tall header too — it overrides the :root token
-   default because appshell is in a LATER cascade layer than tokens, not on
-   specificity. */
-:where(.vui:has(> main):has(> header.tall)) {
+:where(.vui-shell:has(> .vui-header[data-size='tall'])),
+:where(html:has(.vui-shell > .vui-header[data-size='tall'])) {
   --frame-header-h: 76px;
 }
-:where(html:has(.vui > header.tall)) {
-  --frame-header-h: 76px;
-}
-/* No header at all: the top row collapses to 0, so the header height IS 0. Zero
-   the token (the header.tall override, opposite direction) or the sticky rail —
-   offset by `--frame-header-h` below — would float a phantom gap above itself,
-   and anchor jumps would over-pad. Frame rule feeds the rail (custom props
-   inherit); html rule feeds the document scroll-padding. */
-:where(.vui:has(> main):not(:has(> header))) {
+:where(.vui-shell:not(:has(> .vui-header))),
+:where(html:has(.vui-shell):not(:has(.vui-shell > .vui-header))) {
   --frame-header-h: 0px;
 }
-:where(html:has(.vui > main):not(:has(.vui > header))) {
-  --frame-header-h: 0px;
-}
-/* A frame nested INSIDE another frame (e.g. a demo box in the docs) fills its
-   own slot, not the viewport. Two separate :has() in a descendant selector — no
-   nesting — so this is valid. */
-:where(.vui:has(> main) .vui:has(> main)) {
+
+/* Nested shell (e.g. demo box) fills its container instead of the viewport */
+:where(.vui-shell .vui-shell) {
   min-block-size: 100%;
 }
 
-/* ---------- Landmark → slot (mobile / default) ---------- */
-:where(.vui:has(> main)) > header {
+/* ---------- Landmark slots (mobile default) ---------- */
+:where(.vui-shell > .vui-header) {
   position: sticky;
-  z-index: 3;
+  z-index: 20;
   inset-block-start: 0;
   grid-area: top;
 }
-/* The stage flows in the document; it is NOT a scroll container any more (the
-   page scrolls). `min-inline-size: 0` is still the load-bearing line: as a grid
-   item, <main> defaults to `min-width: auto` and would refuse to shrink below the
-   min-content width of its widest child (a long unbroken string, a nowrap table),
-   letting that child balloon the `1fr` column and drag a horizontal scrollbar onto
-   the WHOLE shell. Zeroing it confines a wide child to the stage column.
 
-   We deliberately DON'T clip the inline axis. With self-containing content (text
-   wraps, <pre>/tables/carousels self-scroll) the stage never overflows in
-   practice. If a consumer misuses something and a child still overflows, it
-   shows as a page-level scroll — VISIBLE (a scrollbar the dev will notice) and
-   REACHABLE (the end user isn't locked out) — the graceful failure we want, not
-   the silent loss a destructive `overflow: clip` would cause. */
-:where(.vui:has(> main)) > main {
+:where(.vui-shell > .vui-main) {
   position: relative;
-  /* z-index lifts <main> and its content above the stage backdrop (the frame's
-     ::before/::after pseudo-elements, further down). */
   z-index: 1;
   grid-area: main;
   min-inline-size: 0;
   padding: var(--hud-edge);
 }
-/* footer, an explicit bottom bar, AND a side rail all live along the bottom
-   on phones. A lone one fills `foot`; a footer PLUS a command bar are split
-   into two rows by the rule below so they never overlap.
-   Excluded: any side drawer, which stays off-canvas.
-   NB: these landmark→slot selectors must use :where() (not :is()) for the
-   child list. :is() would inherit the specificity of its most specific arg
-   (here nav.left:not(.drawer) → (0,2,1)), which would then outweigh the
-   desktop `grid-area: rail` rule below and trap every side rail in `foot`. */
-:where(.vui:has(> main))
-  > :where(footer, nav.bottom, nav.left:not(.drawer), nav.right:not(.drawer), aside:not(.drawer)) {
+
+/* Footer, bottom bar, and side rail sit at the bottom on phones.
+   .vui-sidebar / .vui-drawer stay off-canvas on mobile. */
+:where(.vui-shell > :where(.vui-footer, .vui-bottombar, .vui-rail)) {
   position: sticky;
-  z-index: 3;
+  z-index: 20;
   inset-block-end: 0;
   grid-area: foot;
 }
-/* …but a <footer> and a bottom command bar (a side rail dropped to the floor,
-   or a <nav class="bottom">) would then land in the SAME `foot` cell and
-   overlap — one bar painting over the other. When BOTH are present, open a
-   dedicated `status` row ABOVE the command bar and move the FOOTER up into it,
-   leaving the command bar in `foot`.
 
-   Why the footer moves and not the command bar: `foot` is the one bottom row
-   that EVERY template (mobile and desktop) defines, whereas `status` only
-   exists while this rule matches. A grid item assigned to a named area that
-   isn't currently defined is auto-placed into an IMPLICIT track past the last
-     explicit row — i.e. below the 100svh frame, off-screen. Browsers re-run
-   `:has()` style invalidation a tick late after DOM swaps (e.g. a router
-   changing <main>), so for a beat the area can be assigned before its row is
-   declared. Keeping the command bar (the primary nav) in the always-defined
-   `foot` row means that transient beat can only ever drop the secondary
-   footer, never the nav. Both the row and the footer's placement are gated by
-   the SAME selector so they resolve together.
-   The `m`-up rules below restore a side rail to a vertical column, return the
-   footer to `foot`, and reset the row track, so this only bites on phones. */
-:where(
-  .vui:has(> main):has(> footer):has(
-      > nav.left:not(.drawer),
-      > nav.right:not(.drawer),
-      > nav.bottom,
-      > aside:not(.drawer)
-    )
-) {
+/* Footer + bottom command bar / rail present at once on phones */
+:where(.vui-shell:has(> .vui-footer):has(> .vui-rail, > .vui-bottombar)) {
   grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
     'top'
@@ -176,38 +84,12 @@
     'status'
     'foot';
 }
-/* `> :where(footer)`, not a bare `> footer`: the bare type selector would carry
-   (0,0,1) specificity and outrank the zero-specificity desktop rule below that
-   returns the footer to `foot` — trapping the footer in `status` even from `m`
-   up, where that row doesn't exist, so it auto-places into an implicit track off
-   to the side. Wrapping it in :where() keeps this at (0,0,0) like every other
-   landmark→slot rule, so plain source order resolves the tie: status wins on
-   phones (this rule is later), foot wins from `m` up (that rule is later still). */
-:where(
-    .vui:has(> main):has(> footer):has(
-        > nav.left:not(.drawer),
-        > nav.right:not(.drawer),
-        > nav.bottom,
-        > aside:not(.drawer)
-      )
-  )
-  > :where(footer) {
+:where(.vui-shell:has(> .vui-footer):has(> .vui-rail, > .vui-bottombar) > .vui-footer) {
   grid-area: status;
 }
 
-/* ---------- Stage backdrop ----------
-   The texture rides on the FRAME's pseudo-elements, absolutely positioned to fill
-   the frame (`inset: 0`, the frame is `position: relative`). Absolute, NOT a sticky
-   grid item: a sticky `block-size: 100svh` pseudo-element is IN FLOW, so on a page
-   whose content is shorter than the viewport it inflates the `1fr` main row to a
-   whole screen and the frame ends up header+footer taller than the viewport (a dead
-   scrollbar on a page that should fit). Taking it out of flow removes that entirely
-   and it still covers its frame (and only its frame, so a boxed demo's backdrop
-   stays inside the box). The hex grid is on by default; the atmospheric overlay
-   (vignette + scanlines) is opt-in via `.vignette` on the frame (or on <body>), and
-   off by default since a dark vignette + scanlines over scrolling text hurts
-   readability. <main> is transparent and sits above the backdrop. */
-:where(.vui:has(> main))::before {
+/* ---------- Stage backdrop (default: subtle grid) ---------- */
+:where(.vui-shell:not([data-backdrop='none']))::before {
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -216,11 +98,11 @@
   content: '';
   pointer-events: none;
 }
-:where(.vui:has(> main).vignette, body.vignette .vui:has(> main))::before {
+:where(.vui-shell[data-backdrop='vignette'])::before {
   background-image: var(--vignette), var(--grid-fine);
   background-size: cover, var(--grid-fine-size);
 }
-:where(.vui:has(> main).vignette, body.vignette .vui:has(> main))::after {
+:where(.vui-shell[data-backdrop='vignette'])::after {
   position: absolute;
   z-index: 0;
   inset: 0;
@@ -229,74 +111,54 @@
   opacity: 0.6;
   pointer-events: none;
 }
-/* ---------- Tablet and up: side rail becomes a vertical column ----------
-   By default a <header> spans the FULL width across the top, with the rail(s)
-   sitting below it (the classic top-bar + sidebar shape). Add `header.inset`
-   to flip it: the rail rises the full height and the header is confined beside
-   it. On phones everything just stacks, so this only applies from `m` up. */
+
+/* ---------- Tablet and up (m = 48rem / 768px) ---------- */
 @media (min-width: 48rem) {
-  :where(.vui:has(> main)) {
+  :where(.vui-shell) {
     --rail-left-width: auto;
     --rail-right-width: auto;
-    /* Collapse the mobile-only `bar` row (footer + bottom command bar stack):
-       from `m` up a side rail becomes a column and a <nav class="bottom">
-       returns to `foot`, so three rows is always correct here. */
     grid-template-rows: auto 1fr auto;
-  }
-  /* Set column widths to drawer width if it's a drawer sidebar */
-  :where(.vui:has(> main):has(> nav.left.drawer, > aside.drawer:not(.right))) {
-    --rail-left-width: var(--drawer-width, 16.5rem);
-  }
-  :where(.vui:has(> main):has(> nav.right.drawer, > aside.drawer.right)) {
-    --rail-right-width: var(--drawer-width, 16.5rem);
   }
 
-  /* Left rail / drawer (a <nav class="left"> or a bare <aside>) */
-  :where(.vui:has(> main):has(> nav.left, > aside:not(.right))) {
-    grid-template-rows: auto 1fr auto;
+  :where(.vui-shell:has(> .vui-sidebar:not([data-side='right']))) {
+    --rail-left-width: var(--sidebar-width, 16.5rem);
+  }
+  :where(.vui-shell:has(> .vui-sidebar[data-side='right'], > .vui-aside)) {
+    --rail-right-width: var(--aside-width, 16.5rem);
+  }
+
+  /* Left rail / sidebar */
+  :where(.vui-shell:has(> .vui-rail:not([data-side='right']), > .vui-sidebar:not([data-side='right']))) {
     grid-template-columns: var(--rail-left-width) 1fr;
     grid-template-areas:
       'top  top'
       'rail main'
       'rail foot';
   }
-  :where(.vui:has(> main)) > :where(nav.left, aside:not(.right)) {
+  :where(.vui-shell > :where(.vui-rail:not([data-side='right']), .vui-sidebar:not([data-side='right']))) {
     grid-area: rail;
   }
 
-  /* Right rail / drawer (<aside class="right"> / <nav class="right">) */
-  :where(.vui:has(> main):has(> aside.right, > nav.right)) {
+  /* Right rail / sidebar / aside */
+  :where(.vui-shell:has(> .vui-rail[data-side='right'], > .vui-sidebar[data-side='right'], > .vui-aside)) {
     grid-template-columns: 1fr var(--rail-right-width);
     grid-template-areas:
       'top  top'
       'main railend'
       'foot railend';
   }
-  :where(.vui:has(> main)) > :where(aside.right, nav.right) {
+  :where(.vui-shell > :where(.vui-rail[data-side='right'], .vui-sidebar[data-side='right'], .vui-aside)) {
     grid-area: railend;
   }
 
-  /* The rail sticks beside the scrolling content. It sits BELOW the banner
-     header (offset by its height) and is exactly one screen tall, so its
-     background fills the column to the bottom of the viewport while it stays
-     pinned; a long nav list scrolls inside it. `align-self: start` stops the
-     grid stretching it to the full CONTENT height (which would defeat sticky
-     and leave the background only as tall as the links).
-     header.inset (full-height rail, header beside it) resets the offset below. */
-  :where(.vui:has(> main)) > :where(nav.left, nav.right, aside) {
-    position: sticky;
-    inset-block-start: var(--frame-header-h);
-    align-self: start;
-    block-size: calc(100svh - var(--frame-header-h));
-    overflow-y: auto;
-  }
-  :where(.vui:has(> main):has(> header.inset)) > :where(nav.left, nav.right, aside) {
-    inset-block-start: 0;
-    block-size: 100svh;
-  }
-
-  /* Both rails / drawers at once */
-  :where(.vui:has(> main):has(> nav.left, > aside:not(.right)):has(> aside.right)) {
+  /* Both left and right columns */
+  :where(
+    .vui-shell:has(> .vui-rail:not([data-side='right']), > .vui-sidebar:not([data-side='right'])):has(
+        > .vui-rail[data-side='right'],
+        > .vui-sidebar[data-side='right'],
+        > .vui-aside
+      )
+  ) {
     grid-template-columns: var(--rail-left-width) 1fr var(--rail-right-width);
     grid-template-areas:
       'top  top  top'
@@ -304,64 +166,57 @@
       'rail foot railend';
   }
 
-  /* ---------- header.inset: full-height rail(s), header confined beside them.
-     Opts out of the default banner header. Placed after the default area rules
-     so it overrides them (both are :where(), i.e. zero specificity). ---------- */
-  :where(.vui:has(> main):has(> header.inset):has(> nav.left, > aside:not(.right))) {
+  /* Sticky sidebars & rails */
+  :where(.vui-shell > :where(.vui-rail, .vui-sidebar, .vui-aside)) {
+    position: sticky;
+    inset-block-start: var(--frame-header-h);
+    align-self: start;
+    block-size: calc(100svh - var(--frame-header-h));
+    overflow-y: auto;
+  }
+
+  /* Inset layout: full-height sidebar beside header */
+  :where(.vui-shell[data-layout='inset'] > :where(.vui-rail, .vui-sidebar, .vui-aside)) {
+    inset-block-start: 0;
+    block-size: 100svh;
+  }
+  :where(.vui-shell[data-layout='inset']:has(> .vui-rail:not([data-side='right']), > .vui-sidebar:not([data-side='right']))) {
     grid-template-areas:
       'rail top'
       'rail main'
       'rail foot';
   }
-  :where(.vui:has(> main):has(> header.inset):has(> aside.right, > nav.right)) {
+  :where(.vui-shell[data-layout='inset']:has(> .vui-rail[data-side='right'], > .vui-sidebar[data-side='right'], > .vui-aside)) {
     grid-template-areas:
       'top railend'
       'main railend'
       'foot railend';
   }
-  :where(.vui:has(> main):has(> header.inset):has(> nav.left, > aside:not(.right)):has(> aside.right)) {
+  :where(
+    .vui-shell[data-layout='inset']:has(> .vui-rail:not([data-side='right']), > .vui-sidebar:not([data-side='right'])):has(
+        > .vui-rail[data-side='right'],
+        > .vui-sidebar[data-side='right'],
+        > .vui-aside
+      )
+  ) {
     grid-template-areas:
       'rail top railend'
       'rail main railend'
       'rail foot railend';
   }
 
-  /* footer / bottom-nav return to the bottom row beside the rail(s) */
-  :where(.vui:has(> main)) > :where(footer, nav.bottom) {
+  /* Footer / bottombar return to bottom row */
+  :where(.vui-shell > :where(.vui-footer, .vui-bottombar)) {
     grid-area: foot;
   }
 }
 
-/* ---------- Bleed overrides for the stage padding ----------
-   The stage (<main>) adds `--hud-edge` padding on every side. `.vui-prose` and
-   the `bleed-full` helpers self-center INTERNALLY (prose via its grid tracks;
-   bleed-full fills its container), so cancelling that padding with a negative
-   margin is harmless and gives them true edge-to-edge.
-
-   `.vui-container` is intentionally NOT bled here. It is a centered, capped,
-   gutter-owning WRAPPER (you nest panels/sections inside it — you do NOT put it
-   on a `.vui-panel` itself), and bleeding it to the frame edges leaves it with no
-   outer gutter at all — the box kisses the edges.
-   Keeping the stage's `--hud-edge` as its outer margin means it always reads as
-   inset: centered and capped on a wide stage, a small symmetric gutter on a
-   narrow one. It centers itself via `margin-inline: auto` (see layout.css).
-   We DO zero its `padding-inline` here, though: the stage's `--hud-edge`
-   already provides the inset, so the container's own `--container-pad` would
-   double it (worst on phones, where the two stacked gutters shrink the
-   panels). One gutter, owned by the stage. */
-:where(.vui:has(> main)) > main :is(.vui-bleed-full, .bleed-full):not(.vui-prose *),
-:where(.vui:has(> main)) > main .vui-prose {
+/* ---------- Bleed & Container Alignment Inside .vui-main ----------
+   Never strip padding from .vui-panel. Only bleed full-bleed / prose blocks
+   and trim double horizontal padding on .vui-container (when NOT on a panel). */
+:where(.vui-shell > .vui-main :is(.vui-bleed-full, .vui-prose)) {
   margin-inline: calc(-1 * var(--hud-edge));
 }
-
-/* `.vui-container` inside the stage: drop its own inline gutter.
-   The stage already owns the outer gutter (`--hud-edge`), so the container's
-   `padding-inline: var(--container-pad)` stacks on top of it — two nested
-   insets that, on a phone, eat ~24px each side and shrink the panels. The
-   container keeps centering + capping via its own `margin-inline: auto`
-   (layout.css); here we just hand the single stage gutter the whole job.
-   Outside an app frame the container keeps its padding — there it's the only
-   gutter. */
-:where(.vui:has(> main)) > main .vui-container {
+:where(.vui-shell > .vui-main .vui-container:not(.vui-panel)) {
   padding-inline: 0;
 }

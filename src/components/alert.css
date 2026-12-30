@@ -1,71 +1,67 @@
 /* ============================================================
-   Alerts / notices (semantic, zero-class)
-   [role="status"] reads as an info notice (cyan); [role="alert"] reads
-   as a threat (red). Both get an accent rail + glyph. Re-tone with one
-   word: info · warn · threat · secure. An optional <strong>/<h*> is the
-   title; it always sits ABOVE the body text (grid row 1 / body in row 2).
-   Override the glyph with --vui-alert-glyph.
+   Alerts (.vui-alert, [role="alert"], [role="status"])
+   Inline status or threat banner with accent rail and glyph.
+   Universal attribute:
+     data-tone="accent | info | warn | danger | success | muted"
+   [role="alert"] defaults to danger; [role="status"] / .vui-alert
+   defaults to accent. Override glyph via --vui-alert-glyph.
    ============================================================ */
 
-:where(.vui [role='status']:not(.spinner), .vui [role='alert']) {
-  --_c: var(--cyan-400);
+:where(.vui .vui-alert, .vui [role='status']:not(.vui-spinner), .vui [role='alert']) {
+  --_a-tone: var(--_tone, var(--accent));
   --_glyph: '\25C8'; /* ◈ */
   --bevel-md: 9px;
-  /* Two-column grid: glyph in col 1 (spanning 2 rows), content in col 2.
-     Because col 1 is blocked for both rows, CSS auto-placement puts the
-     <strong> title into (col 2, row 1) and the body text into (col 2, row 2)
-     automatically — no wrapper element, no absolute glyph, no extra padding. */
   display: grid;
   grid-template-columns: max-content 1fr;
-  column-gap: 12px;
-  row-gap: 4px;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
   position: relative;
   align-items: start;
-  padding-inline: 16px 14px;
-  padding-block: 13px;
-  border: var(--border-hair) solid var(--_c);
+  padding-inline: var(--space-4) 14px;
+  padding-block: var(--space-3);
+  border: var(--border-hair) solid color-mix(in oklch, var(--_a-tone) 65%, transparent);
   background-color: var(--surface-panel);
+  background-image: linear-gradient(
+    color-mix(in oklch, var(--_a-tone) 6%, transparent),
+    color-mix(in oklch, var(--_a-tone) 6%, transparent)
+  );
   color: var(--text-secondary);
   font-size: var(--fs-sm);
   line-height: var(--lh-mono);
   font-family: var(--font-mono);
   clip-path: var(--clip-chamfer);
-  /* Clip the subtree to the plate shape so the full-height accent rail (and
-     glyph) follow the chamfered corner. With corner-shape the box no longer
-     clips its children the way clip-path did, so without this the rail fills the
-     top-left cut and reads as a heavy square border. */
   overflow: clip;
 }
 
-/* accent rail */
-:where(.vui [role='status']:not(.spinner), .vui [role='alert'])::before {
+:where(.vui [role='alert']:not([data-tone])) {
+  --_a-tone: var(--tone-danger);
+  --_glyph: '\2B22'; /* ⬢ */
+}
+
+:where(.vui .vui-alert, .vui [role='status']:not(.vui-spinner), .vui [role='alert'])::before {
   position: absolute;
   inline-size: 3px;
   inset-block: 0;
   inset-inline-start: 0;
-  background-color: var(--_c);
-  box-shadow: 0 0 12px var(--_c);
+  background-color: var(--_a-tone);
+  box-shadow: 0 0 12px var(--_a-tone);
   content: '';
 }
 
-/* leading glyph — grid col 1, spans 2 rows.
-   Spanning 2 rows blocks col 1 entirely, so the auto-placement algorithm
-   can only put content items (strong, text node) into col 2. */
-:where(.vui [role='status']:not(.spinner), .vui [role='alert'])::after {
+:where(.vui .vui-alert, .vui [role='status']:not(.vui-spinner), .vui [role='alert'])::after {
   grid-column: 1;
   grid-row: 1 / span 2;
   align-self: start;
   content: var(--vui-alert-glyph, var(--_glyph));
-  color: var(--_c);
+  color: var(--_a-tone);
   font-weight: var(--fw-bold);
   font-size: var(--fs-md);
   line-height: 1.3;
   font-family: var(--font-display);
-  text-shadow: 0 0 10px color-mix(in srgb, var(--_c) 60%, transparent);
+  text-shadow: 0 0 10px color-mix(in oklch, var(--_a-tone) 60%, transparent);
 }
 
-/* title — auto-placed to col 2, row 1 */
-:where(.vui [role='status'], .vui [role='alert']) :where(strong, b, h1, h2, h3, h4, h5, h6) {
+:where(.vui .vui-alert, .vui [role='status'], .vui [role='alert']) :where(strong, b, h1, h2, h3, h4, h5, h6) {
   display: block;
   color: var(--text-primary);
   font-weight: var(--fw-semibold);
@@ -75,22 +71,13 @@
   text-transform: uppercase;
 }
 
-/* ---- Tones ---- */
-:where(.vui [role='alert'], .vui [role='status'].threat, .vui [role='alert'].threat) {
-  --_c: var(--red-500);
-  --_glyph: '\2B22'; /* ⬢ */
-}
-:where(.vui [role='status'].warn, .vui [role='alert'].warn) {
-  --_c: var(--amber-500);
+/* Tone glyphs */
+:where(.vui :is(.vui-alert, [role='status'], [role='alert'])[data-tone='warn']) {
   --_glyph: '\25B2'; /* ▲ */
 }
-:where(.vui [role='status'].secure, .vui [role='alert'].secure) {
-  --_c: var(--green-500);
+:where(.vui :is(.vui-alert, [role='status'], [role='alert'])[data-tone='danger']) {
+  --_glyph: '\2B22'; /* ⬢ */
+}
+:where(.vui :is(.vui-alert, [role='status'], [role='alert'])[data-tone='success']) {
   --_glyph: '\25C9'; /* ◉ */
 }
-:where(.vui [role='status'].info, .vui [role='alert'].info) {
-  --_c: var(--cyan-400);
-  --_glyph: '\25C8'; /* ◈ */
-}
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

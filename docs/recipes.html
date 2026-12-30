@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VantaUI CSS v4: Starter Recipes (Dashboard, Wiki, Settings, Theme)</title>
+  <meta name="description"
+    content="Copy-pasteable VantaUI v4 starter recipes for telemetry dashboards, technical wikis, settings forms, and dynamic OKLCH theming." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#03070c" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="dist/fonts.css" />
+  <link rel="stylesheet" href="dist/vantaui.min.css" />
+  <link rel="stylesheet" href="dist/ext/prose.min.css" />
+  <link rel="stylesheet" href="dist/ext/stats.min.css" />
+  <link rel="stylesheet" href="docs-chrome.css" />
+</head>
+
+<body class="vui vui-shell" data-backdrop="grid">
+  <header class="vui-header" data-glow>
+    <a class="vui-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span
+        class="vui-from-s">Vanta<b>UI</b> v4</span></a>
+    <nav>
+      <a href="index.html">Gallery</a>
+      <a aria-current="page">Recipes</a>
+      <a href="extensions.html">Extensions</a>
+      <a href="builder.html">Builder</a>
+    </nav>
+    <menu>
+      <div class="vui-cluster">
+        <button data-size="sm" data-variant="ghost" data-theme-accent="oklch(84.6% 0.133 212.1)">Cyan</button>
+        <button data-size="sm" data-variant="ghost" data-tone="success" data-theme-accent="oklch(78% 0.189 154.4)">Emerald</button>
+        <button data-size="sm" data-variant="ghost" data-tone="warn" data-theme-accent="oklch(74.8% 0.177 55.9)">Amber</button>
+        <button data-size="sm" data-variant="ghost" data-tone="danger" data-theme-accent="oklch(64.7% 0.239 23.8)">Crimson</button>
+      </div>
+    </menu>
+  </header>
+
+  <main class="vui-main">
+    <div class="vui-container vui-stack vui-gap-8">
+      <section class="vui-section" data-flush>
+        <p class="vui-eyebrow">Starter Patterns</p>
+        <h1>Dashboard, Wiki &amp; Settings Recipes</h1>
+        <p class="vui-mbs-2">Real, copy-pasteable v4 layouts that work inside <code>&lt;body&gt;</code>, Vue
+          <code>#app</code>, or Nuxt <code>#__nuxt</code>. Click the accent buttons in the header to test dynamic OKLCH
+          re-theming live.</p>
+      </section>
+
+      <!-- Recipe 1: Telemetry Dashboard -->
+      <section class="vui-section vui-stack">
+        <div class="vui-between">
+          <div>
+            <small class="vui-eyebrow">Recipe 01</small>
+            <h2>Telemetry Dashboard</h2>
+          </div>
+          <span class="vui-badge" data-tone="accent">vantaui-css + stats</span>
+        </div>
+
+        <div class="vui-autogrid" style="--vui-min: 13rem">
+          <article class="vui-panel">
+            <small>Active Nodes</small>
+            <data value="42">42</data>
+            <small>99.98% uptime</small>
+          </article>
+          <article class="vui-panel" data-tone="success">
+            <small>Throughput</small>
+            <data value="1840">1.84k</data>
+            <small>req/s (+14%)</small>
+          </article>
+          <article class="vui-panel" data-tone="warn">
+            <small>Degraded</small>
+            <data value="2">2</data>
+            <small>eu-west-2, ap-south-1</small>
+          </article>
+          <article class="vui-panel" data-tone="danger" data-glow>
+            <small>Incidents</small>
+            <data value="1">1</data>
+            <small>ingest-worker offline</small>
+          </article>
+        </div>
+
+        <div class="vui-grid">
+          <article class="vui-panel vui-l8">
+            <header>
+              <small class="vui-eyebrow">Cluster Inventory</small>
+              <span class="vui-badge" data-tone="success" data-dot>Live</span>
+            </header>
+            <div class="vui-table-scroll">
+              <table data-density="compact" data-striped>
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th data-num>Latency</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>raven-01</td>
+                    <td>eu-west</td>
+                    <td><span class="vui-badge" data-tone="success">Online</span></td>
+                    <td data-num>14 ms</td>
+                  </tr>
+                  <tr data-tone="warn">
+                    <td>raven-02</td>
+                    <td>us-east</td>
+                    <td><span class="vui-badge" data-tone="warn">Degraded</span></td>
+                    <td data-num>182 ms</td>
+                  </tr>
+                  <tr data-tone="danger">
+                    <td>ingest-04</td>
+                    <td>ap-south</td>
+                    <td><span class="vui-badge" data-tone="danger" data-variant="solid">Offline</span></td>
+                    <td data-num>--</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="vui-panel vui-l4" data-surface="raised">
+            <header>
+              <small class="vui-eyebrow">Weekly Load</small>
+              <small>UTC</small>
+            </header>
+            <div class="vui-bars" data-tone="accent" style="--vui-bars-height: 150px">
+              <div class="vui-bar" style="--v: .45"><b class="vui-bar-value">45</b><i class="vui-bar-fill"></i><small class="vui-bar-label">M</small></div>
+              <div class="vui-bar" style="--v: .72"><b class="vui-bar-value">72</b><i class="vui-bar-fill"></i><small class="vui-bar-label">T</small></div>
+              <div class="vui-bar" style="--v: .60"><b class="vui-bar-value">60</b><i class="vui-bar-fill"></i><small class="vui-bar-label">W</small></div>
+              <div class="vui-bar" style="--v: .92"><b class="vui-bar-value">92</b><i class="vui-bar-fill"></i><small class="vui-bar-label">T</small></div>
+              <div class="vui-bar" style="--v: .78"><b class="vui-bar-value">78</b><i class="vui-bar-fill"></i><small class="vui-bar-label">F</small></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Recipe 2: Technical Wiki -->
+      <section class="vui-section vui-stack">
+        <div class="vui-between">
+          <div>
+            <small class="vui-eyebrow">Recipe 02</small>
+            <h2>Technical Wiki Layout</h2>
+          </div>
+          <span class="vui-badge" data-tone="info">vantaui-css/prose</span>
+        </div>
+
+        <article class="vui-panel" data-surface="stage">
+          <div class="vui-wiki">
+            <article class="vui-prose">
+              <h3 id="wiki-arch">Cluster Architecture</h3>
+              <p>Use <code>.vui-wiki</code> to pair a readable <code>.vui-prose</code> document with a sticky
+                <code>.vui-toc</code> rail. Code blocks, figures, and callouts automatically bleed wider than body
+                prose.</p>
+              <div class="vui-alert" role="status" data-tone="info">
+                <strong>Zero-specificity overrides</strong>
+                Write custom wiki components in normal CSS classes without fighting VantaUI defaults.
+              </div>
+              <pre><code>import 'vantaui-css';
+import 'vantaui-css/prose';</code></pre>
+            </article>
+            <nav class="vui-toc" aria-label="On this page">
+              <span class="vui-label vui-mbe-2">On this page</span>
+              <ul>
+                <li><a href="#wiki-arch" data-active>Cluster Architecture</a></li>
+                <li><a href="#wiki-settings">Configuration</a></li>
+              </ul>
+            </nav>
+          </div>
+        </article>
+      </section>
+
+      <!-- Recipe 3: Settings Form -->
+      <section class="vui-section vui-stack" id="wiki-settings">
+        <div class="vui-between">
+          <div>
+            <small class="vui-eyebrow">Recipe 03</small>
+            <h2>Responsive Settings Form</h2>
+          </div>
+          <span class="vui-badge" data-tone="muted">Zero-class form controls</span>
+        </div>
+
+        <article class="vui-panel">
+          <form onsubmit="event.preventDefault(); window.vui?.toast('Configuration saved', { tone: 'success', title: 'Settings' })">
+            <div class="vui-row" data-stack="sm">
+              <label>
+                Service Name
+                <input type="text" value="telemetry-ingest" />
+                <small>Lowercase identifier used by the mesh router.</small>
+              </label>
+              <label>
+                Primary Region
+                <select>
+                  <option>eu-west-1</option>
+                  <option>us-east-1</option>
+                  <option>ap-northeast-1</option>
+                </select>
+              </label>
+            </div>
+
+            <fieldset>
+              <legend>Automation</legend>
+              <label><input type="checkbox" role="switch" checked /> Enable automatic failover</label>
+              <label><input type="checkbox" checked /> Broadcast alerts to Slack webhook</label>
+            </fieldset>
+
+            <footer>
+              <button type="reset" data-variant="ghost">Reset</button>
+              <button type="submit">Save Configuration</button>
+            </footer>
+          </form>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="vui-footer" data-layout="status">
+    <span data-signal><b>VANTAUI</b> v4.0.0</span>
+    <span>ENGINE <b>OKLCH</b></span>
+    <span class="vui-spacer"></span>
+    <span>SKILL <b>skills/vantaui/SKILL.md</b></span>
+  </footer>
+
+  <script type="module" src="js/vantaui.js"></script>
+  <script type="module">
+    document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.documentElement.style.setProperty('--accent', btn.dataset.themeAccent);
+      });
+    });
+  </script>
+</body>
+
+</html>

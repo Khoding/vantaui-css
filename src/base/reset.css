@@ -1,25 +1,26 @@
 /* ============================================================
-   Base reset
-   A small, opinionated reset tuned for the tactical look. Sets the
-   ink backdrop, the UI font, sensible media defaults, and tactical
-   scrollbars + selection. Mobile-first: 100% root so rem tracks the
-   user's preference; line-height and rendering tuned for HUD legibility.
+   Scoped Reset
+   Everything here is strictly scoped to `.vui`. If you import
+   VantaUI without adding `class="vui"`, only `:root` design tokens
+   are defined and nothing global on your page changes.
    ============================================================ */
 
-*,
-*::before,
-*::after {
+:where(.vui, .vui *, .vui *::before, .vui *::after) {
   box-sizing: border-box;
 }
 
-html {
+:where(html:has(.vui)) {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   tab-size: 4;
 }
 
-body {
+:where(body.vui) {
   margin: 0;
+  min-block-size: 100svh;
+}
+
+:where(.vui) {
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-size: var(--fs-base);
@@ -27,120 +28,99 @@ body {
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* `svh`, NOT `vh`/`dvh`: on mobile `vh` and `dvh` resolve to the toolbar-
-     RETRACTED (large) viewport, so while the URL bar is showing the body
-     overhangs the screen, the document turns scrollable, and a viewport-sized
-     app frame drops its bottom command bar below the fold (most visibly after
-     an Android Chrome pull-to-refresh). `svh` is the small, always-visible
-     height; matching the frame keeps body == visible viewport so nothing
-     scrolls — and because nothing scrolls at the document level, the browser's
-     pull-to-refresh keeps working normally. */
-  min-block-size: 100svh;
   text-rendering: optimizeLegibility;
 }
 
-/* Media + form elements behave predictably */
-img,
-picture,
-svg,
-video,
-canvas {
+/* Media + form elements behave predictably inside .vui */
+:where(.vui img, .vui picture, .vui svg, .vui video, .vui canvas) {
   display: block;
   max-inline-size: 100%;
   block-size: auto;
 }
 
-input,
-button,
-textarea,
-select {
+:where(.vui input, .vui button, .vui textarea, .vui select) {
   color: inherit;
   font: inherit;
 }
 
-button {
+:where(.vui button) {
   background: none;
 }
 
-a {
+:where(.vui a) {
   color: var(--accent);
   text-decoration: none;
 }
-a:hover {
-  color: var(--cyan-200);
+:where(.vui a:hover) {
+  color: var(--accent-hi);
 }
 
-:where(h1, h2, h3, h4, h5, h6, p, figure) {
+:where(.vui :is(h1, h2, h3, h4, h5, h6, p, figure)) {
   margin-block: 0;
 }
 
-/* Keep long telemetry strings from overflowing their plates. Headings and the
-   definition-list terms are in here too: a single long token (an id, a URL, a
-   CamelCaseIdentifier) in an <h1> sitting in a bare container has no plate to
-   clip it, so without break-word it scrolls the stage. `break-word` only kicks
-   in when a word genuinely can't fit, so normal text is untouched. */
-:where(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, caption, figcaption, blockquote) {
+/* Keep long telemetry strings from overflowing their containers */
+:where(.vui :is(h1, h2, h3, h4, h5, h6, p, li, dt, dd, th, td, caption, figcaption, blockquote)) {
   overflow-wrap: break-word;
 }
 
-/* Below the smallest real device, even a normal-length word in a heading,
-   button or label can be wider than the viewport and force a horizontal
-   scrollbar. Down here we let EVERY word break mid-character (and `anywhere`,
-   unlike `break-word`, shrinks min-content so a word cannot push its flex/grid
-   track wider either) — so a semantic, class-light page is guaranteed never to
-   overflow, short of a ~3px screen. Above this width, wrapping stays pretty:
-   only the targeted rule above runs, and genuine misuse still scrolls (visible
-   and reachable) rather than being silently broken here. */
 @media (max-width: 20rem) {
   :where(
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    p,
-    li,
-    dt,
-    dd,
-    th,
-    td,
-    caption,
-    figcaption,
-    blockquote,
-    a,
-    button,
-    label,
-    summary,
-    legend
+    .vui
+      :is(
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p,
+        li,
+        dt,
+        dd,
+        th,
+        td,
+        caption,
+        figcaption,
+        blockquote,
+        a,
+        button,
+        label,
+        summary,
+        legend
+      )
   ) {
     overflow-wrap: anywhere;
   }
 }
 
-::selection {
-  background-color: rgba(66, 227, 255, 0.28);
-  color: var(--cyan-50);
+.vui::selection,
+.vui *::selection {
+  background-color: color-mix(in oklch, var(--accent) 28%, transparent);
+  color: var(--text-primary);
 }
 
-/* Scrollbars in the tactical idiom */
-* {
+/* Scoped tactical scrollbars */
+:where(.vui, .vui *) {
   scrollbar-color: var(--ink-400) transparent;
   scrollbar-width: thin;
 }
-*::-webkit-scrollbar {
+.vui::-webkit-scrollbar,
+.vui *::-webkit-scrollbar {
   inline-size: 8px;
   block-size: 8px;
 }
-*::-webkit-scrollbar-thumb {
+.vui::-webkit-scrollbar-thumb,
+.vui *::-webkit-scrollbar-thumb {
   background-color: var(--ink-400);
 }
-*::-webkit-scrollbar-thumb:hover {
+.vui::-webkit-scrollbar-thumb:hover,
+.vui *::-webkit-scrollbar-thumb:hover {
   background-color: var(--accent-dim);
 }
 
-/* Default focus-visible — components override with the cyan ring */
-:focus-visible {
+/* Default focus-visible */
+:where(.vui :focus-visible) {
   outline: var(--border-thin) solid var(--accent);
   outline-offset: 2px;
 }

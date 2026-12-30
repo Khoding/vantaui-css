@@ -1,10 +1,49 @@
 /* ============================================================
-   Base primitives
-   Reusable HUD building blocks: type roles, eyebrow labels, chamfer
-   plates, corner brackets, hairline rules, textured backdrops, the
-   live status dot. These are the vocabulary every component is built
-   from, and they're useful on their own.
+   Base Primitives
+   Reusable HUD building blocks: icons, type roles, eyebrow labels,
+   chamfer plates, corner brackets, hairline rules, backdrops, and
+   the live status dot.
    ============================================================ */
+
+/* ---------- Icons (.vui-icon on <span>, <i>, or <svg>) ---------- */
+:where(.vui .vui-icon) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--fw-regular);
+  font-size: 1.25em;
+  font-style: normal;
+  font-family: var(--font-icon);
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings:
+    'FILL' var(--vui-icon-fill, 0),
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+:where(.vui .vui-icon[data-fill]) {
+  --vui-icon-fill: 1;
+}
+:where(.vui .vui-icon[data-size='sm']) {
+  font-size: 1em;
+}
+:where(.vui .vui-icon[data-size='lg']) {
+  font-size: 1.5em;
+}
+:where(.vui svg.vui-icon) {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+}
 
 /* ---------- Type roles ---------- */
 .vui-display {
@@ -40,7 +79,6 @@
   line-height: var(--lh-mono);
   font-family: var(--font-mono);
 }
-/* Big HUD numeric readout */
 .vui-readout {
   color: var(--text-primary);
   font-weight: var(--fw-bold);
@@ -53,6 +91,7 @@
 /* ---------- Eyebrow / system label ---------- */
 .vui-label,
 .vui-eyebrow {
+  display: block;
   color: var(--text-muted);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
@@ -60,33 +99,24 @@
   letter-spacing: var(--ls-widest);
   text-transform: uppercase;
 }
-/* `//`-prefixed system eyebrow */
 .vui-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .vui-eyebrow::before {
   content: '//';
-  color: var(--_c, var(--accent));
+  color: var(--_tone, var(--accent));
   letter-spacing: 0;
 }
 
 /* ---------- Emissive signal text ---------- */
 .vui-signal {
-  color: var(--text-signal);
-  text-shadow: var(--text-glow-cyan);
+  color: var(--_tone, var(--text-signal));
+  text-shadow: 0 0 10px color-mix(in oklch, var(--_tone, var(--accent)) 55%, transparent);
 }
 
-/* ---------- Chamfered / notched plates ----------
-   General-purpose: clip ANY element to the house shapes. Components that
-   already own a shape expose it as a one-word modifier instead (e.g. a panel's
-   `.notch`, `.glow`) — prefer the modifier on a component, these utilities
-   elsewhere. Same shape, different reach; they coexist by design. */
-/* Keep the scroll box in agreement with the clip shape (see the note on
-   .vui-panel in panel.css): the paint is already clipped, so contain the inline
-   overflow too rather than let it silently scroll the stage. `clip` leaves the
-   block axis visible for downward popouts. */
+/* ---------- Chamfered / notched plates ---------- */
 .vui-chamfer {
   clip-path: var(--clip-chamfer);
   overflow-x: clip;
@@ -95,17 +125,7 @@
   clip-path: var(--clip-notch);
   overflow-x: clip;
 }
-/* Where corner-shape (Chromium 139+) is supported, shape the box instead of
-   clipping the subtree — content near the cut and downward dropdowns escape
-   (the base `overflow-x: clip` keeps containing wide content on the inline
-   axis). clip-path above is the fallback. (See the longer note in panel.css.) */
-/* `.vui-clip` opts an element out of the enhancement (keeps the base clip-path
-   for the open unstroked-diagonal look — see the note in panel.css). */
 @supports (corner-shape: bevel) {
-  /* <pre> (elements.css) rides along; rule order preserves the double-class
-     winner: notch beats chamfer. (The panel surface lives in panel.css as of
-     v3.0 — the component owns the .vui-panel word and its corner-shape
-     conversion sits with it in corner-shape.css.) */
   .vui-chamfer:not(.vui-clip):not(.vui-clip *),
   :where(.vui pre:not(.vui-clip):not(.vui-clip *)) {
     clip-path: none;
@@ -121,11 +141,7 @@
   }
 }
 
-/* (The former "panel surface on any element" block moved to panel.css in
-   v3.0: .vui-panel IS the panel component now — one name, one meaning,
-   full helper-word support on any element inside a .vui scope.) */
-
-/* ---------- Corner-bracket frame: wrap content, get L-shaped ticks ---------- */
+/* ---------- Corner-bracket frame ---------- */
 .vui-brackets {
   position: relative;
 }
@@ -151,7 +167,7 @@
   border-block-start: 0;
 }
 
-/* ---------- Hairline rule with a fading center tick ---------- */
+/* ---------- Hairline rule ---------- */
 .vui-rule {
   block-size: 1px;
   margin-block: 0;
@@ -175,7 +191,6 @@
   background-image: var(--scanlines);
   background-color: var(--bg-base);
 }
-/* Composite HUD backdrop: ink + hex grid + scanlines + vignette */
 .vui-bg-hud {
   position: relative;
   background-image: var(--grid-fine);
@@ -197,31 +212,21 @@
   opacity: 0.6;
 }
 
-/* ---------- Blinking status dot ---------- */
-.vui-dot {
+/* ---------- Blinking status dot (.vui-dot) ----------
+   Responds to universal data-tone (default: success) + data-idle. */
+:where(.vui .vui-dot) {
+  --_dot: var(--_tone, var(--tone-success));
   display: inline-block;
   flex: none;
   inline-size: 7px;
   block-size: 7px;
   border-radius: var(--radius-pill);
-  background-color: var(--status-online);
-  box-shadow: var(--glow-green-md);
+  background-color: var(--_dot);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--_dot) 55%, transparent);
   animation: vui-pulse 2.4s var(--ease-inout) infinite;
 }
-.vui-dot--warn {
-  background-color: var(--status-warn);
-  box-shadow: var(--glow-amber-md);
-}
-.vui-dot--threat {
-  background-color: var(--status-threat);
-  box-shadow: var(--glow-red-md);
-}
-.vui-dot--cyan {
-  background-color: var(--accent);
-  box-shadow: var(--glow-cyan-md);
-}
-.vui-dot--idle {
-  background-color: var(--text-muted);
+:where(.vui .vui-dot[data-idle]) {
+  --_dot: var(--text-muted);
   box-shadow: none;
   animation: none;
 }

@@ -1,12 +1,13 @@
 /* ============================================================
-   Stepper / wizard progress
-   An <ol class="stepper"> of steps with numbered nodes joined by a
-   connector. Mark the active step aria-current="step"; add .done
-   to a cleared step (a check replaces its number). Goes vertical
-   with .vertical. Static by design: wire the navigation yourself
-   (e.g. toggle .done / aria-current as the user advances).
+   Stepper (.vui-stepper)
+   Attributes:
+     data-orientation="vertical"   vertical step list
+   Item states:
+     aria-current="step"           active step
+     data-state="done"             completed step
    ============================================================ */
-:where(.vui ol.stepper) {
+
+:where(.vui .vui-stepper) {
   display: flex;
   align-items: flex-start;
   margin: 0;
@@ -14,14 +15,14 @@
   list-style: none;
   counter-reset: vui-step;
 }
-:where(.vui ol.stepper > li) {
+:where(.vui .vui-stepper > li) {
   --_c: var(--hairline-strong);
   position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding-inline: 6px;
   counter-increment: vui-step;
@@ -33,9 +34,8 @@
   text-transform: uppercase;
   text-align: center;
 }
-/* numbered node — sits above the connector (z-index) so its opaque body masks
-   the connector to the node's real rendered edge (see the connector note). */
-:where(.vui ol.stepper > li)::before {
+:where(.vui .vui-stepper > li)::before {
+  --bevel-sm: 6px;
   content: counter(vui-step);
   position: relative;
   z-index: 1;
@@ -49,12 +49,8 @@
   font-family: var(--font-hud);
   font-size: var(--fs-sm);
   clip-path: var(--clip-notch);
-  --bevel-sm: 6px;
 }
-/* connector to the next node. It runs node-CENTRE to node-CENTRE behind both
-   nodes; each opaque node then masks its own half, so the visible line meets the
-   nodes exactly — no subpixel gap from flex-centred nodes vs a %-placed line. */
-:where(.vui ol.stepper > li:not(:last-child))::after {
+:where(.vui .vui-stepper > li:not(:last-child))::after {
   content: '';
   position: absolute;
   inset-block-start: 16px;
@@ -64,59 +60,45 @@
   background-color: var(--hairline-strong);
 }
 
-/* cleared step */
-:where(.vui ol.stepper > li.done) {
+:where(.vui .vui-stepper > li[data-state='done']) {
   --_c: var(--accent);
   color: var(--text-secondary);
 }
-:where(.vui ol.stepper > li.done)::before {
-  content: '\2713'; /* ✓ — font-independent, no icon dependency */
+:where(.vui .vui-stepper > li[data-state='done'])::before {
+  content: '\2713';
   border-color: var(--accent);
-  /* opaque (composited over the panel surface, not transparent) so the node
-     masks the connector running behind it */
-  background-color: color-mix(in srgb, var(--accent) 14%, var(--surface-panel));
+  background-color: color-mix(in oklch, var(--accent) 14%, var(--surface-panel));
   color: var(--accent);
 }
-:where(.vui ol.stepper > li.done)::after {
+:where(.vui .vui-stepper > li[data-state='done'])::after {
   background-color: var(--accent);
 }
-/* active step */
-:where(.vui ol.stepper > li[aria-current='step']) {
+:where(.vui .vui-stepper > li[aria-current='step']) {
   --_c: var(--accent);
   color: var(--accent);
 }
-:where(.vui ol.stepper > li[aria-current='step'])::before {
+:where(.vui .vui-stepper > li[aria-current='step'])::before {
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: var(--glow-cyan-sm);
+  box-shadow: var(--glow-accent-sm);
 }
 
-/* vertical layout */
-:where(.vui ol.stepper.vertical) {
+:where(.vui .vui-stepper[data-orientation='vertical']) {
   flex-direction: column;
   align-items: stretch;
 }
-:where(.vui ol.stepper.vertical > li) {
+:where(.vui .vui-stepper[data-orientation='vertical'] > li) {
   flex: none;
   flex-direction: row;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding-block: 8px;
   text-align: start;
 }
-/* The connector bridges this node's bottom to the next node's top. Drive it
-   from the row's mid-line (50% — a percentage INSET resolves against the row's
-   full height, unlike a percentage block-size, which resolves against the node
-   and collapses to a stub) and offset by the node's half-height, so it stays
-   continuous at any row height. */
-:where(.vui ol.stepper.vertical > li:not(:last-child))::after {
-  /* centre on the node: row padding-inline-start (6px) + node half-width (16px),
-     less half the hairline so the line sits dead-centre under the node. */
+:where(.vui .vui-stepper[data-orientation='vertical'] > li:not(:last-child))::after {
   inset-inline-start: calc(6px + 16px - var(--border-hair) / 2);
   inset-block-start: calc(50% + 16px);
   inset-block-end: calc(-50% + 16px);
   inline-size: var(--border-hair);
   block-size: auto;
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

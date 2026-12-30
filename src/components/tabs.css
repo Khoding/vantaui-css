@@ -1,14 +1,11 @@
 /* ============================================================
-   Tabs & disclosures (semantic, zero-class)
-   Tab strip: a [role="tablist"] of [role="tab"] buttons; the active tab
-   is read from [aria-selected="true"] (the optional JS helper or your
-   framework manages it) or forced with .active. Panels are [role="tabpanel"]
-   (toggle [hidden]). A trailing <small> in a tab is a count chip.
-   Disclosure: native <details>/<summary> as a chamfered, zero-JS accordion.
+   Tabs & Disclosures ([role="tablist"] / .vui-tabs, <details>)
+   Tab active state: [aria-selected="true"] or [data-active].
+   Disclosure: native <details>/<summary> with zero-JS animation.
    ============================================================ */
 
 /* ---------- Tab strip ---------- */
-:where(.vui [role='tablist']) {
+:where(.vui [role='tablist'], .vui .vui-tabs) {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
@@ -18,7 +15,7 @@
   display: inline-flex;
   position: relative;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding-inline: 18px;
   padding-block: 11px 13px;
   border: 0;
@@ -36,27 +33,26 @@
     background-color var(--dur-fast) var(--ease-hud);
 }
 :where(.vui [role='tab']:hover) {
-  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+  background-color: color-mix(in oklch, var(--accent) 5%, transparent);
   color: var(--text-secondary);
 }
-:where(.vui [role='tab'][aria-selected='true'], .vui [role='tab'].active) {
-  background-color: color-mix(in srgb, var(--cyan-400) 8%, transparent);
+:where(.vui [role='tab'][aria-selected='true'], .vui [role='tab'][data-active]) {
+  background-color: color-mix(in oklch, var(--accent) 10%, transparent);
   color: var(--accent);
 }
-:where(.vui [role='tab'][aria-selected='true'], .vui [role='tab'].active)::after {
+:where(.vui [role='tab'][aria-selected='true'], .vui [role='tab'][data-active])::after {
   position: absolute;
   block-size: 2px;
   inset-block-end: -1px;
   inset-inline: 0;
   background-color: var(--accent);
-  box-shadow: var(--glow-cyan-md);
+  box-shadow: var(--glow-accent-md);
   content: '';
 }
 :where(.vui [role='tab']:focus-visible) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* count chip (a trailing <small>) */
 :where(.vui [role='tab']) small {
   padding-inline: 5px;
   padding-block: 1px;
@@ -65,20 +61,19 @@
   font-size: var(--fs-2xs);
   font-family: var(--font-mono);
 }
-:where(.vui [role='tab'][aria-selected='true'], .vui [role='tab'].active) small {
+:where(.vui [role='tab'][aria-selected='true'], .vui [role='tab'][data-active]) small {
   border-color: var(--hairline-accent);
   color: var(--accent);
 }
 
-/* tab panels: hide the inactive ones (toggle [hidden]) */
 :where(.vui [role='tabpanel']) {
-  padding-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
 }
 :where(.vui [role='tabpanel'][hidden]) {
   display: none;
 }
 
-/* ---------- Disclosure: <details> / <summary> (zero JS) ---------- */
+/* ---------- Disclosure (<details> / <summary>) ---------- */
 :where(.vui details) {
   --bevel-md: 8px;
   border: var(--border-hair) solid var(--hairline);
@@ -87,14 +82,14 @@
   clip-path: var(--clip-chamfer);
 }
 :where(.vui details + details) {
-  margin-block-start: var(--space-3);
+  margin-block-start: var(--space-2);
 }
 :where(.vui details > summary) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-inline: var(--space-5);
-  padding-block: 12px;
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
   color: var(--text-secondary);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-xs);
@@ -109,7 +104,7 @@
   display: none;
 }
 :where(.vui details > summary)::before {
-  content: '\203A'; /* › */
+  content: '\203A';
   color: var(--accent);
   font-size: 1.1em;
   transition: transform var(--dur-fast) var(--ease-hud);
@@ -125,22 +120,15 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* Fallback content padding (element children) for browsers without
-   ::details-content. Modern browsers move padding onto ::details-content
-   below so that bare text nodes are padded too and the panel can animate. */
 :where(.vui details > :not(summary)) {
-  padding-inline: var(--space-5);
-  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
   color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: var(--lh-mono);
   font-family: var(--font-mono);
 }
 
-/* ---- Animated disclosure (Chrome/Edge 131+, progressively enhanced) ----
-   ::details-content wraps *everything* after the summary — including bare
-   text nodes — so it can both carry the default padding and animate height.
-   interpolate-size lets block-size animate to/from `auto`. */
 @supports selector(::details-content) {
   :where(.vui details) {
     interpolate-size: allow-keywords;
@@ -148,7 +136,7 @@
   :where(.vui details)::details-content {
     overflow: clip;
     block-size: 0;
-    padding-inline: var(--space-5);
+    padding-inline: var(--space-4);
     padding-block: 0;
     color: var(--text-muted);
     font-size: var(--fs-sm);
@@ -161,13 +149,10 @@
   }
   :where(.vui details[open])::details-content {
     block-size: auto;
-    padding-block: var(--space-4);
+    padding-block: var(--space-3);
   }
-  /* padding now lives on ::details-content — don't double it on element children */
   :where(.vui details > :not(summary)) {
     padding-inline: 0;
     padding-block: 0;
   }
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

@@ -11,20 +11,10 @@
    ============================================================ */
 
 :where(.vui-sparkline) {
-  --_c: var(--cyan-400);
+  --_c: var(--_tone, var(--accent));
   inline-size: 100%;
   block-size: 100%;
   overflow: visible;
-}
-
-:where(.vui-sparkline.amber) {
-  --_c: var(--amber-500);
-}
-:where(.vui-sparkline.green) {
-  --_c: var(--green-500);
-}
-:where(.vui-sparkline.red) {
-  --_c: var(--red-500);
 }
 
 :where(.vui-spark-line) {

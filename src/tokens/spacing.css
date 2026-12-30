@@ -1,48 +1,44 @@
 /* ============================================================
    Spacing, Radii & Geometry
-   The system is built on sharp angles: corners are cut (chamfered),
-   not rounded. Radii are near-zero by default; the "--bevel" tokens
-   drive the diagonal corner cuts. These render via clip-path everywhere,
-   and via border-radius + corner-shape (Chromium 139+) on the text-bearing
-   plates where supported. Both look the same, but corner-shape shapes only
-   the box, so it never clips the content the way clip-path does.
-   Force the clip-path engine with .vui-clip: on one element, or on a root
-   (e.g. <body class="vui vui-clip">) to flip a whole subtree.
-   8px base grid. px is used for the cut geometry (clip-path needs
-   absolute lengths); rem is used for fluid layout rhythm.
+   Standard 4px multiplier spacing scale:
+     --space-1 = 4px, --space-2 = 8px, --space-3 = 12px,
+     --space-4 = 16px, --space-6 = 24px, --space-8 = 32px, ...
+   Corners are cut (chamfered), not rounded. Cuts render via
+   clip-path everywhere, and via border-radius + corner-shape
+   (Chromium 139+) where supported. Force clip-path with .vui-clip.
    ============================================================ */
 
 :root {
-  /* ---- Spacing scale (8px grid w/ 4px half-steps) ---- */
+  /* ---- Spacing scale (4px base multiplier) ---- */
   --space-0: 0;
-  --space-1: 2px;
-  --space-2: 4px;
-  --space-3: 8px;
-  --space-4: 12px;
-  --space-5: 16px;
-  --space-6: 20px;
-  --space-7: 24px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
   --space-8: 32px;
-  --space-9: 40px;
-  --space-10: 48px;
-  --space-11: 64px;
-  --space-12: 80px;
-  --space-13: 96px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
 
-  /* ---- Radii (mostly sharp — this is a hard-edged system) ---- */
+  /* ---- Radii (sharp edges) ---- */
   --radius-none: 0px;
   --radius-xs: 1px;
-  --radius-sm: 2px; /* the most rounding you should ever see */
-  --radius-pill: 999px; /* status dots / rare capsules only */
+  --radius-sm: 2px;
+  --radius-pill: 999px;
 
-  /* ---- Bevel sizes (diagonal corner cuts via clip-path) ---- */
+  /* ---- Bevel sizes (diagonal corner cuts) ---- */
   --bevel-sm: 6px;
   --bevel-md: 10px;
   --bevel-lg: 16px;
   --bevel-xl: 24px;
 
   /* Ready-made clip paths for chamfered corners.
-     Cut top-left + bottom-right (the VantaUI default asymmetric cut). */
+     Extend flat edges by 1px so Firefox does not sub-pixel clip 1px borders. */
   --clip-chamfer: polygon(
     var(--bevel-md) -1px,
     calc(100% + 1px) -1px,
@@ -51,7 +47,6 @@
     -1px calc(100% + 1px),
     -1px var(--bevel-md)
   );
-  /* Cut all four corners (notched plate) */
   --clip-notch: polygon(
     var(--bevel-sm) -1px,
     calc(100% - var(--bevel-sm)) -1px,
@@ -71,21 +66,16 @@
   /* ---- Layout ---- */
   --container-max: 82.5rem; /* 1320px */
   --container-narrow: 48rem; /* 768px reading measure */
-  --container-pad: clamp(1rem, 0.6rem + 2vw, 2rem); /* fluid gutter */
-  --gutter: var(--space-7);
-  --vui-grid-col-gap: clamp(
-    0.5rem,
-    2vw,
-    var(--gutter)
-  ); /* .vui-grid column gap — collapses on narrow viewports so 12 fixed tracks can't force a min-width overflow */
-  --hud-edge: clamp(0.5rem, 0.5rem + 0.5vw, 1rem); /* fluid HUD inset */
-  --frame-header-h: 60px; /* app-frame header height; the sticky side-rail offset + scroll-padding read it */
+  --container-wide: 96rem; /* 1536px wide dashboard */
+  --container-pad: clamp(1rem, 0.6rem + 2vw, 2rem);
+  --gutter: var(--space-6);
+  --vui-grid-col-gap: clamp(0.5rem, 2vw, var(--gutter));
+  --hud-edge: clamp(0.75rem, 0.5rem + 0.75vw, 1.25rem);
+  --frame-header-h: 60px;
 
-  /* ---- Responsive breakpoints (mobile-first, min-width).
-          Exposed as tokens for reference; media queries below
-          inline the values since CSS media can't read custom props. ---- */
-  --bp-s: 36rem; /* 576px  — large phone / small tablet */
-  --bp-m: 48rem; /* 768px  — tablet */
-  --bp-l: 64rem; /* 1024px — laptop */
-  --bp-xl: 80rem; /* 1280px — desktop */
+  /* ---- Responsive breakpoints (mobile-first, min-width) ---- */
+  --bp-s: 36rem; /* 576px  */
+  --bp-m: 48rem; /* 768px  */
+  --bp-l: 64rem; /* 1024px */
+  --bp-xl: 80rem; /* 1280px */
 }

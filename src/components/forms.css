@@ -1,27 +1,9 @@
 /* ============================================================
-   Forms (semantic, zero-class)
-   Native elements are styled directly: <input>, <textarea>, <select>
-   become inset terminal fields; <input type=checkbox|radio> draw their
-   own notched marks; <input type=checkbox role=switch> becomes an angled
-   toggle; <input type=range> a tactical slider.
-
-   A <label> wrapping a text control lays out as a stacked field (label
-   text on top, control below, a trailing <small> as the hint). A <label>
-   wrapping a checkbox/radio lays out as an inline row. A DETACHED
-   label[for] (no control inside) gets the same eyebrow voice, for when
-   the control cannot be nested; wire hints/errors to the control with
-   aria-describedby, and pair aria-invalid with the error text's id.
-
-   Form structure is zero-class too: a bare <form> stacks its fields with
-   even rhythm; <form role="search"> lays out as an inline row instead; a
-   <fieldset> is a bordered group with its <legend> carved into the rim
-   (choice groups pack tighter, detected via :has); a <footer> closing a
-   form is the end-aligned actions row; <output> reads as a live readout.
-   Two fields share a row by wrapping them in a .vui-row.
-
-   For autocomplete, a <ul popover class="listbox"> renders its options in
-   the top layer so an ancestor panel's chamfer/notch clip-path never clips
-   it (see the combobox section at the foot of this file).
+   Forms (semantic controls, surprise-free)
+   Native controls (<input>, <textarea>, <select>, checkbox, radio,
+   [role="switch"], range, <fieldset>, <output>) style cleanly inside
+   .vui. Wrapping <label> works with or without an inner <span>.
+   Combobox suggestions use <ul popover class="vui-listbox">.
    ============================================================ */
 
 /* ---------- Text-like fields ---------- */
@@ -40,23 +22,22 @@
   .vui textarea,
   .vui select
 ) {
-  /* Gentle chamfer: the corner cut must stay smaller than the inline padding
-     or it clips the first/last glyph (worst on short, dense, or centred
-     numeric fields). Keep author padding at/above this value. */
   --bevel-md: 6px;
   appearance: none;
   inline-size: 100%;
   min-inline-size: 0;
   padding-inline: 14px;
-  padding-block: 11px;
+  padding-block: 10px;
   border: var(--border-hair) solid var(--hairline-strong);
   outline: none;
   background-color: var(--surface-inset);
   box-shadow: var(--shadow-inset);
   color: var(--text-primary);
+  font-weight: var(--fw-regular);
   font-size: var(--fs-sm);
   font-family: var(--font-mono);
   letter-spacing: 0.02em;
+  text-transform: none;
   clip-path: var(--clip-chamfer);
   transition:
     border-color var(--dur-base) var(--ease-hud),
@@ -67,9 +48,6 @@
   line-height: var(--lh-mono);
   resize: vertical;
 }
-/* The pseudo-element must sit OUTSIDE :where(): inside it the selector never
-   matches (per css-pseudo, pseudo-elements are invalid in :is()/:where()), and
-   placeholders silently kept the UA default colour. */
 :where(.vui input, .vui textarea)::placeholder {
   color: var(--text-faint);
 }
@@ -84,56 +62,60 @@
   opacity: 0.45;
 }
 :where(.vui input[aria-invalid='true'], .vui textarea[aria-invalid='true'], .vui select[aria-invalid='true']) {
-  border-color: var(--red-500);
+  border-color: var(--tone-danger);
   box-shadow:
     var(--shadow-inset),
     0 0 16px -4px var(--red-glow);
 }
 
-/* Custom select chevron (cyan) */
+/* Custom select chevron: pure CSS gradient so it dynamically tracks --accent */
 :where(.vui select:not([multiple])) {
   padding-inline-end: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2342e3ff' stroke-width='1.5'/%3E%3C/svg%3E");
-  background-position: right 14px center;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
 }
 
-/* ---------- Field wrapper: <label> wrapping a text control ---------- */
+/* ---------- Field wrapper: <label> wrapping a text control ----------
+   Styles both bare text nodes (<label>Email <input></label>) and
+   explicit <span> labels (<label><span>Email</span><input></label>). */
 :where(
   .vui label:has(> input:not([type='checkbox'], [type='radio'])),
   .vui label:has(> textarea),
-  .vui label:has(> select)
+  .vui label:has(> select),
+  .vui .vui-field
 ) {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  color: var(--text-muted);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-2xs);
+  font-family: var(--font-display);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
 
-  /* the leading label text (a bare text node usually sits in a <span>) */
-  & > :where(span):first-child {
-    color: var(--text-muted);
-    font-weight: var(--fw-semibold);
-    font-size: var(--fs-2xs);
-    font-family: var(--font-display);
-    letter-spacing: var(--ls-wide);
-    text-transform: uppercase;
-  }
-  /* a trailing hint */
   & > :where(small) {
     color: var(--text-faint);
+    font-weight: var(--fw-regular);
     font-size: var(--fs-xs);
     font-family: var(--font-mono);
+    letter-spacing: normal;
+    text-transform: none;
   }
-  & > :where(small.error) {
+  & > :where(small[data-tone='danger'], small.vui-error) {
     color: var(--red-400);
   }
 }
 
-/* ---------- Detached label: <label for="id"> beside its control ----------
-   When the control cannot be nested (a component boundary, a grid cell),
-   label[for] + id is the accessible alternative; the label text gets the
-   same eyebrow voice as the wrapping field's <span>. Labels that WRAP a
-   control are excluded: the wrapper patterns above own those (and an
-   inline checkbox row must not be uppercased). */
+/* ---------- Detached label[for] ---------- */
 :where(.vui label[for]:not(:has(input, select, textarea, button))) {
   display: block;
   color: var(--text-muted);
@@ -144,27 +126,20 @@
   text-transform: uppercase;
 }
 
-/* ---------- Form layout: a bare <form> stacks its fields ----------
-   Header/nav forms are owned by header.css (the inline search box), so
-   they're excluded here. A lone action button keeps its natural size;
-   use .block (or a <footer> actions row) when you want more. */
-:where(.vui form:not([role='search'], header *, nav *)) {
+/* ---------- Form layout ---------- */
+:where(.vui form:not([role='search'], .vui-header *, nav *)) {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
-:where(.vui form:not([role='search'], header *, nav *) > :is(button, .button)) {
+:where(.vui form:not([role='search'], .vui-header *, nav *) > :is(button, .vui-btn)) {
   align-self: start;
 }
-
-/* Search row: <form role="search"> lays out inline (field + button) */
-:where(.vui form[role='search']:not(header *, nav *)) {
+:where(.vui form[role='search']:not(.vui-header *, nav *)) {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
-
-/* Actions row: a <footer> closing a form (excluded from footer.css) */
 :where(.vui form > footer) {
   display: flex;
   flex-wrap: wrap;
@@ -172,27 +147,24 @@
   justify-content: flex-end;
   gap: var(--space-3);
 }
-
-/* Fields sharing a row: wrap them in a .vui-row; each stretches equally */
 :where(
-  .vui form :is(.vui-row, .vui-cluster) > label:has(> input:not([type='checkbox'], [type='radio']), > textarea, > select)
+  .vui form :is(.vui-row, .vui-cluster) > :is(label:has(> input:not([type='checkbox'], [type='radio']), > textarea, > select), .vui-field)
 ) {
   flex: 1 1 0%;
   min-inline-size: 0;
 }
 
-/* ---------- Fieldset: a bordered group, <legend> carved into the rim ----------
-   (.rating and .segmented own their fieldsets, so they're excluded.) */
-:where(.vui fieldset:not(.rating, .segmented)) {
+/* ---------- Fieldset ---------- */
+:where(.vui fieldset:not(.vui-rating, .vui-segmented)) {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border: var(--border-hair) solid var(--hairline);
 }
-:where(.vui fieldset:not(.rating, .segmented) > legend) {
-  padding-inline: var(--space-3);
+:where(.vui fieldset:not(.vui-rating, .vui-segmented) > legend) {
+  padding-inline: var(--space-2);
   color: var(--text-muted);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
@@ -200,12 +172,8 @@
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
-/* a choice group (checkboxes / radios) packs tighter */
-:where(.vui fieldset:not(.rating, .segmented):has(> label > :is([type='checkbox'], [type='radio']))) {
-  gap: var(--space-3);
-}
 
-/* ---------- Checkbox & radio (drawn on the element) ---------- */
+/* ---------- Checkbox & Radio ---------- */
 :where(.vui input[type='checkbox']:not([role='switch']), .vui input[type='radio']) {
   --bevel-sm: 4px;
   display: inline-flex;
@@ -220,7 +188,9 @@
   background-color: var(--surface-inset);
   clip-path: var(--clip-notch);
   cursor: pointer;
-  transition: all var(--dur-fast) var(--ease-hud);
+  transition:
+    border-color var(--dur-fast) var(--ease-hud),
+    background-color var(--dur-fast) var(--ease-hud);
 }
 :where(.vui input[type='checkbox']:not([role='switch']), .vui input[type='radio'])::before {
   content: '';
@@ -228,11 +198,13 @@
   inline-size: 10px;
   block-size: 10px;
   transform: scale(0.4);
-  background-color: var(--cyan-400);
-  box-shadow: var(--glow-cyan-sm);
+  background-color: var(--accent);
+  box-shadow: var(--glow-accent-sm);
   clip-path: var(--clip-notch);
   opacity: 0;
-  transition: all var(--dur-fast) var(--ease-hud);
+  transition:
+    transform var(--dur-fast) var(--ease-hud),
+    opacity var(--dur-fast) var(--ease-hud);
 }
 :where(.vui input[type='radio']) {
   border-radius: var(--radius-pill);
@@ -256,19 +228,21 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Inline control labels: <label><input type=checkbox> Text</label> */
 :where(.vui label:has(> input[type='checkbox'], > input[type='radio'])) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   color: var(--text-secondary);
+  font-weight: var(--fw-regular);
   font-size: var(--fs-sm);
   font-family: var(--font-ui);
+  letter-spacing: normal;
+  text-transform: none;
   cursor: pointer;
   user-select: none;
 }
 
-/* ---------- Switch: <input type=checkbox role=switch> ---------- */
+/* ---------- Switch (<input type="checkbox" role="switch">) ---------- */
 :where(.vui input[type='checkbox'][role='switch']) {
   appearance: none;
   position: relative;
@@ -280,7 +254,10 @@
   background-color: var(--surface-inset);
   clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
   cursor: pointer;
-  transition: all var(--dur-base) var(--ease-hud);
+  transition:
+    border-color var(--dur-base) var(--ease-hud),
+    background-color var(--dur-base) var(--ease-hud),
+    box-shadow var(--dur-base) var(--ease-hud);
 }
 :where(.vui input[type='checkbox'][role='switch'])::before {
   position: absolute;
@@ -291,17 +268,20 @@
   background-color: var(--slate-400);
   content: '';
   clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
-  transition: all var(--dur-base) var(--ease-hud);
+  transition:
+    inset-inline-start var(--dur-base) var(--ease-hud),
+    background-color var(--dur-base) var(--ease-hud),
+    box-shadow var(--dur-base) var(--ease-hud);
 }
 :where(.vui input[type='checkbox'][role='switch']:checked) {
   border-color: var(--hairline-accent);
-  background-color: color-mix(in srgb, var(--cyan-400) 16%, transparent);
+  background-color: color-mix(in oklch, var(--accent) 16%, transparent);
   box-shadow: inset 0 0 12px -2px var(--accent-glow);
 }
 :where(.vui input[type='checkbox'][role='switch']:checked)::before {
   inset-inline-start: 26px;
-  background-color: var(--cyan-400);
-  box-shadow: var(--glow-cyan-md);
+  background-color: var(--accent);
+  box-shadow: var(--glow-accent-md);
 }
 :where(.vui input[type='checkbox'][role='switch']:focus-visible) {
   outline: none;
@@ -325,8 +305,8 @@
   inline-size: 14px;
   block-size: 16px;
   margin-block-start: -6px;
-  background-color: var(--cyan-400);
-  box-shadow: var(--glow-cyan-sm);
+  background-color: var(--accent);
+  box-shadow: var(--glow-accent-sm);
   clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
 }
 :where(.vui input[type='range'])::-moz-range-track {
@@ -338,29 +318,13 @@
   inline-size: 14px;
   block-size: 16px;
   border: 0;
-  background-color: var(--cyan-400);
-  box-shadow: var(--glow-cyan-sm);
+  background-color: var(--accent);
+  box-shadow: var(--glow-accent-sm);
   clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
 }
 
-/* ---------- Combobox / autocomplete (top-layer suggestion list) ----------
-   A text <input> paired with a <ul popover="manual" class="listbox"
-   role="listbox"> of <li role="option"> rows. The list lives in the TOP
-   LAYER (the native popover), so it is NEVER clipped by an ancestor's
-   chamfer/notch clip-path or overflow — no teleport-to-body needed, the
-   markup stays authored in place. The browser does not anchor a popover, so
-   position it under the field with VantaUI.placePopover(list, input) on open,
-   and re-call it on scroll/resize while open. Highlight the keyboard-active
-   row with .active (or [aria-selected="true"]).
-
-     <label>NAMES
-       <input role="combobox" aria-expanded="false" aria-controls="ac">
-     </label>
-     <ul id="ac" popover="manual" class="listbox" role="listbox">
-       <li role="option">…</li>
-     </ul>
-*/
-:where(.vui [popover].listbox) {
+/* ---------- Combobox suggestion list (.vui-listbox on [popover]) ---------- */
+:where(.vui [popover].vui-listbox) {
   --bevel-md: 9px;
   position: fixed;
   z-index: 50;
@@ -369,7 +333,7 @@
   max-inline-size: min(24rem, 92vw);
   max-block-size: 16rem;
   margin: 0;
-  padding-block: var(--space-3);
+  padding-block: var(--space-2);
   padding-inline: 0;
   overflow-y: auto;
   list-style: none;
@@ -388,17 +352,17 @@
     overlay var(--dur-fast) allow-discrete,
     display var(--dur-fast) allow-discrete;
 }
-:where(.vui [popover].listbox:popover-open) {
+:where(.vui [popover].vui-listbox:popover-open) {
   opacity: 1;
   translate: 0 0;
 }
 @starting-style {
-  :where(.vui [popover].listbox:popover-open) {
+  :where(.vui [popover].vui-listbox:popover-open) {
     opacity: 0;
     translate: 0 -6px;
   }
 }
-:where(.vui [popover].listbox > li) {
+:where(.vui [popover].vui-listbox > li) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -415,23 +379,19 @@
     color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui [popover].listbox > li:hover),
-:where(.vui [popover].listbox > li.active),
-:where(.vui [popover].listbox > li[aria-selected='true']) {
-  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+:where(.vui [popover].vui-listbox > li:hover),
+:where(.vui [popover].vui-listbox > li[data-active]),
+:where(.vui [popover].vui-listbox > li[aria-selected='true']) {
+  background-color: color-mix(in oklch, var(--accent) 12%, transparent);
   color: var(--text-secondary);
 }
 
-/* ---------- Output: a live readout value (pairs with a range slider) ---------- */
 :where(.vui output) {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
   font-family: var(--font-mono);
 }
 
-/* Accent for any native control we don't fully restyle */
 :where(.vui) {
   accent-color: var(--accent);
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

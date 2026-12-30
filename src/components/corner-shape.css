@@ -1,37 +1,18 @@
 /* ============================================================
-   Progressive enhancement: corner-shape instead of clip-path
-   ONE block for every component (imported LAST in vui.components, so
-   it wins the source-order ties the per-file blocks used to win).
-
-   Where corner-shape (CSS Borders L4, Chromium 139+) is supported, the
-   house cuts are painted with border-radius + corner-shape. Same shape,
-   but it styles ONLY the box (border, background, glow); it never clips
-   the subtree the way clip-path does. Dropdowns escape their panel, and
-   content near the cut is no longer painted away. clip-path in each
-   component file stays as the fallback (Firefox/Safari as of 2026).
-
-   `.vui-clip` opts an element (or a whole subtree) back into clip-path:
-   everything here excludes it, so the base clip-path stays in force:
-   the open, unstroked diagonal at the cost of subtree clipping.
-
-   One-sided full-height diagonals (drawer edges, progress/meter and the
-   switch parallelograms) have no corner-shape equivalent and keep their
-   clip-path everywhere; they are deliberately absent here.
-
-   The base-layer primitives (.vui-chamfer/.vui-notch, <pre>) convert in
-   base/primitives.css: they must stay in the earlier vui.base position so
-   component rules keep beating them on layer order. (.vui-panel is the
-   panel component itself as of v3.0 and converts here, in the list below.)
+   Progressive Enhancement: corner-shape (Chromium 139+)
+   Imported LAST in vui.components so it wins source-order ties.
+   Shapes only the box (border, background, glow) without clipping
+   child popovers/dropdowns. Opt back into clip-path with .vui-clip.
    ============================================================ */
 
 @supports (corner-shape: bevel) {
-  /* ---- Chamfer plates: cut top-start + bottom-end (--bevel-md) ---- */
+  /* Chamfer plates: cut top-start + bottom-end (--bevel-md) */
   :where(
     .vui
       :is(
-        .vui-panel,
-        button:not([role='tab'], [role='switch'], nav *),
-        .button,
+        .vui-panel:not([data-shape='square']),
+        button:not([role='tab'], [role='switch'], nav *, [data-shape='square']),
+        .vui-btn:not([data-shape='square']),
         input:not(
             [type='checkbox'],
             [type='radio'],
@@ -44,21 +25,21 @@
           ),
         textarea,
         select,
-        [popover].listbox,
-        [role='status']:not(.spinner),
+        [popover].vui-listbox,
+        .vui-alert,
+        [role='status']:not(.vui-spinner),
         [role='alert'],
-        details:not(.dropdown),
-        details.dropdown > summary,
-        details.dropdown > :is(menu, nav, ul),
-        [popover].menu,
-        .scroll:has(> table),
-        .table-scroll,
-        dialog:not(.left, .right),
-        header form,
-        header.float,
-        .avatar:not(.round, .hex),
-        .skeleton:not(.circle),
-        .toast
+        details:not(.vui-dropdown),
+        details.vui-dropdown > summary,
+        details.vui-dropdown > :is(menu, nav, ul),
+        [popover].vui-menu,
+        .vui-table-scroll,
+        dialog:not(.vui-drawer),
+        .vui-header form,
+        .vui-header[data-variant='float'],
+        .vui-avatar:not([data-shape='round'], [data-shape='hex']),
+        .vui-skeleton:not([data-shape='circle'], [data-shape='text']),
+        .vui-toast
       ):not(.vui-clip, .vui-clip *)
   ) {
     clip-path: none;
@@ -68,25 +49,23 @@
     corner-end-end-shape: bevel;
   }
 
-  /* ---- Notched plates: all four corners cut (--bevel-sm).
-     After the chamfer rule so it wins the tie on double-matches
-     (e.g. button.icon). The tooltips and the stepper node are
-     pseudo/JS nodes, so they convert without a .vui-clip escape. ---- */
+  /* Notched plates: all four corners cut (--bevel-sm) */
   :where(
     .vui
       :is(
-        :is(button, .button).icon,
-        :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child),
+        :is(button, .vui-btn)[data-icon],
+        :is(button, .vui-btn)[data-shape='notch'],
+        .vui-panel[data-shape='notch'],
         input[type='checkbox']:not([role='switch']),
-        .badge,
-        .segmented,
-        nav.pagination :is(a, button),
+        .vui-badge,
+        .vui-segmented,
+        .vui-pagination :is(a, button),
         [role='toolbar'],
-        .toolbar
+        .vui-toolbar
       ):not(.vui-clip, .vui-clip *)
   ),
   :where(.vui input[type='checkbox']:not([role='switch']))::before,
-  :where(.vui ol.stepper:not(.vui-clip):not(.vui-clip *) > li)::before,
+  :where(.vui .vui-stepper:not(.vui-clip):not(.vui-clip *) > li)::before,
   :where(.vui [data-tip])::after,
   #vui-tooltip {
     clip-path: none;
@@ -94,66 +73,34 @@
     corner-shape: bevel;
   }
 
-  /* Carousel arrows + marker dots. Kept out of the list above on purpose:
-     an engine that ships corner-shape without the CSS carousel would drop
-     any selector list naming ::scroll-button, taking the badges & co with it. */
-  :where(.vui .carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-start),
-  :where(.vui .carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-end),
-  :where(.vui .carousel:not(.vui-clip):not(.vui-clip *)) > *::scroll-marker {
+  /* Carousel native controls (separate rule so unsupported engines ignore cleanly) */
+  :where(.vui .vui-carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-start),
+  :where(.vui .vui-carousel:not(.vui-clip):not(.vui-clip *))::scroll-button(inline-end),
+  :where(.vui .vui-carousel:not(.vui-clip):not(.vui-clip *)) > *::scroll-marker {
     clip-path: none;
     border-radius: var(--bevel-sm);
     corner-shape: bevel;
   }
 
-  /* ---- Per-component follow-ups (must come after the generic rules) ---- */
-
-  /* panel `notch` = all four corners cut */
-  :where(.vui .vui-panel.notch:not(.vui-clip):not(.vui-clip *)) {
-    border-radius: var(--bevel-sm);
-    corner-shape: bevel;
-  }
-  /* Stage chrome must echo the plate's cut corners. corner-shape clips the
-     panel's own background/border but NOT its children, so the opaque
-     header/footer bar in a stage panel would otherwise square off the bevelled
-     corners. Give the top bar the plate's top-start cut and the bottom bar its
-     bottom-end cut (notch cuts both ends of each bar). The clip-path fallback
-     needs none of this: it clips the whole subtree. */
-  :where(.vui .vui-panel.stage:not(.vui-clip):not(.vui-clip *) > header) {
+  /* Stage panel header/footer echo the bevelled corners */
+  :where(.vui .vui-panel[data-surface='stage']:not(.vui-clip):not(.vui-clip *) > header) {
     border-start-start-radius: var(--bevel-md);
     corner-start-start-shape: bevel;
   }
-  :where(.vui .vui-panel.stage:not(.vui-clip):not(.vui-clip *) > footer) {
+  :where(.vui .vui-panel[data-surface='stage']:not(.vui-clip):not(.vui-clip *) > footer) {
     border-end-end-radius: var(--bevel-md);
     corner-end-end-shape: bevel;
   }
-  :where(.vui .vui-panel.stage.notch:not(.vui-clip):not(.vui-clip *) > header) {
+  :where(.vui .vui-panel[data-surface='stage'][data-shape='notch']:not(.vui-clip):not(.vui-clip *) > header) {
     border-start-start-radius: var(--bevel-sm);
     border-start-end-radius: var(--bevel-sm);
     corner-start-start-shape: bevel;
     corner-start-end-shape: bevel;
   }
-  :where(.vui .vui-panel.stage.notch:not(.vui-clip):not(.vui-clip *) > footer) {
+  :where(.vui .vui-panel[data-surface='stage'][data-shape='notch']:not(.vui-clip):not(.vui-clip *) > footer) {
     border-end-start-radius: var(--bevel-sm);
     border-end-end-radius: var(--bevel-sm);
     corner-end-start-shape: bevel;
-    corner-end-end-shape: bevel;
-  }
-
-  /* The segmented track's clip-path fallback clipped the end segments'
-     highlight to the notch; corner-shape doesn't clip children, so bevel each
-     end item's OUTER corners to follow the track (inner corners, where
-     segments meet, stay square). The leg is the track bevel minus the 3px
-     track padding, so the cuts run parallel to the parent notch. */
-  :where(.vui .segmented:not(.vui-clip):not(.vui-clip *) > label:first-child) {
-    border-start-start-radius: calc(var(--bevel-sm) - 3px);
-    border-end-start-radius: calc(var(--bevel-sm) - 3px);
-    corner-start-start-shape: bevel;
-    corner-end-start-shape: bevel;
-  }
-  :where(.vui .segmented:not(.vui-clip):not(.vui-clip *) > label:last-child) {
-    border-start-end-radius: calc(var(--bevel-sm) - 3px);
-    border-end-end-radius: calc(var(--bevel-sm) - 3px);
-    corner-start-end-shape: bevel;
     corner-end-end-shape: bevel;
   }
 }

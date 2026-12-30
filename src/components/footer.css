@@ -1,34 +1,26 @@
 /* ============================================================
-   Footer (semantic, zero-class)
-   A <footer> in a .vui scope becomes a tactical footer. Three shapes,
-   one element; pick with a single helper:
-     • default            a hairline strip: brand · links · legal
-     • footer.status      a dense HUD telemetry bar (IDE-style readouts)
-     • footer.columns     a multi-column sitemap footer
-
-   Scope is POSITIVE (v3.0): the strip is a <footer> sitting directly on
-   the .vui root, the bottom bar of an app frame, or a direct child of a
-   .vui <body>. A footer nested deeper (panel, dialog, form actions row)
-   never becomes the app strip; panel.css / overlay.css / forms.css own
-   those.
+   Footer (.vui-footer)
+   Explicit app/page footer with three layouts:
+     default                  hairline strip (brand, links, legal)
+     data-layout="status"     dense IDE/HUD telemetry status bar
+     data-layout="columns"    multi-column sitemap footer
+   Modifiers: data-glow, data-surface="base".
    ============================================================ */
 
-:where(.vui > footer, .vui:has(> main) > footer, body.vui > footer) {
+:where(.vui .vui-footer) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-3) var(--space-5);
   padding-inline: var(--hud-edge);
-  padding-block: var(--space-5);
+  padding-block: var(--space-4);
   border-block-start: var(--border-hair) solid var(--hairline);
   background-color: var(--bg-void);
   color: var(--text-muted);
   font-size: var(--fs-xs);
   font-family: var(--font-mono);
 
-  /* ---------- Brand: first link or heading ---------- */
-  & > :where(a:first-of-type),
-  & > :where(:is(h1, h2, h3, h4, h5, h6):first-of-type) {
+  & > :where(.vui-brand, a:first-of-type, :is(h1, h2, h3, h4, h5, h6):first-of-type) {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -41,22 +33,21 @@
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
   }
-  & > :where(a:first-of-type) b {
+  & > :where(.vui-brand, a:first-of-type) b {
     color: var(--accent);
   }
-  & > :where(a:first-of-type) :where(img, svg) {
-    inline-size: 26px;
-    block-size: 26px;
+  & > :where(.vui-brand, a:first-of-type) :where(img, svg) {
+    inline-size: 24px;
+    block-size: 24px;
     color: var(--accent);
-    filter: drop-shadow(var(--glow-cyan-sm));
+    filter: drop-shadow(var(--glow-accent-sm));
   }
 
-  /* ---------- Links: a <nav> of <a>s, or loose trailing <a>s ---------- */
   & :where(nav) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3) var(--space-5);
+    gap: var(--space-2) var(--space-4);
   }
   & :where(nav a),
   & > :where(a:not(:first-of-type)) {
@@ -72,28 +63,15 @@
     color: var(--accent);
   }
 
-  /* ---------- Legal line ---------- */
   & :where(small) {
     color: var(--text-faint);
     font-size: var(--fs-2xs);
     letter-spacing: var(--ls-wide);
   }
-
-  /* ---------- Spacer helpers ---------- */
-  & > :where(.max) {
-    flex: 1 1 auto;
-  }
-  & > :where(.right) {
-    margin-inline-start: auto;
-  }
 }
 
-/* ============================================================
-   Variant: footer.status — HUD telemetry bar
-   Each direct child is a readout cell with a hairline divider; mark an
-   accent-lit reading with .signal, push cells apart with .max.
-   ============================================================ */
-:where(.vui footer.status) {
+/* ---- Status telemetry strip ---- */
+:where(.vui .vui-footer[data-layout='status']) {
   flex-wrap: nowrap;
   gap: 0;
   padding-block: 0;
@@ -109,7 +87,7 @@
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     padding-inline: 14px;
     padding-block: 7px;
     border-inline-end: var(--border-hair) solid var(--hairline);
@@ -121,37 +99,30 @@
     color: var(--text-primary);
     font-weight: var(--fw-regular);
   }
-  & > :where(.signal) {
-    color: var(--accent);
+  & > :where([data-signal], .vui-signal) {
+    color: var(--_tone, var(--accent));
   }
-  & > :where(.signal) b {
-    color: var(--accent);
-    text-shadow: var(--text-glow-cyan);
+  & > :where([data-signal], .vui-signal) b {
+    color: var(--_tone, var(--accent));
+    text-shadow: 0 0 10px color-mix(in oklch, var(--_tone, var(--accent)) 55%, transparent);
   }
   & > *:last-child,
-  & > :where(.max) {
+  & > :where(.vui-spacer) {
     border-inline-end: 0;
-  }
-  & > :where(.max) {
-    flex: 1 1 auto;
   }
 }
 
-/* ============================================================
-   Variant: footer.columns — sitemap
-   Columns are <nav>/<section> blocks with a heading + links. A child
-   marked .bottom spans the full width as a base bar under the columns.
-   ============================================================ */
-:where(.vui footer.columns) {
+/* ---- Multi-column sitemap footer ---- */
+:where(.vui .vui-footer[data-layout='columns']) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   align-items: start;
   justify-items: start;
   gap: var(--space-8);
-  padding-block: var(--space-9);
+  padding-block: var(--space-10);
   text-align: start;
 
-  & > :where(nav, section, div):not(.bottom) {
+  & > :where(nav, section, div):not(.vui-footer-bottom) {
     display: flex;
     flex-direction: column;
     align-items: start;
@@ -163,27 +134,7 @@
     align-items: start;
     gap: 6px;
   }
-  /* a brand block in the lead column (first link + its emblem) */
-  & :where(section > a:first-child) {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text-secondary);
-    font-weight: var(--fw-bold);
-    font-family: var(--font-display);
-    letter-spacing: var(--ls-wide);
-    text-transform: uppercase;
-  }
-  & :where(section > a:first-child) b {
-    color: var(--accent);
-  }
-  & :where(img, svg) {
-    inline-size: 26px;
-    block-size: 26px;
-    color: var(--accent);
-    filter: drop-shadow(var(--glow-cyan-sm));
-  }
-  & :where(h1, h2, h3, h4, h5, h6, .label) {
+  & :where(h1, h2, h3, h4, h5, h6, .vui-label) {
     margin: 0;
     color: var(--text-muted);
     font-weight: var(--fw-semibold);
@@ -203,7 +154,6 @@
   & :where(nav a:hover, section a:hover) {
     color: var(--accent);
   }
-  /* lead column blurb */
   & :where(p) {
     max-inline-size: 30ch;
     margin: 0;
@@ -211,24 +161,23 @@
     font-size: var(--fs-sm);
     line-height: var(--lh-mono);
   }
-  /* full-width base bar under the columns */
-  & > :where(.bottom) {
+  & > :where(.vui-footer-bottom) {
     display: flex;
     flex-wrap: wrap;
     grid-column: 1 / -1;
     align-items: center;
-    gap: var(--space-4) var(--space-6);
-    margin-block-start: var(--space-5);
-    padding-block-start: var(--space-5);
+    gap: var(--space-3) var(--space-5);
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-4);
     border-block-start: var(--border-hair) solid var(--hairline);
   }
 }
 
-/* ---------- Tone helpers ---------- */
-:where(.vui footer.glow) {
+/* ---- Modifiers ---- */
+:where(.vui .vui-footer[data-glow]) {
   border-block-start-color: var(--hairline-accent);
   box-shadow: 0 -1px 0 var(--accent-glow);
 }
-:where(.vui footer.base) {
+:where(.vui .vui-footer[data-surface='base']) {
   background-color: var(--bg-base);
 }

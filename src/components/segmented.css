@@ -1,23 +1,22 @@
 /* ============================================================
-   Segmented control
-   A single-select switch: a .segmented track of <label> chips,
-   each wrapping a radio <input> (+ optional leading <i>). The
-   checked segment lights up. Zero-JS: it's real radios, so it
-   posts and keyboards like a radiogroup. Size with .small, tone
-   with a colour word. (For a multi-action button cluster use the
-   <menu class="group"> button group instead.)
+   Segmented Control (.vui-segmented)
+   Single-select radio track.
+   Attributes:
+     data-tone="accent | info | warn | danger | success | muted"
+     data-size="sm | md | lg"
    ============================================================ */
-:where(.vui .segmented) {
-  --_c: var(--accent);
+
+:where(.vui .vui-segmented) {
+  --_seg-tone: var(--_tone, var(--accent));
+  --bevel-sm: 6px;
   display: inline-flex;
   padding: 3px;
   border: var(--border-hair) solid var(--hairline-strong);
   background-color: var(--surface-inset);
   box-shadow: var(--shadow-inset);
   clip-path: var(--clip-notch);
-  --bevel-sm: 6px;
 }
-:where(.vui .segmented > label) {
+:where(.vui .vui-segmented > label) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -35,36 +34,34 @@
     color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui .segmented > label > input) {
+:where(.vui .vui-segmented > label > input) {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
   opacity: 0;
   pointer-events: none;
 }
-:where(.vui .segmented > label > i) {
+:where(.vui .vui-segmented > label > .vui-icon) {
   font-size: var(--fs-md);
 }
-:where(.vui .segmented > label:hover) {
+:where(.vui .vui-segmented > label:hover) {
   color: var(--text-secondary);
 }
-:where(.vui .segmented > label:has(> input:checked)) {
-  background-color: color-mix(in srgb, var(--_c) 16%, transparent);
-  color: var(--_c);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--_c) 40%, transparent);
+:where(.vui .vui-segmented > label:has(> input:checked)) {
+  background-color: color-mix(in oklch, var(--_seg-tone) 16%, transparent);
+  color: var(--_seg-tone);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--_seg-tone) 40%, transparent);
 }
-:where(.vui .segmented > label:has(> input:focus-visible)) {
+:where(.vui .vui-segmented > label:has(> input:focus-visible)) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-
-:where(.vui .segmented.small > label) {
+:where(.vui .vui-segmented[data-size='sm'] > label) {
   padding-inline: 10px;
   padding-block: 5px;
 }
-
-:where(.vui .segmented.amber) { --_c: var(--amber-500); }
-:where(.vui .segmented.red)   { --_c: var(--red-500); }
-:where(.vui .segmented.green) { --_c: var(--green-500); }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */
+:where(.vui .vui-segmented[data-size='lg'] > label) {
+  padding-inline: 18px;
+  padding-block: 9px;
+  font-size: var(--fs-xs);
+}

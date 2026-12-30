@@ -1,44 +1,14 @@
 /* ============================================================
-   Webfonts
-   Closest matches to the angular, technical, military-readout type
-   of the VantaUI / KHODTECH HUD.
-     - Chakra Petch     -> display / headings / UI labels (angular)
-     - Rajdhani         -> condensed HUD readouts, numerics, gauges
-     - Share Tech Mono  -> telemetry, data dumps, terminal output
-
-   ------------------------------------------------------------
-   ZERO-CLS FONT LOADING
-   `display=swap` paints text immediately in a fallback, then swaps to
-   the webfont when it streams in. Normally that swap reflows the page
-   (Cumulative Layout Shift) because the fallback has different metrics.
-
-   The three `@font-face` blocks below are *metric-matched fallbacks*:
-   each aliases a local system font (Arial / Courier New) and overrides
-   its size, ascent and descent so it occupies the EXACT same space as
-   the real webfont. They sit second in every --font-* stack, so the
-   first paint already has the right geometry and the swap causes ~zero
-   layout shift. This is the same technique Nuxt Fonts / fontaine generate.
-
-   Override values were measured empirically against the live webfonts
-   (canvas fontBoundingBox + average advance width). No JS, no build
-   step, works whether the webfonts come from the CDN or are self-hosted.
-   ------------------------------------------------------------
-   To ship fully offline: self-host the three families as woff2 +
-   explicit @font-face, delete the @import below, and KEEP these
-   fallback blocks (they still kill CLS while the local woff2 decodes).
-   For the fastest real-font fetch, add to your <head>:
-     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   Webfont Metric-Matched Fallbacks (Zero-CLS, Zero Network)
+   Core VantaUI ships zero remote @import rules so bundlers like
+   LightningCSS and font managers like Nuxt Fonts never choke.
+   To load the Google Fonts automatically, also import:
+     import 'vantaui-css/fonts';
+   Or load Chakra Petch, Rajdhani, Share Tech Mono, and Material
+   Symbols Outlined via <link> or your framework's font module.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,500&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
-
-/* Icon ligature font. Inside .vui, <i>home</i> renders an icon (see base/elements.css).
-   `display=block` hides the raw ligature text until the glyph font streams in. */
-@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block');
-
-/* ---- Metric-matched fallbacks (eliminate the swap reflow) ---- */
-
-/* Chakra Petch ≈ Arial (size-adjust ~100%: nearly 1:1 advance widths) */
+/* Chakra Petch fallback */
 @font-face {
   font-style: normal;
   font-weight: 300 700;
@@ -50,7 +20,7 @@
   line-gap-override: 0%;
 }
 
-/* Rajdhani is condensed → squeeze the fallback's advance width to match */
+/* Rajdhani fallback (condensed) */
 @font-face {
   font-style: normal;
   font-weight: 400 700;
@@ -62,7 +32,7 @@
   line-gap-override: 0%;
 }
 
-/* Share Tech Mono ≈ Courier New (mono → mono) */
+/* Share Tech Mono fallback */
 @font-face {
   font-style: normal;
   font-weight: 400;

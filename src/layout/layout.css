@@ -1,143 +1,103 @@
 /* ============================================================
-   Layout system (responsive-first)
-   Container, content section, flex helpers, a zero-config auto grid,
-   a 12-column mobile-first grid, and breakpoint show/hide utilities.
-
+   Layout System (responsive-first, Dashboard & Wiki ready)
    Breakpoints (min-width, mobile-first):
      s  36rem / 576px      m  48rem / 768px
      l  64rem / 1024px     xl 80rem / 1280px
 
-   Reach for .vui-autogrid first: it's breakpoint-free (columns flow from
-   a --vui-min track) and can never force a min-width overflow. The auto grid
-   is already container-intrinsic (columns track the PARENT's width, not the
-   viewport), so most responsive layouts need no queries at all. The 12-column
-   .vui-grid is the explicit escape hatch for asymmetric / editorial layouts
-   that need hand-counted spans, the BeerCSS way:
-     <div class="vui-grid">
-       <div class="vui-s12 vui-m6 vui-l4">…</div> …
-     </div>
-   It's overflow-proof too — its column gap collapses on narrow viewports
-   (--vui-grid-col-gap) so 12 fixed tracks can't impose a hard min width.
+   Primitives:
+     .vui-container   [data-size="narrow | wide | fluid"]
+     .vui-section     [data-surface="inset"] [data-flush]
+     .vui-stack       vertical flex rhythm
+     .vui-row         horizontal flex ([data-wrap], [data-stack="sm|md|lg"])
+     .vui-cluster     wrapping horizontal flex
+     .vui-between     space-between flex row
+     .vui-center      centered grid
+     .vui-spacer      flex spacer
+     .vui-autogrid    intrinsic responsive grid (--vui-min, [data-fit])
+     .vui-grid        12-col grid (vui-s1..12, vui-m1..12, vui-l1..12, vui-xl1..12)
    ============================================================ */
 
-/* ---------- Container ----------
-   A layout WRAPPER, not a component: nest panels/sections INSIDE it
-   (`<div class="vui-container"><article class="vui-panel">…</article></div>`).
-   Don't put it on a panel directly — inside an app frame the stage zeroes its
-   inline padding (appshell.css), which would then strip the panel's own inset. */
+/* ---------- Container ---------- */
 .vui-container {
   max-inline-size: var(--container-max);
   margin-inline: auto;
   padding-inline: var(--container-pad);
 }
-.vui-container--narrow {
+.vui-container[data-size='narrow'] {
   max-inline-size: var(--container-narrow);
 }
-.vui-container--fluid {
+.vui-container[data-size='wide'] {
+  max-inline-size: var(--container-wide);
+}
+.vui-container[data-size='fluid'] {
   max-inline-size: none;
 }
 
-/* ---------- Section (semantic zone) ----------
-   A bare <section> is a titled "zone": a thematic part of a larger whole. (Per
-   HTML, a <section> should carry a heading; a styling-only wrapper is a <div>,
-   not a <section>, so this band only dresses genuinely semantic sections.) It
-   renders as a content band (a leading hairline divider, generous block
-   padding, and a scroll anchor), so stacked sections read as one rhythmic
-   document (the first drops its divider). A child heading is the title; a
-   `.blurb` paragraph is the lead.
-
-   Context-aware: a <section> nested inside a .vui-panel or another <section>
-   is a SUB-zone, so it lightens to a smaller block rhythm (the parent already
-   owns the outer padding).
-
-   No surface by default, so it nests cleanly, unlike the chamfered panel
-   (.vui-panel), which is a self-contained, independently-distributable
-   composition you opt into by name.
-   Tune with one word: `flush` (no divider) or `boxed` (a faint inset zone
-   surface, bounded but lighter than a panel, with no chamfer or shadow).
-
-   `.vui-section` is the explicit ALIAS: apply the same band to a non-section
-   element (e.g. a <div>). It sets no `display`, so it composes with `vui-prose`
-   (readable measure) or `vui-stack` (child rhythm).
-
-   Footer sitemap columns (a <section> inside footer.columns) are excluded,
-   because they are layout columns, not content bands (see footer.css). */
-:where(.vui section:not(:where(footer *))),
-.vui-section {
-  padding-block: var(--space-9);
+/* ---------- Explicit Content Section (.vui-section) ----------
+   Bare <section> stays neutral so semantic grouping never adds surprise
+   padding or borders. Opt in with .vui-section for banded content zones. */
+:where(.vui .vui-section) {
+  padding-block: var(--space-10);
   border-block-start: var(--border-hair) solid var(--hairline);
   scroll-margin-block-start: var(--space-6);
 }
-:where(.vui section:not(:where(footer *))):first-child,
-.vui-section:first-child {
+:where(.vui .vui-section:first-child),
+:where(.vui .vui-section[data-flush]) {
   border-block-start: 0;
 }
-:where(.vui section:not(:where(footer *))) > .blurb,
-.vui-section > .blurb {
-  margin-block: 0;
-  color: var(--text-secondary);
-}
-
-/* Nested = sub-zone: a section that is a DIRECT child of a .vui-panel or
-   another <section> lightens to a smaller block rhythm (the parent owns the
-   outer padding). Direct child, not descendant: wrapping a section in its own
-   box is deliberate structure, and a descendant rule would also lighten
-   sections sitting inside any structural wrapper (e.g. a demo shell). After
-   the base rule so it wins. (A bare <article> is neutral as of v3.0 and owns
-   no padding, so it no longer lightens its sections.) */
-:where(.vui :is(.vui-panel, section) > section:not(:where(footer *))),
-:where(.vui :is(.vui-panel, section) > .vui-section) {
+:where(.vui :is(.vui-panel, .vui-section) > .vui-section) {
   padding-block: var(--space-6);
 }
-
-/* `flush`: a zone with no leading divider. */
-:where(.vui section.flush:not(:where(footer *))),
-.vui-section.flush {
-  border-block-start: 0;
-}
-
-/* `boxed`: a faint inset zone surface. Bounded, but visibly lighter than the
-   chamfered .vui-panel (no clip-path, no shadow). The full border also
-   supersedes the leading divider, so the box reads cleanly. */
-:where(.vui section.boxed:not(:where(footer *))),
-.vui-section.boxed {
-  padding: var(--space-5);
+:where(.vui .vui-section[data-surface='inset']) {
+  padding: var(--space-4);
   border: var(--border-hair) solid var(--hairline);
   background-color: var(--surface-inset);
 }
 
-/* ---------- Flex helpers ----------
-   These named composites (row/col/stack/cluster/center/between/spacer) are the
-   RECOMMENDED way to express common layout intent — reach for them first. The
-   atomic flex utilities in utilities.css (.vui-flex plus the .vui-items-,
-   .vui-justify-, and .vui-flex-1 family) are the escape hatch for one-off
-   arrangements a helper doesn't cover. They intentionally coexist; pick the
-   helper when one fits. */
+/* ---------- Flex Composites ---------- */
 .vui-row {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--gutter);
+  gap: var(--space-4);
 }
-.vui-row--wrap {
+.vui-row[data-wrap] {
   flex-wrap: wrap;
 }
+/* Responsive stacking: row stacks vertically below the named breakpoint */
+@media (max-width: 35.999rem) {
+  .vui-row[data-stack='sm'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (max-width: 47.999rem) {
+  .vui-row[data-stack='md'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (max-width: 63.999rem) {
+  .vui-row[data-stack='lg'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .vui-col {
   display: flex;
   flex-direction: column;
 }
-/* Vertical rhythm stack */
 .vui-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
-/* Horizontal cluster that wraps */
 .vui-cluster {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 .vui-center {
   display: grid;
@@ -145,180 +105,100 @@
 }
 .vui-between {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 .vui-spacer {
   flex: 1 1 auto;
 }
 
-/* ---------- Auto grid (zero-config, truly responsive) ---------- */
-/* Cards flow and wrap; control the min track via --vui-min. */
+/* ---------- Auto Grid (intrinsic, breakpoint-free) ---------- */
 .vui-autogrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(var(--vui-min, 16rem), 100%), 1fr));
   gap: var(--gutter);
 }
-/* --fit: the trailing (partial) row's items stretch to fill the width.
-   CSS grid can't do this — auto-fit only collapses tracks that are empty
-   across the WHOLE grid, so a partial last row sitting under full rows
-   never stretches. A wrapping flex track does: every item grows to share
-   the leftover space on its own row, the last row included. */
-.vui-autogrid--fit {
+.vui-autogrid > * {
+  min-inline-size: 0;
+}
+.vui-autogrid[data-fit] {
   display: flex;
   flex-wrap: wrap;
 }
-.vui-autogrid--fit > * {
+.vui-autogrid[data-fit] > * {
   flex: 1 1 min(var(--vui-min, 16rem), 100%);
+  min-inline-size: 0;
 }
 
-/* ---------- 12-column grid ---------- */
-/* An explicit ESCAPE HATCH for asymmetric / editorial layouts (e.g. a 4/8
-   split). For most responsive grids reach for .vui-autogrid first — it's
-   breakpoint-free and can't overflow. When you DO need column counting, this
-   grid is overflow-proof: 12 fixed tracks would otherwise impose a hard min
-   width from their 11 column-gaps alone (11 × --gutter), so the column gap is
-   a collapsing token (--vui-grid-col-gap) that shrinks on narrow viewports.
-   Row gap keeps the full --gutter for stacked items. */
+/* ---------- 12-Column Grid ---------- */
 .vui-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--vui-grid-col-gap);
   row-gap: var(--gutter);
 }
-/* Direct children span full width by default (stack on mobile), then
-   opt into smaller spans at each breakpoint. Span logic is centralised:
-   the s/m/l classes only set a custom property.
-
-   Custom properties inherit, so without this reset a grid item that sets
-   --col-l (e.g. a <div class="vui-panel vui-l4">) would leak that value into the
-   children of ANY grid nested inside it — making bare .vui-s12 rows silently
-   span 4 and pile onto one line (and overflow). Resetting the three span vars
-   to the guaranteed-invalid value on every grid item walls each grid off: a
-   child's span comes only from its own s/m/l classes, else the var() fallback.
-
-   min-inline-size:0 lets an item shrink below its content's min-content size
-   (grid items default to min-width:auto), so wide/nowrap content scrolls
-   inside the item instead of forcing the whole grid — and page — wider. */
 .vui-grid > * {
   --col-s: initial;
   --col-m: initial;
   --col-l: initial;
+  --col-xl: initial;
   grid-column: span var(--col-s, 12);
   min-inline-size: 0;
 }
 
-.vui-s1 {
-  --col-s: 1;
-}
-.vui-s2 {
-  --col-s: 2;
-}
-.vui-s3 {
-  --col-s: 3;
-}
-.vui-s4 {
-  --col-s: 4;
-}
-.vui-s5 {
-  --col-s: 5;
-}
-.vui-s6 {
-  --col-s: 6;
-}
-.vui-s7 {
-  --col-s: 7;
-}
-.vui-s8 {
-  --col-s: 8;
-}
-.vui-s9 {
-  --col-s: 9;
-}
-.vui-s10 {
-  --col-s: 10;
-}
-.vui-s11 {
-  --col-s: 11;
-}
-.vui-s12 {
-  --col-s: 12;
-}
+.vui-s1  { --col-s: 1; }
+.vui-s2  { --col-s: 2; }
+.vui-s3  { --col-s: 3; }
+.vui-s4  { --col-s: 4; }
+.vui-s5  { --col-s: 5; }
+.vui-s6  { --col-s: 6; }
+.vui-s7  { --col-s: 7; }
+.vui-s8  { --col-s: 8; }
+.vui-s9  { --col-s: 9; }
+.vui-s10 { --col-s: 10; }
+.vui-s11 { --col-s: 11; }
+.vui-s12 { --col-s: 12; }
 
-.vui-m1 {
-  --col-m: 1;
-}
-.vui-m2 {
-  --col-m: 2;
-}
-.vui-m3 {
-  --col-m: 3;
-}
-.vui-m4 {
-  --col-m: 4;
-}
-.vui-m5 {
-  --col-m: 5;
-}
-.vui-m6 {
-  --col-m: 6;
-}
-.vui-m7 {
-  --col-m: 7;
-}
-.vui-m8 {
-  --col-m: 8;
-}
-.vui-m9 {
-  --col-m: 9;
-}
-.vui-m10 {
-  --col-m: 10;
-}
-.vui-m11 {
-  --col-m: 11;
-}
-.vui-m12 {
-  --col-m: 12;
-}
+.vui-m1  { --col-m: 1; }
+.vui-m2  { --col-m: 2; }
+.vui-m3  { --col-m: 3; }
+.vui-m4  { --col-m: 4; }
+.vui-m5  { --col-m: 5; }
+.vui-m6  { --col-m: 6; }
+.vui-m7  { --col-m: 7; }
+.vui-m8  { --col-m: 8; }
+.vui-m9  { --col-m: 9; }
+.vui-m10 { --col-m: 10; }
+.vui-m11 { --col-m: 11; }
+.vui-m12 { --col-m: 12; }
 
-.vui-l1 {
-  --col-l: 1;
-}
-.vui-l2 {
-  --col-l: 2;
-}
-.vui-l3 {
-  --col-l: 3;
-}
-.vui-l4 {
-  --col-l: 4;
-}
-.vui-l5 {
-  --col-l: 5;
-}
-.vui-l6 {
-  --col-l: 6;
-}
-.vui-l7 {
-  --col-l: 7;
-}
-.vui-l8 {
-  --col-l: 8;
-}
-.vui-l9 {
-  --col-l: 9;
-}
-.vui-l10 {
-  --col-l: 10;
-}
-.vui-l11 {
-  --col-l: 11;
-}
-.vui-l12 {
-  --col-l: 12;
-}
+.vui-l1  { --col-l: 1; }
+.vui-l2  { --col-l: 2; }
+.vui-l3  { --col-l: 3; }
+.vui-l4  { --col-l: 4; }
+.vui-l5  { --col-l: 5; }
+.vui-l6  { --col-l: 6; }
+.vui-l7  { --col-l: 7; }
+.vui-l8  { --col-l: 8; }
+.vui-l9  { --col-l: 9; }
+.vui-l10 { --col-l: 10; }
+.vui-l11 { --col-l: 11; }
+.vui-l12 { --col-l: 12; }
+
+.vui-xl1  { --col-xl: 1; }
+.vui-xl2  { --col-xl: 2; }
+.vui-xl3  { --col-xl: 3; }
+.vui-xl4  { --col-xl: 4; }
+.vui-xl5  { --col-xl: 5; }
+.vui-xl6  { --col-xl: 6; }
+.vui-xl7  { --col-xl: 7; }
+.vui-xl8  { --col-xl: 8; }
+.vui-xl9  { --col-xl: 9; }
+.vui-xl10 { --col-xl: 10; }
+.vui-xl11 { --col-xl: 11; }
+.vui-xl12 { --col-xl: 12; }
 
 @media (min-width: 48rem) {
   .vui-grid > * {
@@ -330,48 +210,34 @@
     grid-column: span var(--col-l, var(--col-m, var(--col-s, 12)));
   }
 }
-
-/* ---------- Breakpoint show/hide (hide-only — keeps natural display) ---------- */
-@media (max-width: 35.999rem) {
-  .vui-from-s {
-    display: none !important;
+@media (min-width: 80rem) {
+  .vui-grid > * {
+    grid-column: span var(--col-xl, var(--col-l, var(--col-m, var(--col-s, 12))));
   }
+}
+
+/* ---------- Breakpoint Show / Hide ---------- */
+@media (max-width: 35.999rem) {
+  .vui-from-s { display: none !important; }
 }
 @media (min-width: 36rem) {
-  .vui-until-s {
-    display: none !important;
-  }
+  .vui-until-s { display: none !important; }
 }
-
 @media (max-width: 47.999rem) {
-  .vui-from-m {
-    display: none !important;
-  }
+  .vui-from-m { display: none !important; }
 }
 @media (min-width: 48rem) {
-  .vui-until-m {
-    display: none !important;
-  }
+  .vui-until-m { display: none !important; }
 }
-
 @media (max-width: 63.999rem) {
-  .vui-from-l {
-    display: none !important;
-  }
+  .vui-from-l { display: none !important; }
 }
 @media (min-width: 64rem) {
-  .vui-until-l {
-    display: none !important;
-  }
+  .vui-until-l { display: none !important; }
 }
-
 @media (max-width: 79.999rem) {
-  .vui-from-xl {
-    display: none !important;
-  }
+  .vui-from-xl { display: none !important; }
 }
 @media (min-width: 80rem) {
-  .vui-until-xl {
-    display: none !important;
-  }
+  .vui-until-xl { display: none !important; }
 }

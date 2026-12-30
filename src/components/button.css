@@ -1,41 +1,41 @@
 /* ============================================================
-   Buttons (semantic, zero-class)
-   A bare <button> is a chamfered outline control. type="submit"
-   auto-promotes to the filled primary CTA. An <i>/<svg> plus text reads as
-   an icon + label button, icon before, after, or on both sides (DOM order
-   decides). A button whose only element child is an icon AND that carries
-   an aria-label auto-squares into the notched icon-only control; .icon
-   stays as the explicit opt-in for the same look. Style a link/other
-   element as a button with the .button helper. Tune with one word:
-     fill · ghost · amber · danger · secure · small · large · block
+   Buttons (<button> and .vui-btn)
+   A bare <button> is a chamfered outline control; type="submit"
+   defaults to solid unless data-variant is set.
 
-   Buttons inside a <nav> are owned by header/navigation css (nav links,
-   rail/tab-bar/drawer items), so they're excluded here.
+   Universal attributes:
+     data-tone="accent | info | warn | danger | success | muted"
+     data-variant="outline | solid | ghost"
+     data-size="sm | md | lg"
+     data-block         full-width button
+     data-icon          square notched icon-only button
+   Button group: .vui-btn-group
    ============================================================ */
 
-:where(.vui button:not([role='tab'], [role='switch'], nav *), .vui .button) {
-  --_accent: var(--panel-accent, var(--cyan-400));
-  --_glow: var(--panel-glow, var(--glow-cyan-md));
-  --_hi: var(--panel-hi, var(--cyan-200));
-  --_on: var(--ink-900); /* text colour on a filled button */
-  --_fill-hover: var(--_hi); /* fill hover background (tone-overridable) */
+:where(.vui button:not([role='tab'], [role='switch'], nav *), .vui .vui-btn) {
+  --_btn: var(--_tone, var(--panel-accent, var(--accent)));
+  --_btn-on: var(--_tone-on, var(--text-invert));
+  --_btn-hi: var(--_tone-hi, var(--panel-hi, var(--accent-hi)));
+  --_btn-glow: 0 0 14px color-mix(in oklch, var(--_btn) 50%, transparent),
+    0 0 2px color-mix(in oklch, var(--_btn) 80%, transparent);
   --bevel-md: 10px;
   display: inline-flex;
   position: relative;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding-inline: 22px;
-  padding-block: 11px;
-  border: var(--border-thin) solid var(--_accent);
-  background-color: color-mix(in srgb, var(--_accent) 8%, transparent);
-  color: var(--_accent);
+  gap: var(--space-2);
+  padding-inline: 20px;
+  padding-block: 10px;
+  border: var(--border-thin) solid var(--_btn);
+  background-color: color-mix(in oklch, var(--_btn) 8%, transparent);
+  color: var(--_btn);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-sm);
   line-height: 1.2;
   font-family: var(--font-display);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
+  text-decoration: none;
   white-space: nowrap;
   clip-path: var(--clip-chamfer);
   cursor: pointer;
@@ -47,151 +47,115 @@
   user-select: none;
 }
 
-:where(.vui :is(button:not([role='tab'], [role='switch'], nav *), .button):hover) {
-  background-color: color-mix(in srgb, var(--_accent) 18%, transparent);
-  box-shadow: var(--_glow);
-  color: var(--_hi);
+:where(.vui :is(button:not([role='tab'], [role='switch'], nav *), .vui-btn):hover) {
+  background-color: color-mix(in oklch, var(--_btn) 18%, transparent);
+  box-shadow: var(--_btn-glow);
+  color: var(--_btn-hi);
 }
-:where(.vui :is(button:not([role='tab'], [role='switch'], nav *), .button):active) {
+:where(.vui :is(button:not([role='tab'], [role='switch'], nav *), .vui-btn):active) {
   transform: translateY(1px);
 }
-:where(.vui :is(button:not([role='tab'], [role='switch'], nav *), .button):focus-visible) {
+:where(.vui :is(button:not([role='tab'], [role='switch'], nav *), .vui-btn):focus-visible) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-/* ---- Primary: filled emissive. submit buttons promote automatically ---- */
-:where(.vui button[type='submit']:not(nav *), .vui .button.fill) {
-  background-color: var(--_accent);
-  box-shadow: var(--_glow);
-  color: var(--_on);
+/* ---- Solid (primary) ---- */
+:where(
+  .vui button[type='submit']:not(nav *, [data-variant]),
+  .vui :is(button:not(nav *), .vui-btn)[data-variant='solid']
+) {
+  background-color: var(--_btn);
+  box-shadow: var(--_btn-glow);
+  color: var(--_btn-on);
 }
-:where(.vui :is(button[type='submit']:not(nav *), .button.fill):hover) {
-  background-color: var(--_fill-hover);
-  box-shadow: var(--_glow);
-  color: var(--_on);
+:where(
+  .vui button[type='submit']:not(nav *, [data-variant]),
+  .vui :is(button:not(nav *), .vui-btn)[data-variant='solid']
+):hover {
+  background-color: color-mix(in oklch, var(--_btn) 84%, white);
+  box-shadow: var(--_btn-glow);
+  color: var(--_btn-on);
+}
+:where(
+  .vui :is(button:not(nav *), .vui-btn)[data-tone='danger'][data-variant='solid'],
+  .vui button[type='submit'][data-tone='danger']:not(nav *, [data-variant])
+):hover {
+  background-color: var(--red-600);
 }
 
-/* ---- Ghost: bare ---- */
-:where(.vui :is(button, .button).ghost) {
+/* ---- Ghost ---- */
+:where(.vui :is(button:not(nav *), .vui-btn)[data-variant='ghost']) {
   border-color: transparent;
   background-color: transparent;
   color: var(--text-secondary);
   letter-spacing: var(--ls-wider);
 }
-:where(.vui :is(button, .button).ghost:hover) {
-  background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+:where(.vui :is(button:not(nav *), .vui-btn)[data-variant='ghost']:hover) {
+  background-color: color-mix(in oklch, var(--_btn) 8%, transparent);
   box-shadow: none;
-  color: var(--_accent);
-}
-
-/* ---- Tones ---- (each just remaps the accent variables; hover/fill follow) */
-:where(.vui :is(button, .button).amber) {
-  --_accent: var(--amber-500);
-  --_glow: var(--glow-amber-md);
-  --_hi: var(--amber-400);
-  --_fill-hover: var(--amber-400);
-}
-:where(.vui :is(button, .button).danger) {
-  --_accent: var(--red-500);
-  --_glow: var(--glow-red-md);
-  --_hi: var(--red-400);
-  /* red is dark enough to need light text on fill; deepen (not lighten) on
-     hover so that light text stays readable instead of washing out. */
-  --_on: var(--cyan-50);
-  --_fill-hover: var(--red-600);
-}
-:where(.vui :is(button, .button).secure) {
-  --_accent: var(--green-500);
-  --_glow: var(--glow-green-md);
-  --_hi: var(--green-400);
-  --_fill-hover: var(--green-400);
+  color: var(--_btn);
 }
 
 /* ---- Sizes ---- */
-:where(.vui :is(button, .button).small) {
+:where(.vui :is(button, .vui-btn)[data-size='sm']) {
   --bevel-md: 7px;
-  padding-inline: 14px;
-  padding-block: 7px;
+  padding-inline: 12px;
+  padding-block: 6px;
   font-size: var(--fs-xs);
 }
-:where(.vui :is(button, .button).large) {
+:where(.vui :is(button, .vui-btn)[data-size='lg']) {
   --bevel-md: 12px;
-  padding-inline: 30px;
-  padding-block: 15px;
+  padding-inline: 28px;
+  padding-block: 14px;
   font-size: var(--fs-base);
 }
 
-/* ---- Full-width ---- */
-:where(.vui :is(button, .button).block) {
+/* ---- Block (full width) ---- */
+:where(.vui :is(button, .vui-btn)[data-block]) {
   display: flex;
   inline-size: 100%;
 }
 
-/* ---- Icon-only → square notched control ----
-   Auto-detected from the HTML: a button whose only element child is an icon
-   (<i>/<svg>/<img>) AND that carries an aria-label squares up with no class.
-   The aria-label gate is what makes detection safe: `:only-child` ignores text
-   nodes, so a lone <i> alone can't tell <button><i>x</i></button> from
-   <button><i>x</i> Label</button> — but a button with visible text must not
-   carry aria-label (WCAG label-in-name), so requiring it resolves the tie and
-   enforces the accessible name an icon-only control needs anyway.
-     <button><i>save</i> Save</button>            → icon + label
-     <button>Save <i>arrow_forward</i></button>   → label + icon (any order)
-     <button aria-label="Save"><i>save</i></button> → 38px square, zero class
-   `.icon` stays as the explicit opt-in (and the escape hatch is visible or
-   .vui-sr-only text, which breaks :only-child and keeps the full shape).
-   Excluded: nav-owned buttons and the carousel's injected arrows. */
-:where(
-  .vui :is(button, .button).icon,
-  .vui :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child)
-) {
+/* ---- Explicit Square Icon Button ([data-icon]) ---- */
+:where(.vui :is(button, .vui-btn)[data-icon]) {
   --bevel-sm: 6px;
   inline-size: 38px;
   block-size: 38px;
   padding: 0;
   border: var(--border-hair) solid var(--hairline-strong);
-  background-color: color-mix(in srgb, var(--cyan-400) 6%, transparent);
+  background-color: color-mix(in oklch, var(--_btn) 6%, transparent);
   color: var(--text-secondary);
   clip-path: var(--clip-notch);
 }
-:where(
-  .vui :is(button, .button).icon:hover,
-  .vui :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child):hover
-) {
-  border-color: var(--hairline-accent);
-  background-color: color-mix(in srgb, var(--cyan-400) 14%, transparent);
-  box-shadow: var(--glow-cyan-sm);
-  color: var(--accent);
+:where(.vui :is(button, .vui-btn)[data-icon]:hover),
+:where(.vui :is(button, .vui-btn)[data-icon][aria-pressed='true']) {
+  border-color: color-mix(in oklch, var(--_btn) 55%, transparent);
+  background-color: color-mix(in oklch, var(--_btn) 14%, transparent);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--_btn) 45%, transparent);
+  color: var(--_btn);
 }
-:where(
-  .vui :is(button, .button).icon[aria-pressed='true'],
-  .vui :is(button, .button):not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label][aria-pressed='true']:has(> :is(i, svg, img):only-child)
-) {
-  border-color: var(--hairline-accent);
-  background-color: color-mix(in srgb, var(--cyan-400) 16%, transparent);
-  box-shadow: var(--glow-cyan-sm);
-  color: var(--accent);
-}
-:where(
-  .vui :is(button, .button).icon.small,
-  .vui :is(button, .button).small:not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child)
-) {
+:where(.vui :is(button, .vui-btn)[data-icon][data-size='sm']) {
   --bevel-sm: 5px;
   inline-size: 30px;
   block-size: 30px;
 }
-:where(
-  .vui :is(button, .button).icon.large,
-  .vui :is(button, .button).large:not([role='tab'], [role='switch'], nav *, .vui-carousel-shell *)[aria-label]:has(> :is(i, svg, img):only-child)
-) {
+:where(.vui :is(button, .vui-btn)[data-icon][data-size='lg']) {
   --bevel-sm: 7px;
   inline-size: 46px;
   block-size: 46px;
 }
 
+/* ---- Shape override ---- */
+:where(.vui :is(button, .vui-btn)[data-shape='square']) {
+  clip-path: none;
+}
+:where(.vui :is(button, .vui-btn)[data-shape='notch']) {
+  clip-path: var(--clip-notch);
+}
+
 /* ---- Disabled ---- */
-:where(.vui button:disabled, .vui .button[disabled]) {
+:where(.vui button:disabled, .vui .vui-btn[disabled], .vui .vui-btn[aria-disabled='true']) {
   transform: none;
   box-shadow: none;
   cursor: not-allowed;
@@ -199,14 +163,12 @@
   opacity: 0.4;
 }
 
-/* ---- Button group: a <menu>/<div> cluster of buttons ---- */
-:where(.vui .group) {
+/* ---- Button Group (.vui-btn-group) ---- */
+:where(.vui .vui-btn-group) {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

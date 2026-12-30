@@ -1,72 +1,59 @@
 /* ============================================================
-   Panels / surfaces (.vui-panel on any element)
-   You NAME a panel: <article class="vui-panel"> is the canonical form
-   (a panel is a self-contained composition), but the word works on any
-   element (<div>, <a>, <section>...). A bare <article> is neutral flow
-   content as of v3.0, so spec-correct pages (a feed of articles, one
-   long article of prose) never grow chrome they did not ask for.
-   A <header>/<footer> inside a panel auto-spans edge-to-edge with a
-   hairline divider (detected via :has, laid out with negative margins).
-   A panel holding a direct <data> child reads as a stat card: <small>
-   label, <data> headline value, trailing footnote (structural, nothing
-   beyond the panel word). Tune the surface with one word:
-     raised · inset · flat · stage · glow · notch · brackets
-   Tint with a color word: cyan · amber · red · green
-   Combine freely: "amber glow", "green raised", "red notch brackets".
+   Panels (.vui-panel)
+   Chamfered surface container. Works on <article>, <div>, <a>, etc.
+   Child <header> and <footer> auto-divide edge-to-edge; a direct
+   <data> child formats as a KPI stat readout.
+
+   Universal attributes:
+     data-surface="panel | raised | inset | flat | stage"
+     data-tone="accent | info | warn | danger | success | muted"
+     data-tint="dim | default | vivid"
+     data-shape="chamfer | notch | square"
+     data-glow           accent/tone rim glow
+     data-brackets       corner L-brackets
+     data-interactive    hover highlight for clickable cards/links
    ============================================================ */
 
 :where(.vui .vui-panel) {
   --bevel-md: 10px;
   --_surface: var(--surface-panel);
-  --_c: var(--accent);
-  --_glow: var(--accent-glow);
-  /* Public context vars — inherited by child components (e.g. buttons) */
-  --panel-accent: var(--cyan-400);
-  --panel-glow: var(--glow-cyan-md);
-  --panel-hi: var(--cyan-200);
+  --_p-tone: var(--_tone, var(--accent));
+  --_p-glow: var(--_tone-glow, var(--accent-glow));
+  --panel-accent: var(--_p-tone);
+  --panel-hi: var(--_tone-hi, var(--accent-hi));
   display: block;
   position: relative;
-  padding: var(--space-5);
+  padding: var(--space-4);
   border: var(--border-hair) solid var(--hairline);
   background-color: var(--_surface);
   box-shadow: var(--shadow-panel);
   color: var(--text-primary);
   clip-path: var(--clip-chamfer);
-  /* The word works on <a>/<router-link> panels too; kill the link underline */
   text-decoration: none;
-  /* Keep the scroll box in agreement with the chamfer: the clip-path already
-     paints content to this shape, so a child wider than the plate is invisible
-     either way — but WITHOUT this it still expands the stage's scroll width and
-     drags a phantom horizontal scrollbar across the whole shell. `clip` (not
-     `hidden`) leaves the block axis `visible`, so a dropdown/menu opened inside
-     a panel still escapes downward. The panel's own rim glow (box-shadow) is
-     unaffected — overflow never clips an element's own decorations. */
   overflow-x: clip;
 
-  /* Header / footer span the full plate with a hairline divider */
   & > :where(header) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
-    margin: calc(-1 * var(--space-5));
-    margin-block-end: var(--space-5);
-    padding-inline: var(--space-5);
-    padding-block: 12px;
+    gap: var(--space-3);
+    margin: calc(-1 * var(--space-4));
+    margin-block-end: var(--space-4);
+    padding-inline: var(--space-4);
+    padding-block: var(--space-3);
     border-block-end: var(--border-hair) solid var(--hairline);
   }
   & > :where(footer) {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--space-3);
-    margin: calc(-1 * var(--space-5));
-    margin-block-start: var(--space-5);
-    padding-inline: var(--space-5);
-    padding-block: 12px;
+    gap: var(--space-2);
+    margin: calc(-1 * var(--space-4));
+    margin-block-start: var(--space-4);
+    padding-inline: var(--space-4);
+    padding-block: var(--space-3);
     border-block-start: var(--border-hair) solid var(--hairline);
   }
-  /* meta note in a panel header (a trailing <small>) */
   & > :where(header) small {
     color: var(--text-faint);
     font-size: var(--fs-xs);
@@ -74,168 +61,104 @@
   }
 }
 
-/* ---- Depth variants ---- */
-:where(.vui .vui-panel.raised) {
+/* ---- Surface elevation ---- */
+:where(.vui .vui-panel[data-surface='raised']) {
   --_surface: var(--surface-panel-2);
   box-shadow: var(--shadow-raised);
 }
-:where(.vui .vui-panel.inset) {
+:where(.vui .vui-panel[data-surface='inset']) {
   --_surface: var(--surface-inset);
   box-shadow: var(--shadow-inset);
 }
-:where(.vui .vui-panel.flat) {
+:where(.vui .vui-panel[data-surface='flat']) {
   box-shadow: none;
 }
-
-/* ---- Stage / framed viewport ----
-   Inverts the panel's figure/ground: the body becomes a recessed dark
-   "viewport" (ink + scanlines, like vui-bg-scan) while any header/footer rise
-   to the panel surface and read as chrome framing it. The framed-console look —
-   a readout, terminal, or live-demo stage bounded by its own bars. */
-:where(.vui .vui-panel.stage) {
+:where(.vui .vui-panel[data-surface='stage']) {
   --_surface: var(--bg-base);
   background-image: var(--scanlines);
   box-shadow: var(--shadow-inset);
 }
-:where(.vui .vui-panel.stage > header),
-:where(.vui .vui-panel.stage > footer) {
+:where(.vui .vui-panel[data-surface='stage'] > header),
+:where(.vui .vui-panel[data-surface='stage'] > footer) {
   background-color: var(--surface-panel);
 }
 
-/* ---- Notched plate ---- */
-:where(.vui .vui-panel.notch) {
+/* ---- Shape variants ---- */
+:where(.vui .vui-panel[data-shape='notch']) {
   --bevel-sm: 8px;
   clip-path: var(--clip-notch);
 }
+:where(.vui .vui-panel[data-shape='square']) {
+  clip-path: none;
+}
 
 /* ---- Corner brackets ---- */
-:where(.vui .vui-panel.brackets)::before,
-:where(.vui .vui-panel.brackets)::after {
+:where(.vui .vui-panel[data-brackets])::before,
+:where(.vui .vui-panel[data-brackets])::after {
   position: absolute;
   inline-size: 14px;
   block-size: 14px;
-  border: var(--border-bold) solid var(--_c);
+  border: var(--border-bold) solid var(--_p-tone);
   content: '';
-  filter: drop-shadow(0 0 4px var(--_glow));
+  filter: drop-shadow(0 0 4px var(--_p-glow));
   pointer-events: none;
 }
-:where(.vui .vui-panel.brackets)::before {
+:where(.vui .vui-panel[data-brackets])::before {
   inset-block-start: 6px;
   inset-inline-start: 6px;
   border-inline-end: 0;
   border-block-end: 0;
 }
-:where(.vui .vui-panel.brackets)::after {
+:where(.vui .vui-panel[data-brackets])::after {
   inset-block-end: 6px;
   inset-inline-end: 6px;
   border-inline-start: 0;
   border-block-start: 0;
 }
 
-/* ---- Color variants (admonition tones) ----
-   Each variant defines three tint tokens (dim / default / vivid) as static
-   OKLCH values so the intensity modifiers below can pick them up without
-   needing var() inside a color function (avoids LightningCSS fallback issues).
-   background-image layers the tint on top of background-color (--_surface),
-   so depth modifiers (raised, inset) are preserved automatically. */
-:where(.vui .vui-panel.cyan) {
-  --_c: var(--cyan-400);
-  --_glow: var(--cyan-glow);
-  --_tint-dim:   oklch(84.6% 0.133 212.1 / 0.05);
-  --_tint:       oklch(84.6% 0.133 212.1 / 0.11);
-  --_tint-vivid: oklch(84.6% 0.133 212.1 / 0.22);
-  --panel-accent: var(--cyan-400);
-  --panel-glow: var(--glow-cyan-md);
-  --panel-hi: var(--cyan-200);
-  --text-muted: oklch(79% 0.05 212);
-  border-color: oklch(84.6% 0.133 212.1 / 0.4);
-  background-image: linear-gradient(var(--_tint), var(--_tint));
-  color: oklch(94% 0.025 212);
+/* ---- Dynamic OKLCH tone tinting ---- */
+:where(.vui .vui-panel[data-tone]) {
+  --_tint-pct: 11%;
+  border-color: color-mix(in oklch, var(--_p-tone) 42%, transparent);
+  background-image: linear-gradient(
+    color-mix(in oklch, var(--_p-tone) var(--_tint-pct), transparent),
+    color-mix(in oklch, var(--_p-tone) var(--_tint-pct), transparent)
+  );
 }
-:where(.vui .vui-panel.amber) {
-  --_c: var(--amber-400);
-  --_glow: var(--amber-glow);
-  --_tint-dim:   oklch(81.1% 0.155 71 / 0.05);
-  --_tint:       oklch(81.1% 0.155 71 / 0.11);
-  --_tint-vivid: oklch(81.1% 0.155 71 / 0.22);
-  --panel-accent: var(--amber-500);
-  --panel-glow: var(--glow-amber-md);
-  --panel-hi: var(--amber-400);
-  --text-muted: oklch(79% 0.09 79);
-  border-color: oklch(81.1% 0.155 71 / 0.4);
-  background-image: linear-gradient(var(--_tint), var(--_tint));
-  color: oklch(94% 0.055 79);
+:where(.vui .vui-panel[data-tone][data-tint='dim']) {
+  --_tint-pct: 5%;
 }
-:where(.vui .vui-panel.red) {
-  --_c: var(--red-500);
-  --_glow: var(--red-glow);
-  --_tint-dim:   oklch(64.7% 0.239 23.8 / 0.05);
-  --_tint:       oklch(64.7% 0.239 23.8 / 0.11);
-  --_tint-vivid: oklch(64.7% 0.239 23.8 / 0.22);
-  --panel-accent: var(--red-500);
-  --panel-glow: var(--glow-red-md);
-  --panel-hi: var(--red-400);
-  --text-muted: oklch(79% 0.07 23);
-  border-color: oklch(64.7% 0.239 23.8 / 0.4);
-  background-image: linear-gradient(var(--_tint), var(--_tint));
-  color: oklch(94% 0.04 23);
-}
-:where(.vui .vui-panel.green) {
-  --_c: var(--green-500);
-  --_glow: var(--green-glow);
-  --_tint-dim:   oklch(78% 0.189 154.4 / 0.05);
-  --_tint:       oklch(78% 0.189 154.4 / 0.11);
-  --_tint-vivid: oklch(78% 0.189 154.4 / 0.22);
-  --panel-accent: var(--green-500);
-  --panel-glow: var(--glow-green-md);
-  --panel-hi: var(--green-400);
-  --text-muted: oklch(81% 0.08 155);
-  border-color: oklch(78% 0.189 154.4 / 0.4);
-  background-image: linear-gradient(var(--_tint), var(--_tint));
-  color: oklch(94% 0.045 155);
+:where(.vui .vui-panel[data-tone][data-tint='vivid']) {
+  --_tint-pct: 22%;
 }
 
-/* ---- Tint intensity (must follow color variants to override background-image) ---- */
-:where(.vui .vui-panel.dim)   { background-image: linear-gradient(var(--_tint-dim), var(--_tint-dim)); }
-:where(.vui .vui-panel.vivid) { background-image: linear-gradient(var(--_tint-vivid), var(--_tint-vivid)); }
-
-/* ---- Accent rim glow (after color variants so --_c/--_glow are already set) ---- */
-:where(.vui .vui-panel.glow) {
-  border-color: oklch(from var(--_c) l c h / 0.55);
+/* ---- Rim glow ---- */
+:where(.vui .vui-panel[data-glow]) {
+  border-color: color-mix(in oklch, var(--_p-tone) 55%, transparent);
   box-shadow:
     var(--shadow-panel),
-    0 0 24px -6px var(--_glow);
+    0 0 24px -6px var(--_p-glow);
 }
 
-/* ---- Structural stat: a panel whose value is a <data> element ----
-   Write plain HTML inside the panel word, get the stat-card look with
-   no add-on and nothing beyond structure:
-     <article class="vui-panel">
-       <small>Notes today</small>
-       <data value="1284">1,284</data>
-       <small>+12 vs. yesterday</small>
-     </article>
-   A <small> BEFORE the <data> is the label eyebrow (tone-colored `//`
-   prefix); anything after it is the footnote. Tones follow the panel
-   color words (cyan default · amber · red · green) via --_c. */
+/* ---- Structural KPI stat card (<data> child) ---- */
 :where(.vui .vui-panel:has(> data)) {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 :where(.vui .vui-panel > data) {
-  color: var(--_c, var(--accent));
+  color: var(--_p-tone);
   font-weight: var(--fw-bold);
   font-size: var(--fs-3xl);
   line-height: 1;
   font-family: var(--font-hud);
   letter-spacing: var(--ls-wide);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--_c, var(--accent)) 45%, transparent);
+  text-shadow: 0 0 12px color-mix(in oklch, var(--_p-tone) 45%, transparent);
 }
 :where(.vui .vui-panel > small:has(~ data)) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   color: var(--text-muted);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
@@ -246,7 +169,7 @@
 :where(.vui .vui-panel > small:has(~ data))::before {
   content: '//';
   letter-spacing: 0;
-  color: var(--_c, var(--accent));
+  color: var(--_p-tone);
 }
 :where(.vui .vui-panel > data ~ :is(small, span)) {
   color: var(--text-muted);
@@ -254,15 +177,13 @@
   font-family: var(--font-mono);
 }
 
-/* ---- Linked / tappable panel ---- */
-:where(.vui .vui-panel.linked) {
+/* ---- Interactive card / link panel ---- */
+:where(.vui .vui-panel[data-interactive]) {
   transition:
     border-color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui .vui-panel.linked:hover) {
+:where(.vui .vui-panel[data-interactive]:hover) {
   border-color: var(--hairline-accent);
   background-color: var(--surface-panel-2);
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

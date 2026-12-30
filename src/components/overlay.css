@@ -1,24 +1,14 @@
 /* ============================================================
-   Overlays & misc surfaces (semantic, zero-class)
-   A native <dialog> is a chamfered modal with a scrim backdrop; a
-   <header>/<footer> inside it divides automatically. Plus small HUD
-   pieces: a labelled divider, a tooltip, a key/value row, a big stat.
-   (Edge drawers are <dialog class="left|right">; see navigation.css.)
-
-   Tooltips come in two flavours sharing one body-level #vui-tooltip
-   (rendered by tooltips() at position:fixed, so NEVER clipped):
-     • [data-tip="text"]      → a plain text bubble (zero-JS ::after fallback).
-     • .vui-tip + .vui-tip-content → a RICH bubble. The content is an ordinary
-       CSS-hidden child element (so it renders the same in hand-written HTML
-       and any framework, including Vue SFCs that strip <template>); its nodes
-       are cloned into the tip on show. A tone word (amber/green/red) on the
-       trigger tones it, and an optional .vui-tip-title is the eyebrow. Wiring
-       is delegated, so triggers added later (framework, htmx, innerHTML) work
-       with no re-init. Without JS a .vui-tip stays inert (no bubble).
+   Overlays & HUD Micro-Components
+   - Native <dialog> modal (excluding .vui-drawer)
+   - Labelled divider (.vui-divider, optional [data-label])
+   - Tooltips ([data-tip] and rich .vui-tip + .vui-tip-content)
+   - Key/value row (.vui-kv)
+   - Big stat readout (.vui-stat, supports data-tone)
    ============================================================ */
 
 /* ---------- Modal: native <dialog> ---------- */
-:where(.vui dialog:not(.left, .right)) {
+:where(.vui dialog:not(.vui-drawer)) {
   --bevel-md: 12px;
   max-inline-size: min(92vw, 34rem);
   padding: 0;
@@ -30,65 +20,66 @@
   color: var(--text-primary);
   clip-path: var(--clip-chamfer);
 }
-:where(.vui dialog:not(.left, .right))::backdrop {
+:where(.vui dialog:not(.vui-drawer))::backdrop {
   backdrop-filter: blur(2px);
   background-color: var(--scrim);
 }
-:where(.vui dialog:not(.left, .right) > header) {
+:where(.vui dialog:not(.vui-drawer) > header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-inline: var(--space-6);
-  padding-block: 14px;
-  gap: var(--space-4);
-  border-block-end: var(--border-hair) solid var(--hairline);
-}
-:where(.vui dialog:not(.left, .right) > :not(header):not(footer)) {
-  padding-inline: var(--space-6);
-  padding-block: var(--space-5);
-}
-:where(.vui dialog:not(.left, .right) > footer) {
-  display: flex;
-  justify-content: flex-end;
-  padding-inline: var(--space-6);
+  padding-inline: var(--space-5);
   padding-block: 14px;
   gap: var(--space-3);
+  border-block-end: var(--border-hair) solid var(--hairline);
+}
+:where(.vui dialog:not(.vui-drawer) > :not(header):not(footer)) {
+  padding-inline: var(--space-5);
+  padding-block: var(--space-4);
+}
+:where(.vui dialog:not(.vui-drawer) > footer) {
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: var(--space-5);
+  padding-block: 14px;
+  gap: var(--space-2);
   border-block-start: var(--border-hair) solid var(--hairline);
 }
 
-/* ---------- Labelled divider: <div class="divider" data-label="SECTOR"> ---------- */
-:where(.vui .divider) {
+/* ---------- Labelled divider (.vui-divider) ---------- */
+:where(.vui .vui-divider) {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   color: var(--text-faint);
 }
-:where(.vui .divider)::before,
-:where(.vui .divider)::after {
+:where(.vui .vui-divider)::before,
+:where(.vui .vui-divider)::after {
   flex: 1;
   block-size: 1px;
   background-image: linear-gradient(90deg, transparent, var(--hairline-strong));
   content: '';
 }
-:where(.vui .divider)::after {
+:where(.vui .vui-divider)::after {
   background-image: linear-gradient(90deg, var(--hairline-strong), transparent);
 }
-:where(.vui .divider[data-label]) {
+:where(.vui .vui-divider[data-label]) {
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
   font-family: var(--font-display);
   letter-spacing: var(--ls-widest);
   text-transform: uppercase;
 }
-:where(.vui .divider[data-label])::before {
+:where(.vui .vui-divider[data-label])::before {
   content: none;
 }
 
-/* ---------- Tooltip: any element + [data-tip] ---------- */
+/* ---------- Tooltips ([data-tip] & .vui-tip) ---------- */
 :where(.vui [data-tip]) {
   position: relative;
 }
 :where(.vui [data-tip])::after {
+  --bevel-sm: 5px;
   z-index: 50;
   position: absolute;
   inline-size: max-content;
@@ -100,13 +91,12 @@
   translate: -50% 0;
   border: var(--border-hair) solid var(--hairline-accent);
   background-color: var(--ink-800);
-  box-shadow: var(--glow-cyan-sm);
+  box-shadow: var(--glow-accent-sm);
   content: attr(data-tip);
-  color: var(--cyan-50);
+  color: var(--text-primary);
   font-size: var(--fs-xs);
   font-family: var(--font-mono);
   clip-path: var(--clip-notch);
-  --bevel-sm: 5px;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-hud);
@@ -115,21 +105,10 @@
 :where(.vui [data-tip]:focus-visible)::after {
   opacity: 1;
 }
-/* tooltips() marks the document root with .vui-js-tips — suppress the CSS
-   ::after so it never doubles up with the (never-clipped) body-level tip.
-   The JS tooltip uses position:fixed at body level and is therefore never
-   clipped by any ancestor clip-path or overflow. */
 :where(.vui-js-tips .vui [data-tip])::after {
   display: none;
 }
 
-/* Rich tooltip trigger: any element + .vui-tip with a .vui-tip-content child
-   (an ordinary hidden element holding the markup — text, a .kv list, or a mini
-   widget). tooltips() clones it into the body-level #vui-tooltip, so it never
-   clips, and a plain element renders the same in hand-written HTML and any
-   framework (Vue SFCs strip <template>, not this). The trigger itself only
-   needs a cursor cue (and a focus ring when it is focusable for keyboard /
-   touch). */
 :where(.vui-tip) {
   cursor: help;
 }
@@ -142,40 +121,32 @@
 }
 
 #vui-tooltip {
-  --_c: var(--cyan-400);
+  --_tip-tone: var(--_tone, var(--accent));
+  --bevel-sm: 5px;
   z-index: 9999;
   position: fixed;
   inline-size: max-content;
   max-inline-size: 16rem;
   padding-inline: 10px;
   padding-block: 6px;
-  border: var(--border-hair) solid color-mix(in srgb, var(--_c) 60%, var(--hairline));
+  border: var(--border-hair) solid color-mix(in oklch, var(--_tip-tone) 60%, var(--hairline));
   background-color: var(--ink-800);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--_c) 35%, transparent);
-  color: var(--cyan-50);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--_tip-tone) 35%, transparent);
+  color: var(--text-primary);
   font-size: var(--fs-xs);
   font-family: var(--font-mono);
   clip-path: var(--clip-notch);
-  --bevel-sm: 5px;
-  /* center on the anchor point and float 8px above it */
   translate: -50% calc(-100% - 8px);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-hud);
 }
-/* Tone words are copied from the trigger onto the body-level tip by tooltips(). */
-#vui-tooltip.amber {
-  --_c: var(--amber-500);
-}
-#vui-tooltip.green {
-  --_c: var(--green-500);
-}
-#vui-tooltip.red {
-  --_c: var(--red-500);
-}
-/* Rich content (a .vui-tip with a .vui-tip-content child): lay the markup out
-   in a small column. Nested widgets keep their own styling; we only own shell
-   + spacing. */
+#vui-tooltip[data-tone='warn']    { --_tip-tone: var(--tone-warn); }
+#vui-tooltip[data-tone='danger']  { --_tip-tone: var(--tone-danger); }
+#vui-tooltip[data-tone='success'] { --_tip-tone: var(--tone-success); }
+#vui-tooltip[data-tone='info']    { --_tip-tone: var(--tone-info); }
+#vui-tooltip[data-tone='muted']   { --_tip-tone: var(--tone-muted); }
+
 #vui-tooltip.is-rich {
   display: grid;
   max-inline-size: 18rem;
@@ -185,14 +156,13 @@
   text-align: start;
 }
 #vui-tooltip .vui-tip-title {
-  color: var(--_c);
+  color: var(--_tip-tone);
   font-size: var(--fs-2xs);
   font-family: var(--font-display);
   letter-spacing: var(--ls-wide);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--_c) 45%, transparent);
+  text-shadow: 0 0 8px color-mix(in oklch, var(--_tip-tone) 45%, transparent);
   text-transform: uppercase;
 }
-/* flipped below the anchor when there isn't room above (set by tooltips()) */
 #vui-tooltip.is-below {
   translate: -50% 8px;
 }
@@ -200,55 +170,48 @@
   opacity: 1;
 }
 
-/* ---------- Key/value readout row ---------- */
-:where(.vui .kv) {
+/* ---------- Key/value row (.vui-kv) ---------- */
+:where(.vui .vui-kv) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   padding-block: 6px;
-  gap: var(--space-4);
+  gap: var(--space-3);
   border-block-end: var(--border-hair) solid var(--hairline);
 }
-:where(.vui .kv) > :first-child {
+:where(.vui .vui-kv) > :first-child {
   color: var(--text-muted);
   font-size: var(--fs-2xs);
   font-family: var(--font-display);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
-:where(.vui .kv) > :last-child {
+:where(.vui .vui-kv) > :last-child {
   color: var(--text-primary);
   font-size: var(--fs-sm);
   font-family: var(--font-mono);
 }
 
-/* ---------- Big stat readout: <div class="stat"><b>98.6</b><span>Integrity</span></div> ---------- */
-:where(.vui .stat) {
+/* ---------- Big stat readout (.vui-stat) ---------- */
+:where(.vui .vui-stat) {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-:where(.vui .stat) > b {
-  color: var(--text-primary);
+:where(.vui .vui-stat) > b {
+  color: var(--_tone, var(--text-primary));
   font-weight: var(--fw-bold);
   font-size: var(--fs-3xl);
   line-height: 1;
   font-family: var(--font-hud);
 }
-:where(.vui .stat.signal) > b {
-  color: var(--accent);
-  text-shadow: var(--text-glow-cyan);
+:where(.vui .vui-stat[data-tone]) > b {
+  text-shadow: 0 0 10px color-mix(in oklch, var(--_tone) 55%, transparent);
 }
-:where(.vui .stat.amber) > b {
-  color: var(--amber-500);
-  text-shadow: var(--text-glow-amber);
-}
-:where(.vui .stat) > span {
+:where(.vui .vui-stat) > span {
   color: var(--text-muted);
   font-size: var(--fs-2xs);
   font-family: var(--font-display);
   letter-spacing: var(--ls-wider);
   text-transform: uppercase;
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

@@ -1,24 +1,19 @@
 /* ============================================================
-   Description list (<dl>)
-   A bare <dl> is a telemetry readout: each <dt> an uppercase
-   label, each <dd> a mono value, divided by hairlines. Default is
-   a label │ value grid; add .stacked for label-over-value rows.
-   Pairs naturally inside a panel. (For ad-hoc single rows use the
-   .kv helper in overlay.css.)
+   Description List (<dl>)
+   Semantic key/value grid. Attribute: data-layout="stacked".
    ============================================================ */
+
 :where(.vui dl) {
   display: grid;
   grid-template-columns: auto 1fr;
   margin: 0;
 }
-/* Both cells stretch to the row height so the label and value rules line up
-   exactly; the text stays vertically centred via align-content. */
 :where(.vui dl > dt) {
   align-self: stretch;
   display: grid;
   align-content: center;
   padding-block: 8px;
-  padding-inline-end: var(--space-5);
+  padding-inline-end: var(--space-4);
   border-block-start: var(--border-hair) solid var(--hairline);
   color: var(--text-muted);
   font-weight: var(--fw-semibold);
@@ -39,24 +34,22 @@
   font-family: var(--font-mono);
   text-align: end;
 }
-/* first row needs no top rule */
 :where(.vui dl > dt:first-of-type),
 :where(.vui dl > dd:first-of-type) {
   border-block-start: 0;
 }
 
-/* stacked: label sits above a left-aligned, full-width value */
-:where(.vui dl.stacked) {
+:where(.vui dl[data-layout='stacked']) {
   grid-template-columns: 1fr;
 }
-:where(.vui dl.stacked > dt) {
+:where(.vui dl[data-layout='stacked'] > dt) {
   padding-block: 10px 2px;
 }
-:where(.vui dl.stacked > dd) {
+:where(.vui dl[data-layout='stacked'] > dd) {
   padding-block: 0 10px;
   border-block-start: 0;
   text-align: start;
 }
-:where(.vui dl.stacked > dt:first-of-type) {
+:where(.vui dl[data-layout='stacked'] > dt:first-of-type) {
   padding-block-start: 0;
 }

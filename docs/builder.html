@@ -4,87 +4,81 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VantaUI CSS: Builder</title>
+  <title>VantaUI CSS v4: Builder</title>
   <meta name="description"
-    content="A live VantaUI playground: drag semantic blocks onto a real canvas, tune them with the catalog's helper words, and export clean HTML. Impossible combinations are flagged by the dev linter as you build." />
+    content="Live VantaUI v4 layout builder: drag blocks onto a real canvas, tune universal data-* attributes, and export clean HTML." />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#03070c" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block" />
+  <link rel="stylesheet" href="dist/fonts.css" />
   <link rel="stylesheet" href="dist/vantaui.min.css" />
   <link rel="stylesheet" href="docs-chrome.css" />
   <link rel="stylesheet" href="builder.css" />
-  <!--
-    The canvas is a same-origin <iframe> (see #canvas-frame below). It renders
-    the framework in a REAL viewport, so position:fixed docks (a .floating
-    toolbar, an off-canvas drawer) and width-based media queries behave exactly
-    as they would on a consumer's page. The frame's stylesheets (core + add-ons
-    + dev overlay + the in-canvas cues) are injected by builder.js via srcdoc;
-    they are not linked here because this document is the chrome, not the canvas.
-  -->
 </head>
 
-<body class="vui" data-doc-page="builder">
-  <header>
-    <a href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span class="vui-from-s">
-        Vanta<b>UI</b>
-        CSS
-      </span></a>
+<body class="vui vui-shell" data-doc-page="builder">
+  <header class="vui-header">
+    <a class="vui-brand" href="index.html"><img src="assets/logo-mark.svg" alt="" width="28" height="28" /><span
+        class="vui-from-s">Vanta<b>UI</b> v4</span></a>
     <nav>
       <a href="index.html">Gallery</a>
-      <a href="compat.html">Compat</a>
+      <a href="recipes.html">Recipes</a>
       <a href="extensions.html">Extensions</a>
       <a aria-current="page">Builder</a>
     </nav>
-    <menu class="right">
-      <button id="geo-toggle" class="ghost small" type="button" aria-pressed="false"
-        title="Corner geometry: shape engine (click to force clip-path)"><i>deployed_code</i><span
-          class="vui-from-s">Shape</span></button>
-      <button id="builder-undo" class="icon" type="button" title="Undo (Ctrl+Z)" aria-label="Undo"><i>undo</i></button>
-      <button id="builder-clear" class="icon" type="button" title="Clear the canvas"
-        aria-label="Clear the canvas"><i>delete_sweep</i></button>
-      <button id="builder-export" class="small" type="button"><i>code</i><span>Export</span></button>
+    <menu>
+      <button data-variant="ghost" data-size="sm" type="button" data-preset="dashboard">Dashboard</button>
+      <button data-variant="ghost" data-size="sm" type="button" data-preset="wiki">Wiki</button>
+      <button id="builder-undo" data-icon type="button" title="Undo (Ctrl+Z)" aria-label="Undo">
+        <span class="vui-icon" aria-hidden="true">undo</span>
+      </button>
+      <button id="builder-clear" data-icon type="button" title="Clear canvas" aria-label="Clear canvas">
+        <span class="vui-icon" aria-hidden="true">delete_sweep</span>
+      </button>
+      <button id="builder-export" data-size="sm" data-variant="solid" type="button">
+        <span class="vui-icon" aria-hidden="true">code</span><span>Export</span>
+      </button>
     </menu>
   </header>
 
-  <main class="builder">
-    <h1 class="vui-sr-only">Builder</h1>
+  <main class="vui-main builder">
+    <h1 class="vui-sr-only">VantaUI v4 Builder</h1>
     <aside class="builder-palette" aria-label="Block palette">
-      <span class="label">Blocks</span>
-      <p class="builder-hint">Drag a block onto the canvas, or select a target and click one to insert. Everything
-        is real framework HTML.</p>
+      <span class="vui-label">Blocks</span>
+      <p class="builder-hint">Click or drag a block onto the canvas. Variants use universal <code>data-*</code>
+        attributes so conflicting states are impossible.</p>
       <div id="palette"></div>
     </aside>
 
     <section class="builder-stage" aria-label="Canvas">
-      <iframe id="canvas-frame" class="builder-canvas" title="Your page (live preview)"></iframe>
+      <iframe id="canvas-frame" class="builder-canvas" title="Live preview"></iframe>
     </section>
 
     <aside class="builder-inspector" aria-label="Inspector">
       <div id="inspector"></div>
-      <div id="problems"></div>
       <details class="builder-code" id="builder-code" open>
-        <summary>Generated HTML<span class="builder-code-live">drag to move</span></summary>
-        <div id="builder-code-out" class="ctree" role="tree" aria-label="Generated HTML"></div>
+        <summary>Generated HTML</summary>
+        <pre class="vui-m-0"><code id="builder-code-out"></code></pre>
       </details>
     </aside>
   </main>
 
   <dialog id="export-dialog" aria-label="Exported HTML">
     <header>
-      <!-- h2 keeps the outline honest (h1 Builder > h2 Export); vui-h4 keeps the size -->
-      <h2 class="vui-h4">Export</h2>
-      <button class="icon" type="button" data-export-close aria-label="Close"><i>close</i></button>
+      <h2 class="vui-h4">Export v4 HTML</h2>
+      <button data-icon type="button" data-close aria-label="Close">
+        <span class="vui-icon" aria-hidden="true">close</span>
+      </button>
     </header>
     <div>
-      <p class="builder-hint" id="export-imports"></p>
       <pre><code id="export-code"></code></pre>
     </div>
     <footer>
-      <button class="ghost" type="button" data-export-close>Close</button>
-      <button type="submit" id="export-copy"><i>content_copy</i> Copy HTML</button>
+      <button data-variant="ghost" type="button" data-close>Close</button>
+      <button type="submit" id="export-copy">
+        <span class="vui-icon" aria-hidden="true">content_copy</span> Copy HTML
+      </button>
     </footer>
   </dialog>
 

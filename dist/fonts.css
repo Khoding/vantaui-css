@@ -1,0 +1,8 @@
+/* ============================================================
+   VantaUI Opt-In Remote Fonts (vantaui-css/fonts)
+   Import this alongside vantaui-css if you want automatic Google
+   Fonts loading without configuring <link> tags or Nuxt Fonts.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,500&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=block');

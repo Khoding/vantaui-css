@@ -1,41 +1,39 @@
 /* ============================================================
-   Empty state
-   A .empty is a centred placeholder for "no data" / "no contacts"
-   regions. Compose it from bare elements: a leading <i> is the
-   large glyph, a heading is the title, a <p> the message, and a
-   trailing <menu>/<div> of buttons the actions.
+   Empty State (.vui-empty)
+   Centered placeholder for empty tables, searches, or panels.
    ============================================================ */
-:where(.vui .empty) {
+
+:where(.vui .vui-empty) {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding-block: var(--space-10);
-  padding-inline: var(--space-6);
+  padding-inline: var(--space-5);
   color: var(--text-muted);
   text-align: center;
 }
-:where(.vui .empty) > :where(i:first-child) {
+:where(.vui .vui-empty) > :where(.vui-icon:first-child) {
   font-size: 48px;
   color: var(--text-faint);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
+  text-shadow: 0 0 18px color-mix(in oklch, var(--accent) 30%, transparent);
 }
-:where(.vui .empty) > :where(h1, h2, h3, h4, h5, h6) {
+:where(.vui .vui-empty) > :where(h1, h2, h3, h4, h5, h6) {
   margin: 0;
   color: var(--text-secondary);
   font-size: var(--fs-lg);
 }
-:where(.vui .empty) > :where(p) {
+:where(.vui .vui-empty) > :where(p) {
   margin: 0;
   max-inline-size: 44ch;
   font-size: var(--fs-sm);
   text-wrap: pretty;
 }
-:where(.vui .empty) > :where(menu, .actions) {
+:where(.vui .vui-empty) > :where(menu, .vui-btn-group, .vui-cluster) {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
-  margin-block-start: var(--space-3);
+  margin-block-start: var(--space-2);
   padding: 0;
 }

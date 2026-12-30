@@ -14,7 +14,7 @@
    ============================================================ */
 
 :where(.vui-heatmap) {
-  --_c: var(--cyan-400);
+  --_c: var(--_tone, var(--accent));
   --vui-cell: 13px;
   --vui-cell-gap: 3px;
   display: grid;
@@ -23,16 +23,6 @@
   grid-auto-columns: var(--vui-cell);
   gap: var(--vui-cell-gap);
   inline-size: max-content;
-}
-
-:where(.vui-heatmap.amber) {
-  --_c: var(--amber-500);
-}
-:where(.vui-heatmap.green) {
-  --_c: var(--green-500);
-}
-:where(.vui-heatmap.red) {
-  --_c: var(--red-500);
 }
 
 /* Every cell, all five intensities, from one variable: level 0 → inset,

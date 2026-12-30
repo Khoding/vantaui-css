@@ -2,25 +2,19 @@
    Typography
    Three voices: Chakra Petch (UI/display, uppercase + tracked),
    Rajdhani (condensed HUD readouts & numerics), Share Tech Mono
-   (telemetry / data). Display type is almost always uppercase with
-   positive letter-spacing, so it reads as machine output.
+   (telemetry / data).
 
-   Sizes are fluid: micro UI labels stay fixed for legibility, while
-   display sizes scale with the viewport via clamp(). No size is ever
-   tied to a media-query breakpoint.
-
-   Each stack lists: real webfont → metric-matched fallback face
-   (see tokens/fonts.css; it kills layout shift on swap) → system generic.
+   Fluid type scale uses the progress() + tan(atan2()) engine
+   (--fs-1 to --fs-5), paired with fixed micro steps (--fs-2xs,
+   --fs-xs, --fs-sm) and semantic size aliases (--fs-base..--fs-5xl).
    ============================================================ */
 
 :root {
   /* ---- Families ---- */
   --font-display: 'Chakra Petch', 'Chakra Petch Fallback', system-ui, sans-serif;
   --font-ui: 'Chakra Petch', 'Chakra Petch Fallback', system-ui, sans-serif;
-  --font-hud:
-    'Rajdhani', 'Rajdhani Fallback', 'Chakra Petch', system-ui, sans-serif; /* big numerics */
+  --font-hud: 'Rajdhani', 'Rajdhani Fallback', 'Chakra Petch', system-ui, sans-serif;
   --font-mono: 'Share Tech Mono', 'Share Tech Mono Fallback', ui-monospace, monospace;
-  /* Icon ligature font: inside .vui, <i>home</i> renders the "home" glyph */
   --font-icon: 'Material Symbols Outlined';
 
   /* ---- Weights ---- */
@@ -30,21 +24,36 @@
   --fw-semibold: 600;
   --fw-bold: 700;
 
-  /* ---- Fluid type scale (1.250-ish, HUD-tuned).
-          Micro sizes fixed; body and up scale with the viewport.
-          Micro/small steps were a touch too small to read comfortably at the
-          HUD's thin weights, so the bottom of the scale was nudged up ~1px. ---- */
+  /* ---- Fluid type scale (progress() + tan(atan2()) engine) ---- */
+  --fluid-min: 500px;
+  --fluid-max: 1200px;
+  --base-min: 0.9375rem; /* 15px */
+  --base-max: 1.0625rem; /* 17px */
+  --scale-min: 1.18;
+  --scale-max: 1.25;
+
+  --fluid: clamp(0, tan(atan2(100vw - var(--fluid-min), var(--fluid-max) - var(--fluid-min))), 1);
+  --base: calc(var(--base-min) + var(--fluid) * (var(--base-max) - var(--base-min)));
+  --scale: calc(var(--scale-min) + var(--fluid) * (var(--scale-max) - var(--scale-min)));
+
+  --fs-1: var(--base);
+  --fs-2: calc(var(--base) * var(--scale));
+  --fs-3: calc(var(--base) * pow(var(--scale), 2));
+  --fs-4: calc(var(--base) * pow(var(--scale), 3));
+  --fs-5: calc(var(--base) * pow(var(--scale), 4));
+
+  /* Micro fixed steps + semantic aliases built on the fluid scale */
   --fs-2xs: 0.6875rem; /* 11px */
   --fs-xs: 0.75rem; /* 12px */
   --fs-sm: 0.875rem; /* 14px */
-  --fs-base: clamp(0.9375rem, 0.88rem + 0.28vw, 1.0625rem); /* 15 → 17 */
-  --fs-md: clamp(1.0625rem, 1rem + 0.3vw, 1.15rem); /* 17 → 18.4 */
-  --fs-lg: clamp(1.2rem, 1.05rem + 0.7vw, 1.3125rem); /* 19.2 → 21 */
-  --fs-xl: clamp(1.4rem, 1.15rem + 1.2vw, 1.6875rem); /* 22.4 → 27 */
-  --fs-2xl: clamp(1.7rem, 1.3rem + 1.9vw, 2.125rem); /* 27.2 → 34 */
-  --fs-3xl: clamp(2.1rem, 1.5rem + 2.9vw, 2.75rem); /* 33.6 → 44 */
-  --fs-4xl: clamp(2.5rem, 1.6rem + 4.2vw, 3.625rem); /* 40 → 58 */
-  --fs-5xl: clamp(3rem, 1.7rem + 6vw, 4.75rem); /* 48 → 76 */
+  --fs-base: var(--fs-1);
+  --fs-md: calc(var(--fs-1) * 1.1);
+  --fs-lg: var(--fs-2);
+  --fs-xl: var(--fs-3);
+  --fs-2xl: var(--fs-4);
+  --fs-3xl: var(--fs-5);
+  --fs-4xl: calc(var(--base) * pow(var(--scale), 5));
+  --fs-5xl: calc(var(--base) * pow(var(--scale), 6));
 
   /* ---- Line heights ---- */
   --lh-tight: 1.05;
@@ -52,7 +61,7 @@
   --lh-normal: 1.45;
   --lh-mono: 1.5;
 
-  /* ---- Letter spacing (tracking is core to the look) ---- */
+  /* ---- Letter spacing ---- */
   --ls-tight: -0.01em;
   --ls-normal: 0;
   --ls-wide: 0.08em;
@@ -66,4 +75,10 @@
   --text-body-size: var(--fs-base);
   --text-label-size: var(--fs-xs);
   --text-mono-size: var(--fs-sm);
+}
+
+@supports (opacity: progress(1, 0, 2)) {
+  :root {
+    --fluid: progress(100vw, var(--fluid-min), var(--fluid-max));
+  }
 }

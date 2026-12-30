@@ -1,15 +1,12 @@
 /* ============================================================
-   Timeline / telemetry log
-   An <ol class="timeline"> is a vertical event feed: each <li>
-   gets a glowing node on a connecting rail. Lead an <li> with a
-   <time> for the stamp; tone a node with a colour word on the <li>
-   (cyan·amber·red·green). Add .log for a dense, monospaced feed.
+   Timeline (.vui-timeline)
+   Attributes:
+     data-density="compact"   dense monospaced log feed
+   Item tones: <li data-tone="accent | info | warn | danger | success | muted">
    ============================================================ */
-:where(.vui ol.timeline) {
-  /* `--_gap` is the row gap AND the distance the rail must bridge to reach the
-     next node; `--_node-y` is the node's top offset. Both are overridden by the
-     .log variant so the single rail math below stays continuous in either. */
-  --_gap: var(--space-5);
+
+:where(.vui .vui-timeline) {
+  --_gap: var(--space-4);
   --_node-y: 3px;
   display: flex;
   flex-direction: column;
@@ -18,16 +15,14 @@
   padding: 0;
   list-style: none;
 }
-:where(.vui ol.timeline > li) {
-  --_c: var(--accent);
+:where(.vui .vui-timeline > li) {
+  --_tl-tone: var(--_tone, var(--accent));
   position: relative;
   margin: 0;
-  padding-inline-start: var(--space-6);
+  padding-inline-start: var(--space-5);
   color: var(--text-secondary);
 }
-/* the rail: one continuous line — each segment runs from this node down through
-   the flex gap to the next node, so consecutive segments meet under the dots. */
-:where(.vui ol.timeline > li)::before {
+:where(.vui .vui-timeline > li)::before {
   content: '';
   position: absolute;
   inset-inline-start: 4px;
@@ -36,12 +31,10 @@
   inline-size: var(--border-hair);
   background-color: var(--hairline-strong);
 }
-/* the last node ends the rail (nothing to connect below it) */
-:where(.vui ol.timeline > li:last-child)::before {
+:where(.vui .vui-timeline > li:last-child)::before {
   content: none;
 }
-/* the node */
-:where(.vui ol.timeline > li)::after {
+:where(.vui .vui-timeline > li)::after {
   content: '';
   position: absolute;
   inset-block-start: var(--_node-y);
@@ -49,10 +42,10 @@
   inline-size: 9px;
   block-size: 9px;
   border-radius: var(--radius-pill);
-  background-color: var(--_c);
-  box-shadow: 0 0 8px var(--_c);
+  background-color: var(--_tl-tone);
+  box-shadow: 0 0 8px var(--_tl-tone);
 }
-:where(.vui ol.timeline > li > time) {
+:where(.vui .vui-timeline > li > time) {
   display: block;
   margin-block-end: 2px;
   color: var(--text-faint);
@@ -61,18 +54,11 @@
   letter-spacing: 0.04em;
 }
 
-/* node tones */
-:where(.vui ol.timeline > li.cyan)  { --_c: var(--cyan-400); }
-:where(.vui ol.timeline > li.amber) { --_c: var(--amber-500); }
-:where(.vui ol.timeline > li.red)   { --_c: var(--red-500); }
-:where(.vui ol.timeline > li.green) { --_c: var(--green-500); }
-
-/* dense monospaced log feed */
-:where(.vui ol.timeline.log) {
+:where(.vui .vui-timeline[data-density='compact']) {
   --_gap: 2px;
   --_node-y: 8px;
 }
-:where(.vui ol.timeline.log > li) {
+:where(.vui .vui-timeline[data-density='compact'] > li) {
   padding-block: 3px;
   font-size: var(--fs-xs);
   font-family: var(--font-mono);

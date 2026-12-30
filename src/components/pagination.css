@@ -1,17 +1,14 @@
 /* ============================================================
-   Pagination
-   <nav class="pagination"> wrapping a list (<ul>/<ol>) of page
-   links. Items are <a>/<button>; a lone <i> collapses to an icon
-   prev/next. Mark the current page aria-current="page" and
-   unavailable controls disabled / aria-disabled. A bare <span> is
-   an ellipsis gap. Add .compact to tighten for table footers.
+   Pagination (.vui-pagination)
+   Attributes: data-size="sm" for compact table footers.
    ============================================================ */
-:where(.vui nav.pagination) {
+
+:where(.vui .vui-pagination) {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-:where(.vui nav.pagination :where(ul, ol)) {
+:where(.vui .vui-pagination :where(ul, ol)) {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -19,15 +16,15 @@
   padding: 0;
   list-style: none;
 }
-:where(.vui nav.pagination li) {
+:where(.vui .vui-pagination li) {
   display: inline-flex;
   margin: 0;
 }
-/* pages sit in a <ul>; suppress the global list "›" marker (elements.css) */
-:where(.vui nav.pagination li)::before {
+:where(.vui .vui-pagination li)::before {
   content: none;
 }
-:where(.vui nav.pagination :where(a, button)) {
+:where(.vui .vui-pagination :where(a, button)) {
+  --bevel-sm: 5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -43,42 +40,38 @@
   text-decoration: none;
   cursor: pointer;
   clip-path: var(--clip-notch);
-  --bevel-sm: 5px;
   transition:
     color var(--dur-fast) var(--ease-hud),
     border-color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui nav.pagination :where(a, button):hover) {
+:where(.vui .vui-pagination :where(a, button):hover) {
   border-color: var(--hairline-accent);
   color: var(--accent);
 }
-:where(.vui nav.pagination :where([aria-current='page'])) {
+:where(.vui .vui-pagination :where([aria-current='page'])) {
   border-color: var(--accent);
-  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  background-color: color-mix(in oklch, var(--accent) 12%, transparent);
   color: var(--accent);
-  box-shadow: var(--glow-cyan-sm);
+  box-shadow: var(--glow-accent-sm);
 }
-:where(.vui nav.pagination :where(a, button):focus-visible) {
+:where(.vui .vui-pagination :where(a, button):focus-visible) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-:where(.vui nav.pagination :where(a, button):disabled),
-:where(.vui nav.pagination :where([aria-disabled='true'])) {
+:where(.vui .vui-pagination :where(a, button):disabled),
+:where(.vui .vui-pagination :where([aria-disabled='true'])) {
   opacity: 0.4;
   pointer-events: none;
 }
-/* an ellipsis gap (a bare <span>) */
-:where(.vui nav.pagination :where(span)) {
+:where(.vui .vui-pagination :where(span)) {
   padding-inline: 6px;
   color: var(--text-faint);
   font-family: var(--font-mono);
 }
 
-:where(.vui nav.pagination.compact :where(a, button)) {
+:where(.vui .vui-pagination[data-size='sm'] :where(a, button)) {
   min-inline-size: 30px;
   block-size: 30px;
   padding-inline: 7px;
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

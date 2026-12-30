@@ -1,43 +1,36 @@
 /* ============================================================
-   Data tables (semantic, zero-class)
-   A <table> becomes a tactical telemetry grid: mono body, uppercase
-   eyebrow headers, hairline rows, cyan row hover. Right-align numeric
-   cells with [data-num]. Cells WRAP by default so a bare table never
-   forces horizontal overflow; it stays self-contained with no wrapper.
-   Wrap any wide table in a .scroll element: it scrolls only when even
-   wrapped cells no longer fit (important on phones). Add `table.nowrap`
-   inside .scroll to keep every cell on a single line as well.
+   Data Tables (semantic <table> + .vui-table-scroll)
+   Default table-layout is `auto` so columns size naturally to
+   their content instead of crushing narrow IDs and wide labels.
+
+   Attributes on <table>:
+     data-layout="fixed"      equal-width columns
+     data-density="compact"   tighter row padding
+     data-nowrap              single-line cells (pair with .vui-table-scroll)
+     data-surface="opaque"    solid panel background
+     data-striped             subtle zebra striping
+   Row tones: <tr data-tone="warn | danger | success | info | accent">
+   Numeric cells: <th data-num> / <td data-num>
    ============================================================ */
 
-:where(.vui .scroll:has(> table), .vui .table-scroll) {
+:where(.vui .vui-table-scroll) {
+  --bevel-md: 10px;
   inline-size: 100%;
   overflow-x: auto;
   border: var(--border-hair) solid var(--hairline);
   clip-path: var(--clip-chamfer);
-  --bevel-md: 10px;
 }
-/* Fixed layout locks columns to the track instead of sizing them to content,
-   so columns stay even and predictable. Paired with wrapping cells (above) the
-   table CANNOT force horizontal overflow: content reflows within its column
-   rather than widening the table. For label/value tables where even columns
-   read oddly, set widths on the first row's <th> (or use <col>). `.nowrap`
-   opts back into content-driven `auto` so it can grow for a .scroll wrapper. */
+
 :where(.vui table) {
   inline-size: 100%;
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: collapse;
   color: var(--text-secondary);
   font-size: var(--fs-sm);
   font-family: var(--font-mono);
 }
-/* Inside a .scroll wrapper the table sizes by content (auto layout), with or
-   without `.nowrap`: cells still wrap first, but no column is ever squeezed
-   below its longest word. When even that minimum no longer fits (a dense
-   table on a phone), the table grows past the wrapper and SCROLLS instead of
-   crushing its cells unreadably. (After the base rule: same specificity,
-   later source order wins the `table-layout` tie.) */
-:where(.vui :is(.scroll, .table-scroll) > table) {
-  table-layout: auto;
+:where(.vui table[data-layout='fixed']) {
+  table-layout: fixed;
 }
 :where(.vui table caption) {
   padding-inline: 14px;
@@ -72,102 +65,39 @@
   transition: background-color var(--dur-fast) var(--ease-hud);
 }
 :where(.vui table tbody tr:hover) {
-  background-color: color-mix(in srgb, var(--accent) 5%, transparent);
+  background-color: color-mix(in oklch, var(--accent) 6%, transparent);
 }
 :where(.vui table tbody tr:last-child td) {
   border-block-end: 0;
 }
-/* ---- Modifiers ---- */
 
-/* solid surface, hover preserved */
-:where(.vui table.opaque) {
+/* Numeric right-aligned cells */
+:where(.vui table :is(th, td)[data-num]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Variants */
+:where(.vui table[data-surface='opaque']) {
   background-color: var(--surface-panel);
 }
-
-/* opt-in: keep every cell on a single line (pair with a .scroll wrapper for
-   wide tables so they scroll horizontally instead of forcing shell overflow).
-   Revert to `auto` so the table can grow past its container for the wrapper to
-   scroll — under fixed layout it would stay 100% wide and spill out of cells. */
-:where(.vui table.nowrap) {
-  table-layout: auto;
+:where(.vui table[data-striped] tbody tr:nth-child(even)) {
+  background-color: color-mix(in oklch, var(--ink-500) 25%, transparent);
 }
-:where(.vui table.nowrap :is(th, td)) {
+:where(.vui table[data-nowrap] :is(th, td)) {
   white-space: nowrap;
 }
-
-/* padding density */
-:where(.vui table.compact :is(th, td)) {
+:where(.vui table[data-density='compact'] :is(th, td)) {
   padding-block: 6px;
 }
-:where(.vui table.relaxed :is(th, td)) {
-  padding-block: 16px;
-}
 
-/* alternating row tint */
-:where(.vui table.striped tbody tr:nth-child(even)) {
-  background-color: color-mix(in srgb, white 3%, transparent);
+/* Row tones via universal data-tone */
+:where(.vui table tbody tr[data-tone]) {
+  background-color: color-mix(in oklch, var(--_tone) 9%, transparent);
 }
-/* The stripe is declared after the base row hover, so it would otherwise mask
-   the hover tint on every even row — re-assert hover so striped rows still react
-   (matched to the base hover; status-tinted rows override this below). */
-:where(.vui table.striped:not(.flat) tbody tr:nth-child(even):hover) {
-  background-color: color-mix(in srgb, var(--accent) 5%, transparent);
+:where(.vui table tbody tr[data-tone]:hover) {
+  background-color: color-mix(in oklch, var(--_tone) 15%, transparent);
 }
-
-/* column hairlines */
-:where(.vui table.ruled :is(th, td):not(:last-child)) {
-  border-inline-end: var(--border-hair) solid var(--hairline);
+:where(.vui table tbody tr[data-tone] td:first-child) {
+  box-shadow: inset 3px 0 0 var(--_tone);
 }
-
-/* no row hover */
-:where(.vui table.flat tbody tr:hover) {
-  background-color: transparent;
-}
-
-/* sticky column headers — needs an opaque background to mask scrolling content */
-:where(.vui table.sticky-head thead th) {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  background-color: var(--surface-panel);
-}
-
-/* ---- Row status tints ---- */
-:where(.vui table tbody tr.cyan) {
-  background-color: oklch(84.6% 0.133 212.1 / 0.08);
-  color: oklch(94% 0.025 212);
-}
-:where(.vui table:not(.flat) tbody tr.cyan:hover) {
-  background-color: oklch(84.6% 0.133 212.1 / 0.16);
-}
-:where(.vui table tbody tr.amber) {
-  background-color: oklch(81.1% 0.155 71 / 0.08);
-  color: oklch(94% 0.055 79);
-}
-:where(.vui table:not(.flat) tbody tr.amber:hover) {
-  background-color: oklch(81.1% 0.155 71 / 0.16);
-}
-:where(.vui table tbody tr.red) {
-  background-color: oklch(64.7% 0.239 23.8 / 0.08);
-  color: oklch(94% 0.04 23);
-}
-:where(.vui table:not(.flat) tbody tr.red:hover) {
-  background-color: oklch(64.7% 0.239 23.8 / 0.16);
-}
-:where(.vui table tbody tr.green) {
-  background-color: oklch(78% 0.189 154.4 / 0.08);
-  color: oklch(94% 0.045 155);
-}
-:where(.vui table:not(.flat) tbody tr.green:hover) {
-  background-color: oklch(78% 0.189 154.4 / 0.16);
-}
-
-/* numeric columns read better right-aligned via [data-num] */
-:where(.vui table [data-num]) {
-  color: var(--text-primary);
-  font-weight: var(--fw-semibold);
-  font-family: var(--font-hud);
-  text-align: end;
-}
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

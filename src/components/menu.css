@@ -1,21 +1,14 @@
 /* ============================================================
-   Dropdown / action menu
-   Two ways in, one look:
-     • <details class="dropdown">: zero-JS, works everywhere. The
-       <summary> is the trigger; the panel is a <menu>/<nav>/<ul>.
-       (VantaUI.menus() adds outside-click / Esc dismissal.)
-     • <button popovertarget> + a [popover].menu panel: the modern
-       top-layer, light-dismiss path, anchor-positioned where
-       supported. Falls back to the <details> pattern below the
-       browserslist floor.
-   Items are <a>/<button> (lead with an <i>); an <hr> divides, a
-   .label span (preferred) or any heading level is a group caption,
-   .danger tones an item red. Add .right to align the panel to the
-   trailing edge.
+   Dropdown / Action Menu (.vui-dropdown, [popover].vui-menu)
+   Two paths, one look:
+     1. <details class="vui-dropdown"> with <summary> + <menu|nav|ul>
+     2. <button popovertarget="m"> + <menu id="m" popover class="vui-menu">
+   Attributes:
+     data-align="end"     aligns panel to trailing edge
+     data-tone="danger"   on an item for destructive actions
    ============================================================ */
 
-/* ---- <details class="dropdown">: strip the accordion box, it's a shell ---- */
-:where(.vui details.dropdown) {
+:where(.vui details.vui-dropdown) {
   position: relative;
   display: inline-block;
   margin: 0;
@@ -24,14 +17,15 @@
   box-shadow: none;
   clip-path: none;
 }
-:where(.vui details.dropdown > summary) {
+:where(.vui details.vui-dropdown > summary) {
+  --bevel-md: 7px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding-inline: 14px;
   padding-block: 9px;
   border: var(--border-hair) solid var(--hairline-strong);
-  background-color: color-mix(in srgb, var(--cyan-400) 6%, transparent);
+  background-color: color-mix(in oklch, var(--accent) 6%, transparent);
   color: var(--text-secondary);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-xs);
@@ -42,40 +36,36 @@
   list-style: none;
   cursor: pointer;
   clip-path: var(--clip-chamfer);
-  --bevel-md: 7px;
   transition:
     color var(--dur-fast) var(--ease-hud),
     border-color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui details.dropdown > summary)::before { content: none; }
-:where(.vui details.dropdown > summary:hover) {
+:where(.vui details.vui-dropdown > summary)::before {
+  content: none;
+}
+:where(.vui details.vui-dropdown > summary:hover),
+:where(.vui details.vui-dropdown[open] > summary) {
   border-color: var(--hairline-accent);
   color: var(--accent);
 }
-:where(.vui details.dropdown[open] > summary) {
-  border-block-end: var(--border-hair) solid var(--hairline-accent);
-  border-color: var(--hairline-accent);
-  color: var(--accent);
-}
-/* a trailing chevron rotates open */
-:where(.vui details.dropdown > summary > i:last-child) {
+:where(.vui details.vui-dropdown > summary > .vui-icon:last-child) {
   margin-inline-start: auto;
   font-size: var(--fs-md);
   transition: transform var(--dur-fast) var(--ease-hud);
 }
-:where(.vui details.dropdown[open] > summary > i:last-child) {
+:where(.vui details.vui-dropdown[open] > summary > .vui-icon:last-child) {
   transform: rotate(180deg);
 }
 
-/* ---- The panel (shared by the <details> and [popover] paths) ---- */
-:where(.vui details.dropdown > :where(menu, nav, ul), .vui [popover].menu) {
+:where(.vui details.vui-dropdown > :where(menu, nav, ul), .vui [popover].vui-menu) {
+  --bevel-md: 9px;
   z-index: 40;
   inline-size: max-content;
   min-inline-size: 12rem;
   max-inline-size: min(20rem, 92vw);
   margin: 0;
-  padding-block: var(--space-3);
+  padding-block: var(--space-2);
   padding-inline: 0;
   list-style: none;
   border: var(--border-hair) solid var(--hairline-accent);
@@ -85,24 +75,18 @@
     0 0 40px -12px var(--accent-glow);
   color: var(--text-secondary);
   clip-path: var(--clip-chamfer);
-  --bevel-md: 9px;
 }
-/* the <details> panel hangs below the summary */
-:where(.vui details.dropdown > :where(menu, nav, ul)) {
+:where(.vui details.vui-dropdown > :where(menu, nav, ul)) {
   position: absolute;
   inset-block-start: calc(100% + 6px);
   inset-inline-start: 0;
 }
-:where(.vui details.dropdown.right > :where(menu, nav, ul)) {
+:where(.vui details.vui-dropdown[data-align='end'] > :where(menu, nav, ul)) {
   inset-inline: auto 0;
 }
-/* In ::details-content browsers the panel is wrapped in a flow box that the
-   base accordion pads + animates on open — which would grow the trigger's
-   parent. Collapse that wrapper so the absolutely-positioned panel just
-   overlays instead of taking layout space. */
 @supports selector(::details-content) {
-  :where(.vui details.dropdown)::details-content,
-  :where(.vui details.dropdown[open])::details-content {
+  :where(.vui details.vui-dropdown)::details-content,
+  :where(.vui details.vui-dropdown[open])::details-content {
     block-size: 0;
     padding: 0;
     overflow: visible;
@@ -110,13 +94,13 @@
   }
 }
 
-/* items */
-:where(.vui :is(details.dropdown, [popover].menu) :where(a, button)) {
+/* Items */
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(a, button)) {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   inline-size: 100%;
-  padding-inline: var(--space-5);
+  padding-inline: var(--space-4);
   padding-block: 9px;
   border: 0;
   background: transparent;
@@ -135,41 +119,41 @@
     color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(a, button) i) {
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(a, button) .vui-icon) {
   flex: none;
   inline-size: 20px;
   color: var(--text-faint);
   font-size: var(--fs-md);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(a:hover, button:hover)) {
-  background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(a:hover, button:hover)) {
+  background-color: color-mix(in oklch, var(--accent) 8%, transparent);
   color: var(--text-secondary);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(a:focus-visible, button:focus-visible)) {
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(a:focus-visible, button:focus-visible)) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(.danger)) {
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where([data-tone='danger'])) {
   color: var(--red-400);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(.danger) i) {
-  color: var(--red-500);
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where([data-tone='danger']) .vui-icon) {
+  color: var(--tone-danger);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(.danger:hover)) {
-  background-color: color-mix(in srgb, var(--red-500) 12%, transparent);
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where([data-tone='danger']:hover)) {
+  background-color: color-mix(in oklch, var(--tone-danger) 12%, transparent);
   color: var(--red-400);
 }
-/* divider + group heading */
-:where(.vui :is(details.dropdown, [popover].menu) hr) {
+
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) hr) {
   margin-block: 6px;
   margin-inline: 0;
   border: 0;
   block-size: var(--border-hair);
   background-color: var(--hairline);
 }
-:where(.vui :is(details.dropdown, [popover].menu) :where(h1, h2, h3, h4, h5, h6, .label)) {
+:where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(h1, h2, h3, h4, h5, h6, .vui-label)) {
   margin-block: 6px 4px;
-  padding-inline: var(--space-5);
+  padding-inline: var(--space-4);
   color: var(--text-faint);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
@@ -178,8 +162,8 @@
   text-transform: uppercase;
 }
 
-/* ---- [popover].menu: top-layer placement + entry animation ---- */
-:where(.vui [popover].menu) {
+/* [popover].vui-menu top-layer animation */
+:where(.vui [popover].vui-menu) {
   position: fixed;
   opacity: 0;
   translate: 0 -6px;
@@ -189,28 +173,22 @@
     overlay var(--dur-fast) allow-discrete,
     display var(--dur-fast) allow-discrete;
 }
-:where(.vui [popover].menu:popover-open) {
+:where(.vui [popover].vui-menu:popover-open) {
   opacity: 1;
   translate: 0 0;
 }
 @starting-style {
-  :where(.vui [popover].menu:popover-open) {
+  :where(.vui [popover].vui-menu:popover-open) {
     opacity: 0;
     translate: 0 -6px;
   }
 }
-/* anchor-position below the trigger where supported. When menus() runs it
-   sets anchor-name/position-anchor as inline styles per-instance; the
-   position-area here resolves only when that pair is wired up. */
 @supports (anchor-name: --vui) {
-  :where(.vui [popover].menu) {
+  :where(.vui [popover].vui-menu) {
     position-area: block-end span-inline-end;
     margin-block-start: 6px;
   }
-  /* .right trigger → panel trails to the left */
-  :where(.vui details.dropdown.right > [popover].menu) {
+  :where(.vui [popover].vui-menu[data-align='end']) {
     position-area: block-end span-inline-start;
   }
 }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */

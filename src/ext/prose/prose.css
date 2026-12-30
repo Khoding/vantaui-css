@@ -106,9 +106,57 @@
     padding-block: var(--space-4);
     padding-inline-start: var(--space-5);
     border-inline-start: var(--border-bold) solid var(--accent);
-    background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+    background-color: color-mix(in oklch, var(--accent) 4%, transparent);
     margin-inline: 0;
     font-style: italic;
     color: var(--text-secondary);
+  }
+
+  /* ---------- Wiki Layout (.vui-wiki + .vui-toc) ----------
+     Two-column wiki/docs layout: readable content + sticky TOC rail on desktop. */
+  :where(.vui-wiki) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    :where(.vui-wiki) {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+    }
+    :where(.vui-wiki > .vui-toc) {
+      position: sticky;
+      inset-block-start: calc(var(--frame-header-h) + var(--space-6));
+      max-block-size: calc(100svh - var(--frame-header-h) - var(--space-10));
+      overflow-y: auto;
+    }
+  }
+  :where(.vui-toc) {
+    padding-inline-start: var(--space-4);
+    border-inline-start: var(--border-hair) solid var(--hairline);
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
+  }
+  :where(.vui-toc ul, .vui-toc ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  :where(.vui-toc li)::before {
+    content: none;
+  }
+  :where(.vui-toc a) {
+    display: block;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-hud);
+  }
+  :where(.vui-toc a:hover),
+  :where(.vui-toc a[aria-current='location']),
+  :where(.vui-toc a[data-active]) {
+    color: var(--accent);
   }
 }

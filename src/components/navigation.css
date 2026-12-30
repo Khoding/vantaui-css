@@ -1,31 +1,13 @@
 /* ============================================================
-   Navigation (semantic, zero-class)
-   Everything here reads off plain elements + a one-word position helper,
-   and leans on native CSS / a tiny bit of JS:
-
-     • Side rail      <nav class="left"> / <aside>  (placed by the frame;
-                      vertical column on desktop, bottom bar on phones)
-     • Off-canvas     <dialog class="left"> / <dialog class="right">
-                      drawer in a native <dialog>; animated with
-                      @starting-style + allow-discrete (no library).
-     • Bottom bar     <nav class="bottom">          (phone command bar)
-     • Breadcrumb     <nav><ol>…</ol></nav>         (detected, no class)
-
-   Items are <a> (recommended) or <button>; mark the current one with
-   aria-current="page" (or .active). A leading <i> becomes its icon.
-   These rules are authored after button/overlay css so a bare <button>
-   item reads as a nav item, not an outline button.
+   Navigation (.vui-rail, .vui-sidebar, .vui-drawer, .vui-bottombar, .vui-breadcrumb)
+   Explicit navigation components with data-side="left | right".
+   Active item: [aria-current="page"] or [data-active].
    ============================================================ */
 
 /* ============================================================
-   1 — Command bar: side rail (phones) + bottom tab bar
+   1. Compact Side Rail (.vui-rail) & Phone Bottom Bar (.vui-bottombar)
    ============================================================ */
-:where(
-  .vui nav.left:not(.drawer),
-  .vui nav.right:not(.drawer),
-  .vui nav.bottom,
-  .vui:has(> main) > aside:not(.drawer)
-) {
+:where(.vui .vui-rail, .vui .vui-bottombar) {
   display: flex;
   z-index: 20;
   flex-direction: row;
@@ -37,7 +19,6 @@
   border-block-start: var(--border-hair) solid var(--hairline);
   background-color: var(--bg-void);
 
-  /* items */
   & > :where(a, button) {
     display: flex;
     position: relative;
@@ -62,57 +43,46 @@
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease-hud);
   }
-  & > :where(a, button) i {
+  & > :where(a, button) .vui-icon {
     font-size: var(--fs-xl);
     line-height: 1;
   }
   & > :where(a:hover, button:hover) {
     color: var(--text-secondary);
   }
-  & > :where(a[aria-current='page'], button[aria-current='page'], .active) {
+  & > :where(a[aria-current='page'], button[aria-current='page'], [data-active]) {
     color: var(--accent);
   }
-  /* glowing top marker on the active item */
-  & > :where(a[aria-current='page'], button[aria-current='page'], .active)::before {
+  & > :where(a[aria-current='page'], button[aria-current='page'], [data-active])::before {
     position: absolute;
     block-size: 3px;
     inset-block-start: -6px;
     inset-inline: 22%;
     background-color: var(--accent);
-    box-shadow: var(--glow-cyan-md);
+    box-shadow: var(--glow-accent-md);
     content: '';
   }
   & > :where(a:focus-visible, button:focus-visible) {
     outline: none;
     box-shadow: var(--focus-ring);
   }
-  /* a leading emblem (logo mark) and a flex spacer */
   & > :where(img, svg) {
-    inline-size: 34px;
-    block-size: 34px;
+    inline-size: 32px;
+    block-size: 32px;
     color: var(--accent);
-    filter: drop-shadow(var(--glow-cyan-md));
-  }
-  & > :where(.max) {
-    flex: 1;
+    filter: drop-shadow(var(--glow-accent-md));
   }
 }
 
-/* pin a standalone bottom bar to the viewport floor */
-:where(.vui nav.bottom.fixed) {
+:where(.vui .vui-bottombar[data-fixed]) {
   position: fixed;
   inset-block-end: 0;
   inset-inline: 0;
   padding-block-end: max(6px, env(safe-area-inset-bottom));
 }
 
-/* ---------- Tablet and up: the side rail becomes a vertical column ---------- */
 @media (min-width: 48rem) {
-  :where(
-    .vui nav.left:not(.drawer),
-    .vui nav.right:not(.drawer),
-    .vui:has(> main) > aside:not(.drawer)
-  ) {
+  :where(.vui .vui-rail) {
     flex-direction: column;
     justify-content: flex-start;
     gap: 6px;
@@ -127,8 +97,7 @@
       padding-inline: 0;
       margin-inline: 8px;
     }
-    /* active marker flips to a side bar */
-    & > :where(a[aria-current='page'], button[aria-current='page'], .active)::before {
+    & > :where(a[aria-current='page'], button[aria-current='page'], [data-active])::before {
       inline-size: 3px;
       block-size: auto;
       inset-block: 8px;
@@ -138,24 +107,17 @@
     & > :where(img, svg) {
       margin-block-end: 8px;
     }
-    & > :where(.max) {
-      flex: 1;
-    }
   }
-  /* a right rail divides on its leading edge instead. Two longhands, NOT
-     `border-inline: … 0`: that 4-part shorthand is invalid, and because it
-     holds var() it fails at computed-value time, which resets BOTH edges to
-     none instead of falling back (the divider silently vanished). */
-  :where(.vui nav.right:not(.drawer), .vui:has(> main) > aside.right:not(.drawer)) {
+  :where(.vui .vui-rail[data-side='right']) {
     border-inline-start: var(--border-hair) solid var(--hairline);
     border-inline-end: 0;
   }
 }
 
 /* ============================================================
-   2 — Off-canvas drawer  <dialog class="left"> / <dialog class="right">
+   2. Off-canvas Drawer (<dialog class="vui-drawer" data-side="left|right">)
    ============================================================ */
-:where(.vui dialog.left, .vui dialog.right) {
+:where(.vui dialog.vui-drawer) {
   position: fixed;
   inset-block: 0;
   inset-inline-start: 0;
@@ -172,10 +134,7 @@
     var(--shadow-raised),
     0 0 60px -10px var(--accent-glow);
   color: var(--text-primary);
-  /* Chamfered trailing edge — a one-sided full-height diagonal, not a corner
-     bevel, so it stays on clip-path (corner-shape has no equivalent). */
   clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-  /* closed state of the open/close transition */
   translate: -101% 0;
   opacity: 0;
   transition:
@@ -184,28 +143,28 @@
     overlay var(--dur-base) allow-discrete,
     display var(--dur-base) allow-discrete;
 }
-:where(.vui dialog.right) {
+:where(.vui dialog.vui-drawer[data-side='right']) {
   inset-inline: auto 0;
   border-inline-start: var(--border-hair) solid var(--hairline-accent);
   border-inline-end: 0;
   clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
   translate: 101% 0;
 }
-:where(.vui dialog.left, .vui dialog.right)[open] {
+:where(.vui dialog.vui-drawer[open]) {
   translate: 0 0;
   opacity: 1;
 }
 @starting-style {
-  :where(.vui dialog.left)[open] {
+  :where(.vui dialog.vui-drawer[open]) {
     translate: -101% 0;
     opacity: 0;
   }
-  :where(.vui dialog.right)[open] {
+  :where(.vui dialog.vui-drawer[data-side='right'][open]) {
     translate: 101% 0;
     opacity: 0;
   }
 }
-:where(.vui dialog.left, .vui dialog.right)::backdrop {
+:where(.vui dialog.vui-drawer)::backdrop {
   background-color: var(--scrim);
   backdrop-filter: blur(2px);
   opacity: 0;
@@ -214,31 +173,30 @@
     overlay var(--dur-base) allow-discrete,
     display var(--dur-base) allow-discrete;
 }
-:where(.vui dialog.left, .vui dialog.right)[open]::backdrop {
+:where(.vui dialog.vui-drawer[open])::backdrop {
   opacity: 1;
 }
 @starting-style {
-  :where(.vui dialog.left, .vui dialog.right)[open]::backdrop {
+  :where(.vui dialog.vui-drawer[open])::backdrop {
     opacity: 0;
   }
 }
 
-/* ---------- Drawer innards, shared by the <dialog> drawers and the
-   <aside|nav class="drawer"> sidebars (one selector list, four shells) ---------- */
-
-/* drawer head: brand + close */
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > header {
+/* ============================================================
+   3. Persistent Sidebar (.vui-sidebar) + Shared Drawer Innards
+   Persistent column on desktop (>=48rem), slide-in drawer on mobile.
+   Toggle open on mobile with [data-open] / .is-open.
+   ============================================================ */
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) > :where(header) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-inline: var(--space-5);
-  padding-block: 16px;
+  gap: var(--space-3);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-4);
   border-block-end: var(--border-hair) solid var(--hairline);
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
-  > header
-  > :where(a, span, b, strong) {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) > :where(header) > :where(a, span, b, strong) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -249,31 +207,29 @@
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > header :where(img, svg) {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) > :where(header) :where(img, svg) {
   inline-size: 26px;
   block-size: 26px;
   color: var(--accent);
-  filter: drop-shadow(var(--glow-cyan-md));
+  filter: drop-shadow(var(--glow-accent-md));
 }
 
-/* drawer nav: a vertical stack of links */
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > nav {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) > :where(nav) {
   display: flex;
   flex-direction: column;
-  padding-block: var(--space-4);
+  padding-block: var(--space-3);
   padding-inline: 0;
   overflow-y: auto;
 }
-/* items live in an inner <nav> — or sit directly in a <nav class="drawer"> */
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a, button),
-:where(.vui nav.drawer) > :where(a, button) {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where(a, button),
+:where(.vui nav.vui-sidebar) > :where(a, button) {
   display: flex;
   position: relative;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
   inline-size: 100%;
-  padding-inline: var(--space-5);
-  padding-block: 13px;
+  padding-inline: var(--space-4);
+  padding-block: 11px;
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -290,62 +246,47 @@
     color var(--dur-fast) var(--ease-hud),
     background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a, button) i,
-:where(.vui nav.drawer) > :where(a, button) i {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where(a, button) .vui-icon,
+:where(.vui nav.vui-sidebar) > :where(a, button) .vui-icon {
   flex: none;
   inline-size: 20px;
   color: var(--text-faint);
   font-size: var(--fs-lg);
   transition: color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) nav :where(a:hover, button:hover),
-:where(.vui nav.drawer) > :where(a:hover, button:hover) {
-  background-color: color-mix(in srgb, var(--accent) 5%, transparent);
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where(a:hover, button:hover),
+:where(.vui nav.vui-sidebar) > :where(a:hover, button:hover) {
+  background-color: color-mix(in oklch, var(--accent) 6%, transparent);
   color: var(--text-secondary);
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
-  nav
-  :where([aria-current='page'], .active),
-:where(.vui nav.drawer) > :where([aria-current='page'], .active) {
-  background-color: color-mix(in srgb, var(--cyan-400) 10%, transparent);
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where([aria-current='page'], [data-active]),
+:where(.vui nav.vui-sidebar) > :where([aria-current='page'], [data-active]) {
+  background-color: color-mix(in oklch, var(--accent) 12%, transparent);
   color: var(--accent);
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
-  nav
-  :where([aria-current='page'], .active)
-  i,
-:where(.vui nav.drawer) > :where([aria-current='page'], .active) i {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where([aria-current='page'], [data-active]) .vui-icon,
+:where(.vui nav.vui-sidebar) > :where([aria-current='page'], [data-active]) .vui-icon {
   color: var(--accent);
 }
-/* glowing edge marker on the active item */
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
-  nav
-  :where([aria-current='page'], .active)::before,
-:where(.vui nav.drawer) > :where([aria-current='page'], .active)::before {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where([aria-current='page'], [data-active])::before,
+:where(.vui nav.vui-sidebar) > :where([aria-current='page'], [data-active])::before {
   position: absolute;
   inline-size: 3px;
   inset-block: 8px;
   inset-inline-start: 0;
   background-color: var(--accent);
-  box-shadow: var(--glow-cyan-md);
+  box-shadow: var(--glow-accent-md);
   content: '';
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
-  nav
-  :where(a:focus-visible, button:focus-visible),
-:where(.vui nav.drawer) > :where(a:focus-visible, button:focus-visible) {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where(a:focus-visible, button:focus-visible),
+:where(.vui nav.vui-sidebar) > :where(a:focus-visible, button:focus-visible) {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-/* group label inside the drawer (any heading level or .label, so the page
-   outline never has to bend for the drawer; prefer .label for captions
-   that are not outline content) */
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer))
-  nav
-  :where(h1, h2, h3, h4, h5, h6, .label),
-:where(.vui nav.drawer) > :where(h1, h2, h3, h4, h5, h6, .label) {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) nav :where(h1, h2, h3, h4, h5, h6, .vui-label),
+:where(.vui nav.vui-sidebar) > :where(h1, h2, h3, h4, h5, h6, .vui-label) {
   margin-block: var(--space-4) 6px;
-  padding-inline: var(--space-5);
+  padding-inline: var(--space-4);
   color: var(--text-faint);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-2xs);
@@ -353,30 +294,22 @@
   letter-spacing: var(--ls-widest);
   text-transform: uppercase;
 }
-:where(.vui :is(dialog.left, dialog.right, :is(aside, nav).drawer)) > footer {
+:where(.vui :is(dialog.vui-drawer, .vui-sidebar)) > :where(footer) {
   margin-block-start: auto;
-  padding-inline: var(--space-5);
-  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
   border-block-start: var(--border-hair) solid var(--hairline);
-  border-block-end: 0;
 }
 
-/* ============================================================
-   2.5 — Drawer sidebars  <aside class="drawer"> / <nav class="drawer">
-   Persistent vertical column on desktop, off-canvas on mobile.
-   ============================================================ */
-
-/* Mobile / default off-canvas drawer */
 @media (max-width: 47.999rem) {
-  :where(.vui :is(aside, nav).drawer) {
+  :where(.vui .vui-sidebar) {
     position: fixed;
     z-index: 40;
     inset-block: 0;
     inset-inline-start: 0;
-    inline-size: var(--drawer-width, 16.5rem);
-    max-inline-size: none;
-    max-block-size: none;
-    block-size: auto;
+    inline-size: var(--sidebar-width, 16.5rem);
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
     border: 0;
@@ -386,74 +319,61 @@
       var(--shadow-raised),
       0 0 60px -10px var(--accent-glow);
     color: var(--text-primary);
-
-    /* chamfered trailing edge */
     clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
-
-    /* closed state */
     translate: -101% 0;
     opacity: 0;
     transition:
       translate var(--dur-base) var(--ease-hud),
       opacity var(--dur-base) var(--ease-hud);
-
-    display: flex;
-    flex-direction: column;
   }
-
-  :where(.vui :is(aside, nav).drawer.right) {
+  :where(.vui .vui-sidebar[data-side='right']) {
     inset-inline: auto 0;
     border-inline-start: var(--border-hair) solid var(--hairline-accent);
     border-inline-end: 0;
     clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
     translate: 101% 0;
   }
-
-  /* open state */
-  :where(.vui :is(aside, nav).drawer:is(.active, .open)) {
+  :where(.vui .vui-sidebar:is([data-open='true'], .is-open)) {
     translate: 0 0;
     opacity: 1;
   }
 }
 
-/* Desktop persistent drawer */
 @media (min-width: 48rem) {
-  :where(.vui :is(aside, nav).drawer) {
+  :where(.vui .vui-sidebar) {
     display: flex;
     flex-direction: column;
-    z-index: 20;
-    inline-size: var(--drawer-width, 16.5rem);
+    z-index: 10;
+    inline-size: var(--sidebar-width, 16.5rem);
     background-color: var(--bg-void);
     border-inline-end: var(--border-hair) solid var(--hairline);
   }
-  /* Standalone drawer (not an app-frame child): fill the container. A frame
-     child must NOT get this: appshell.css pins the rail sticky at one screen
-     tall with its own scroll, and this block-size used to override that (same
-     layer, later import), freezing the sidebar at content height so its nav
-     scrolled away with the page. */
-  :where(.vui :is(aside, nav).drawer:not(:where(.vui:has(> main) > *))) {
-    block-size: 100%;
-  }
-  :where(.vui :is(aside, nav).drawer.right) {
+  :where(.vui .vui-sidebar[data-side='right']) {
     border-inline-start: var(--border-hair) solid var(--hairline);
     border-inline-end: 0;
   }
+  :where(.vui .vui-aside) {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    border-inline-start: var(--border-hair) solid var(--hairline);
+    background-color: var(--bg-void);
+  }
 }
 
-/* Ensure a direct <nav class="drawer"> can scroll when it's the drawer itself */
-:where(.vui nav.drawer) {
+:where(.vui nav.vui-sidebar) {
   overflow-y: auto;
 }
 
 /* ============================================================
-   3 — Breadcrumb  <nav><ol>…</ol></nav>  (detected, no class)
+   4. Breadcrumb (.vui-breadcrumb)
    ============================================================ */
-:where(.vui nav:has(> ol)) ol,
-:where(.vui ol.breadcrumb) {
+:where(.vui .vui-breadcrumb) ol,
+:where(.vui ol.vui-breadcrumb) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -465,7 +385,7 @@
     display: inline-flex;
     flex: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     margin: 0;
     white-space: nowrap;
   }
@@ -488,6 +408,6 @@
   }
   & :where([aria-current='page']) {
     color: var(--accent);
-    text-shadow: var(--text-glow-cyan);
+    text-shadow: var(--text-glow-accent);
   }
 }

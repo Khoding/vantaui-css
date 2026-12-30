@@ -14,23 +14,13 @@
    ============================================================ */
 
 :where(.vui-bars) {
-  --_c: var(--cyan-400);
+  --_c: var(--_tone, var(--accent));
   --vui-bars-height: 200px;
   display: flex;
   align-items: flex-end;
   gap: clamp(2px, 0.5vw, 8px);
   inline-size: 100%;
   block-size: var(--vui-bars-height);
-}
-
-:where(.vui-bars.amber) {
-  --_c: var(--amber-500);
-}
-:where(.vui-bars.green) {
-  --_c: var(--green-500);
-}
-:where(.vui-bars.red) {
-  --_c: var(--red-500);
 }
 
 :where(.vui-bar) {

@@ -1,7 +1,7 @@
 {
   "name": "vantaui-css",
-  "version": "3.0.2",
-  "description": "VantaUI — a dark, angular, military-telemetry HUD CSS library. Semantic-first like BeerCSS: write proper HTML, get a tactical UI. Responsive, OKLCH, zero-dependency, framework-agnostic (Vue / Nuxt / vanilla).",
+  "version": "4.0.0",
+  "description": "VantaUI: a dark, angular, tactical HUD CSS library built for dashboards, wikis, and AI-assisted authoring. Explicit vui-* chrome, universal data-* variants, dynamic OKLCH theming, zero-dependency, framework-agnostic (Vue / Nuxt / vanilla).",
   "type": "module",
   "license": "MIT",
   "author": "Julien (Khodok) (https://github.com/Khoding)",
@@ -12,12 +12,13 @@
     "hud",
     "tactical",
     "vantaui",
-    "beercss-like",
     "oklch",
     "responsive",
+    "dashboard",
+    "wiki",
     "vue",
     "nuxt",
-    "semantic-html"
+    "ai-skill"
   ],
   "style": "dist/vantaui.css",
   "main": "dist/vantaui.min.css",
@@ -33,6 +34,7 @@
     },
     "./css": "./dist/vantaui.css",
     "./min": "./dist/vantaui.min.css",
+    "./fonts": "./dist/fonts.css",
     "./stats": {
       "style": "./dist/ext/stats.css",
       "default": "./dist/ext/stats.min.css"
@@ -41,14 +43,8 @@
       "style": "./dist/ext/prose.css",
       "default": "./dist/ext/prose.min.css"
     },
-    "./dev": {
-      "style": "./dist/ext/dev.css",
-      "default": "./dist/ext/dev.min.css"
-    },
     "./js": "./js/vantaui.js",
     "./js/global": "./js/vantaui.global.js",
-    "./lint": "./js/vantaui-lint.js",
-    "./lint/global": "./js/vantaui-lint.global.js",
     "./vue": "./vue/index.js",
     "./nuxt": "./nuxt/module.mjs",
     "./src/*": "./src/*",
@@ -60,6 +56,7 @@
     "js",
     "vue",
     "nuxt",
+    "skills",
     "README.md",
     "LICENSE"
   ],
@@ -68,22 +65,16 @@
     "release:local": "node scripts/build.mjs && node scripts/release-local.mjs",
     "lint": "eslint .",
     "lint:css": "eslint \"src/**/*.css\"",
-    "lint:js": "eslint \"js/vantaui.js\" \"js/vantaui-lint.js\" \"vue/**/*.js\"",
+    "lint:js": "eslint \"js/vantaui.js\" \"vue/**/*.js\"",
     "palette": "node scripts/palette-oklch.mjs",
     "shot": "node scripts/shot.mjs",
     "audit:overflow": "node scripts/audit-overflow.mjs",
-    "probe": "node scripts/probe-css.mjs",
-    "reconcile": "node scripts/reconcile-compat.mjs",
-    "verify:compat": "node scripts/probe-css.mjs && node scripts/reconcile-compat.mjs",
-    "gen:lint": "node scripts/gen-lint-rules.mjs",
     "prepare": "husky",
-    "prepublishOnly": "node scripts/build.mjs",
-    "lint:docs": "node scripts/lint-docs.mjs"
+    "prepublishOnly": "node scripts/build.mjs"
   },
   "lint-staged": {
     "src/**/*.css": "eslint",
     "js/vantaui.js": "eslint",
-    "js/vantaui-lint.js": "eslint",
     "vue/**/*.js": "eslint"
   },
   "devDependencies": {

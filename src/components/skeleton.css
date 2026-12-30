@@ -1,13 +1,13 @@
 /* ============================================================
-   Skeleton loading placeholders
-   A .skeleton is a dim, faintly-scanning stand-in for content that
-   hasn't loaded. Shape it: bare = a block, .text = a type line
-   (stack several; add .last for a short final line), .circle = an
-   avatar disc. Size a block with .block or an inline `block-size`.
-   Decorative: mark the group aria-hidden="true".
+   Skeleton (.vui-skeleton)
+   Attributes:
+     data-shape="block | text | circle"
+     data-short     60% width for final text line
    ============================================================ */
-:where(.vui .skeleton) {
+
+:where(.vui .vui-skeleton) {
   --_h: 1rem;
+  --bevel-md: 6px;
   display: block;
   block-size: var(--_h);
   border: var(--border-hair) solid var(--hairline);
@@ -15,36 +15,32 @@
   background-image: linear-gradient(
     100deg,
     transparent 30%,
-    color-mix(in srgb, var(--accent) 12%, transparent) 50%,
+    color-mix(in oklch, var(--accent) 12%, transparent) 50%,
     transparent 70%
   );
   background-size: 220% 100%;
   background-repeat: no-repeat;
   clip-path: var(--clip-chamfer);
-  --bevel-md: 6px;
   animation: vui-skeleton 1.4s var(--ease-inout) infinite;
 }
-
 @keyframes vui-skeleton {
   from { background-position: 180% 0; }
   to   { background-position: -80% 0; }
 }
-
-/* a type line — height tracks the surrounding font; barely-rounded ends */
-:where(.vui .skeleton.text) {
+:where(.vui .vui-skeleton[data-shape='text']) {
   --_h: 0.72em;
   border-radius: var(--radius-sm);
   clip-path: none;
 }
-:where(.vui .skeleton.text.last) { inline-size: 60%; }
-
-:where(.vui .skeleton.circle) {
+:where(.vui .vui-skeleton[data-short]) {
+  inline-size: 60%;
+}
+:where(.vui .vui-skeleton[data-shape='circle']) {
   --_h: 44px;
   inline-size: var(--_h);
   border-radius: var(--radius-pill);
   clip-path: none;
 }
-
-:where(.vui .skeleton.block) { --_h: 120px; }
-
-/* corner-shape enhancement (Chromium 139+): see corner-shape.css. */
+:where(.vui .vui-skeleton[data-shape='block']) {
+  --_h: 120px;
+}
