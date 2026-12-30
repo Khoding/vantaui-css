@@ -9,7 +9,7 @@ Works at any DOM depth (body, Vue `#app`, Nuxt `#__nuxt`, or nested demo boxes).
   <header class="vui-header">...</header>
   <aside class="vui-sidebar">...</aside>   <!-- or <nav class="vui-rail"> -->
   <main class="vui-main">...</main>
-  <aside class="vui-aside">...</aside>     <!-- optional right inspector / rail -->
+  <aside class="vui-aside">...</aside>     <!-- optional right inspector; stacks under main on phones -->
   <footer class="vui-footer">...</footer>  <!-- or <nav class="vui-bottombar"> -->
 </div>
 ```

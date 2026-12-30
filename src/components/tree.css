@@ -92,6 +92,12 @@
   color: inherit;
   font: inherit;
 }
+@supports not selector(::details-content) {
+  :where(.vui .vui-tree details > :not(summary)) {
+    margin-block: 0;
+    margin-inline: 11px 0;
+  }
+}
 @supports selector(::details-content) {
   :where(.vui .vui-tree details)::details-content {
     padding: 0;

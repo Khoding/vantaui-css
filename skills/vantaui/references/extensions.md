@@ -43,6 +43,6 @@ import 'vantaui-css/stats';
 - **Leaderboard (`.vui-leaderboard`)**: Ranked `<ol>` of `.vui-board-row` items (`.vui-board-rank`, `.vui-board-main`, `.vui-board-head`, `.vui-board-name`, `.vui-board-count`, `.vui-board-bar` with `--v: 0..1`). Supports `data-tone`.
 - **Activity Heatmap (`.vui-heatmap`)**: 7-row GitHub-style calendar grid (`--vui-cell`, `--vui-cell-gap`, children set `--level: 0..4`). Supports `data-tone`.
 - **Sparkline (`.vui-sparkline`)**: Inline `<svg>` styling `.vui-spark-area`, `.vui-spark-line`, `.vui-spark-flat`. Supports `data-tone`.
-- **Donut (`.vui-donut`)**: Conic-gradient ring (`--vui-donut`, `--vui-donut-size`, `--vui-donut-thickness`, centered `.vui-donut-center`).
+- **Donut (`.vui-donut`)**: Conic-gradient ring (`--vui-donut`, `--vui-donut-size`, `--vui-donut-hole`). For a centered readout, wrap it: `<div class="vui-donut-figure"><div class="vui-donut"></div><b class="vui-donut-center">72%</b></div>`; `--vui-donut-size` can then be set on the figure.
 - **Delta (`.vui-delta`)**: Trend badge (`.up`, `.down`, `.flat`).
 - **Legend (`.vui-legend`)**: Swatch caption list; tone each `<li>` with `data-tone`.

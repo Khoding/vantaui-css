@@ -12,9 +12,9 @@
    ============================================================ */
 
 :where(.vui-donut) {
-  --vui-donut-size: 120px;
   --vui-donut-hole: 58%;
-  inline-size: var(--vui-donut-size);
+  /* Fallback, not a declaration: the size may be set on .vui-donut-figure */
+  inline-size: var(--vui-donut-size, 120px);
   aspect-ratio: 1;
   border-radius: var(--radius-pill);
   background-image: conic-gradient(

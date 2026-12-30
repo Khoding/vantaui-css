@@ -122,6 +122,8 @@
 .vui-m-5    { margin: var(--space-5); }
 .vui-m-6    { margin: var(--space-6); }
 .vui-m-8    { margin: var(--space-8); }
+.vui-m-10   { margin: var(--space-10); }
+.vui-m-12   { margin: var(--space-12); }
 .vui-m-auto { margin: auto; }
 .vui-mi-auto { margin-inline: auto; }
 .vui-mis-auto { margin-inline-start: auto; }
@@ -143,16 +145,22 @@
 .vui-mbs-2 { margin-block-start: var(--space-2); }
 .vui-mbs-3 { margin-block-start: var(--space-3); }
 .vui-mbs-4 { margin-block-start: var(--space-4); }
+.vui-mbs-5 { margin-block-start: var(--space-5); }
 .vui-mbs-6 { margin-block-start: var(--space-6); }
 .vui-mbs-8 { margin-block-start: var(--space-8); }
+.vui-mbs-10 { margin-block-start: var(--space-10); }
+.vui-mbs-12 { margin-block-start: var(--space-12); }
 
 .vui-mbe-0 { margin-block-end: var(--space-0); }
 .vui-mbe-1 { margin-block-end: var(--space-1); }
 .vui-mbe-2 { margin-block-end: var(--space-2); }
 .vui-mbe-3 { margin-block-end: var(--space-3); }
 .vui-mbe-4 { margin-block-end: var(--space-4); }
+.vui-mbe-5 { margin-block-end: var(--space-5); }
 .vui-mbe-6 { margin-block-end: var(--space-6); }
 .vui-mbe-8 { margin-block-end: var(--space-8); }
+.vui-mbe-10 { margin-block-end: var(--space-10); }
+.vui-mbe-12 { margin-block-end: var(--space-12); }
 
 /* ---------- Text ---------- */
 .vui-text-start  { text-align: start; }

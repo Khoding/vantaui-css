@@ -191,6 +191,22 @@
       display: inline-flex;
     }
   }
+  /* Beside a persistent sidebar the bar can be narrow on a wide viewport, where a
+     .vui-until-m burger is already gone. Without a [data-nav-toggle] to replace it,
+     the nav stays reachable: it wraps to its own line and scrolls if needed. */
+  @container vui-header (width < 52rem) {
+    @media (min-width: 48rem) {
+      &:where(:not(:has(> [data-nav-toggle]))) > :where(nav) {
+        display: flex;
+        flex: 0 1 auto;
+        min-inline-size: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-block-end: 1px;
+        scrollbar-width: none;
+      }
+    }
+  }
 }
 
 /* ---------- Variants ---------- */

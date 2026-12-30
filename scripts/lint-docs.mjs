@@ -1,72 +1,45 @@
 /* ============================================================
-   VantaUI docs self-lint: serve docs/ and run the dev linter
-   (vantaui-css/lint) on every docs page, headless. The docs must pass
-   their own linter with ZERO findings: the scaffold AND the rendered
-   demo content both. Exits non-zero on any finding.
+   VantaUI docs lint: every vui-* class and --vui-* knob named in the
+   skill, README or docs site must exist in src/. Catches docs that
+   describe something the CSS never had, or no longer has.
 
      npm run lint:docs
-
-   Claude Generated, verified by hand.
    ============================================================ */
-import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
-import {extname, join, resolve} from 'node:path';
-import {chromium} from 'playwright';
+import {readFile, readdir} from 'node:fs/promises';
+import {dirname, join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {scanUniverse} from './lib/css-universe.mjs';
 
-const DOCS = resolve(process.cwd(), 'docs');
-const MIME = {
-  '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-  '.mjs': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.woff2': 'font/woff2',
-};
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x');
-  let p = decodeURIComponent(url.pathname);
-  if (p === '/') p = '/index.html';
-  try {
-    const body = await readFile(join(DOCS, p));
-    res.writeHead(200, {'content-type': MIME[extname(p)] || 'application/octet-stream'});
-    res.end(body);
-  } catch {
-    res.writeHead(404); res.end('nope');
-  }
-});
-await new Promise(r => server.listen(0, r));
-const port = server.address().port;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const {cssClasses, cssPropDefs, cssPropReads} = await scanUniverse(join(root, 'src'));
+const classes = new Set(cssClasses);
+const knobs = new Set([...cssPropDefs, ...cssPropReads]);
 
-const browser = await chromium.launch();
-const page = await browser.newPage();
-let total = 0;
+// Not classes: docs-only ids, data attributes and prose that share the prefix.
+const IGNORE = new Set(['vui-clock', 'vui-geometry']);
 
-for (const file of ['index.html', 'extensions.html', 'compat.html', 'builder.html']) {
-  await page.goto(`http://localhost:${port}/${file}`, {waitUntil: 'networkidle'});
-  await page.waitForTimeout(600);
-  const findings = await page.evaluate(async () => {
-    const mod = await import('./js/vantaui-lint.js');
-    const found = mod.lint(document);
-    return found.map(f => {
-      const n = f.node;
-      const inDemo = !!n.closest('.doc-demo, .doc-play, .dev-pg');
-      return {
-        msg: f.message,
-        tag: n.tagName.toLowerCase(),
-        cls: (n.className && String(n.className).slice(0, 60)) || '',
-        inDemo,
-      };
-    });
+const refs = (await readdir(join(root, 'skills/vantaui/references'))).map(f => `skills/vantaui/references/${f}`);
+const files = [
+  'README.md',
+  'skills/vantaui/SKILL.md',
+  ...refs,
+  ...['index.html', 'extensions.html', 'recipes.html', 'builder.html', 'gallery.js', 'builder.js'].map(f => `docs/${f}`),
+];
+
+const problems = [];
+for (const file of files) {
+  const lines = (await readFile(join(root, file), 'utf8')).split(/\r?\n/);
+  lines.forEach((line, i) => {
+    for (const m of line.matchAll(/(?<![\w@/-])(--)?(vui-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w-]|\{)/g)) {
+      const [, dashes, name] = m;
+      const known = dashes ? knobs.has(`--${name}`) : classes.has(name) || IGNORE.has(name);
+      if (!known) problems.push(`${file}:${i + 1}  ${dashes ? '--' : '.'}${name}`);
+    }
   });
-  const scaffold = findings.filter(f => !f.inDemo);
-  const demo = findings.filter(f => f.inDemo);
-  total += findings.length;
-  console.log(`\n=== ${file}: ${findings.length} findings (${scaffold.length} scaffold, ${demo.length} demo content) ===`);
-  for (const f of scaffold) console.log(`  [SCAFFOLD] <${f.tag} class="${f.cls}"> ${f.msg}`);
-  for (const f of demo.slice(0, 12)) console.log(`  [demo] <${f.tag}> ${f.msg}`);
-  if (demo.length > 12) console.log(`  [demo] ... ${demo.length - 12} more`);
 }
-await browser.close();
-server.close();
-if (total) {
-  console.error(`\n✗ ${total} finding(s). The docs must pass their own linter.`);
+
+if (problems.length) {
+  console.error(`✗ ${problems.length} name(s) in the docs do not exist in src/:\n  ${problems.join('\n  ')}`);
   process.exit(1);
 }
-console.log('\n✓ all docs pages pass their own linter.');
+console.log(`✓ every vui-* name in ${files.length} docs files exists in src/`);

@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `vantaui-css/js/core`: the behaviours without auto-init, for SSR and frameworks.
+- `npm run test:regress` (Chromium, Firefox, WebKit) and `npm run lint:docs`.
+- Spacing utilities `vui-m-{10,12}`, `vui-mbs-{5,10,12}`, `vui-mbe-{5,10,12}`.
+
+### Fixed
+
+- **Vue / Nuxt:** the Vue plugin wires behaviours after `mount()` and after route changes, `behaviours: false` is respected, and Nuxt no longer touches the DOM before hydration.
+- **Tooltips** show above modal dialogs, close on Escape, and no longer remove a component's own `::after` (meter bars, gauge dots).
+- **Dropdowns** flip and shift to stay inside the viewport. `<ul>` menus lose their stray bullets.
+- **Dialogs** stay open when a text selection ends on the backdrop. The drawer footer sits at the bottom.
+- **`<details>`** no longer strips the padding, colour and font of its direct children.
+- **Alerts** keep inline links and extra children in the text flow.
+- **Carousels:** each one gets its own arrows when a page has several.
+- **Bevel sizes** set by a component now apply in the `clip-path` fallback (Firefox, Safari).
+- **Shell:** the closed mobile sidebar leaves the tab order, `data-layout="columns"` footers are not sticky, `.vui-aside` stacks under main on phones, and the header nav stays reachable beside a sidebar.
+- **JS state:** `init(subtree)` keeps other clocks running, a new `setValue` replaces the running one, `init()` does not replay finished values, toasts honour `position` and show above an open modal, and `data-open="false"` sidebars close.
+- **Visuals:** image avatars, SVGs in badges, legend swatches, toaster background, striped row hover, indeterminate checkboxes, meter percentage with `--max`, gauge dot sync, donut size on its figure, dark native controls.
+- The reduced-motion rule is scoped to `.vui`.
+- **Reset:** `::before` / `::after` are `border-box` as intended. Bordered decorations (meter bars, stepper markers, panel brackets) are 2px smaller, matching their declared sizes.
+
 ## 3.0.2 (2026-07-06)
 
 ### Fixed

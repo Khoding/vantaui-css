@@ -2,7 +2,7 @@
 
 ## Dynamic OKLCH Theming
 
-Every glow, border tint, focus ring, selection, panel tint, and `<select>` chevron derives from `--accent` and `--tone-*`. Override them anywhere in your unlayered CSS:
+Every glow, border tint, focus ring, selection, panel tint, and `<select>` chevron derives from `--accent` and `--tone-*`. Override them on `:root` in your unlayered CSS. Derived tokens (`--accent-hi`, `--hairline-accent`, glows) resolve there, so setting `--accent` on `.vui` or a subtree only re-themes part of the HUD:
 
 ```css
 :root {
@@ -35,6 +35,7 @@ toast('Deployment complete', { tone: 'success', title: 'Cluster EU', position: '
 setValue(document.querySelector('#cpu-gauge'), 84);
 ```
 
+- **Entries**: `vantaui-css/js` also auto-inits on import. `vantaui-css/js/core` has the same API with no import side effects: use it in SSR/hydrated apps and call `init()` after mount. `init()` is safe to call again after rendering new content.
 - **Modals & Drawers**: Use native Invoker Commands (`<button commandfor="dlg" command="show-modal">`) or `data-open="id"` / `data-close`. Both work across all supported browsers.
 
 ## Vue 3 & Nuxt 3
@@ -44,6 +45,8 @@ setValue(document.querySelector('#cpu-gauge'), 84);
 import VantaUI from 'vantaui-css/vue';
 app.use(VantaUI); // options: { behaviours: true, bodyClass: true, root }
 ```
+
+Behaviours are wired after `mount()` and after each Vue Router navigation. For content rendered later (`v-if`, async data), call `$VantaUI.init()` in `nextTick`.
 
 ```ts
 // Nuxt 3 (nuxt.config.ts)

@@ -41,10 +41,12 @@ export default defineNuxtModule({
         mode: 'client',
         getContents: () =>
           [
-            "import { init } from 'vantaui-css/js';",
+            // The core entry: the auto-init one would rewrite SSR markup before hydration
+            "import VantaUI from 'vantaui-css/js/core';",
             'export default defineNuxtPlugin((nuxtApp) => {',
-            "  nuxtApp.hook('app:mounted', () => init());",
-            "  nuxtApp.hook('page:finish', () => init());",
+            '  window.vui = VantaUI;',
+            "  nuxtApp.hook('app:mounted', () => VantaUI.init());",
+            "  nuxtApp.hook('page:finish', () => VantaUI.init());",
             '});',
           ].join('\n'),
       });

@@ -5,7 +5,10 @@
    are defined and nothing global on your page changes.
    ============================================================ */
 
-:where(.vui, .vui *, .vui *::before, .vui *::after) {
+/* Pseudo-elements stay outside :where(), which silently drops them */
+:where(.vui, .vui *),
+:where(.vui, .vui *)::before,
+:where(.vui, .vui *)::after {
   box-sizing: border-box;
 }
 
@@ -21,6 +24,8 @@
 }
 
 :where(.vui) {
+  /* Dark UA chrome: date pickers, number spinners, <input type="submit"> */
+  color-scheme: dark;
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-size: var(--fs-base);
@@ -36,6 +41,11 @@
   display: block;
   max-inline-size: 100%;
   block-size: auto;
+}
+
+/* A dark iframe element paints an opaque canvas behind a light document */
+:where(.vui iframe) {
+  color-scheme: normal;
 }
 
 :where(.vui input, .vui button, .vui textarea, .vui select) {

@@ -74,11 +74,14 @@
   content: none;
 }
 
-/* ---------- Tooltips ([data-tip] & .vui-tip) ---------- */
-:where(.vui [data-tip]) {
+/* ---------- Tooltips ([data-tip] & .vui-tip) ----------
+   The ::after bubble is the no-JS fallback. It is scoped off under .vui-js-tips
+   rather than hidden, so a component that draws with its own ::after (meter bar,
+   gauge dot, active tab underline) keeps it when it also carries a tip. */
+:where(:root:not(.vui-js-tips) .vui [data-tip]) {
   position: relative;
 }
-:where(.vui [data-tip])::after {
+:where(:root:not(.vui-js-tips) .vui [data-tip])::after {
   --bevel-sm: 5px;
   z-index: 50;
   position: absolute;
@@ -101,12 +104,9 @@
   pointer-events: none;
   transition: opacity var(--dur-fast) var(--ease-hud);
 }
-:where(.vui [data-tip]:hover)::after,
-:where(.vui [data-tip]:focus-visible)::after {
+:where(:root:not(.vui-js-tips) .vui [data-tip]:hover)::after,
+:where(:root:not(.vui-js-tips) .vui [data-tip]:focus-visible)::after {
   opacity: 1;
-}
-:where(.vui-js-tips .vui [data-tip])::after {
-  display: none;
 }
 
 :where(.vui-tip) {
@@ -125,6 +125,11 @@
   --bevel-sm: 5px;
   z-index: 9999;
   position: fixed;
+  /* Undo the UA [popover] box: the tip is a manual popover so it can sit above
+     modal dialogs. JS sets left/top. */
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   inline-size: max-content;
   max-inline-size: 16rem;
   padding-inline: 10px;

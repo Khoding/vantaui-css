@@ -208,6 +208,6 @@ for (const a of ADDONS) {
 }
 const docsJsDir = resolve(root, 'docs', 'js');
 mkdirSync(docsJsDir, {recursive: true});
-copyFileSync(resolve(root, 'js', 'vantaui.js'), resolve(docsJsDir, 'vantaui.js'));
+for (const f of ['vantaui.js', 'behaviours.js']) copyFileSync(resolve(root, 'js', f), resolve(docsJsDir, f));
 console.log('✔ docs/dist/ + docs/js/ synced');
 console.log('Done.');

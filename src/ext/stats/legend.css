@@ -30,6 +30,7 @@
 }
 
 :where(.vui-legend > *)::before {
+  position: static; /* core list bullets are absolutely positioned */
   inline-size: 10px;
   block-size: 10px;
   background-color: var(--_c);

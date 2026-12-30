@@ -151,6 +151,8 @@
   translate: 101% 0;
 }
 :where(.vui dialog.vui-drawer[open]) {
+  display: flex;
+  flex-direction: column;
   translate: 0 0;
   opacity: 1;
 }
@@ -322,9 +324,11 @@
     clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
     translate: -101% 0;
     opacity: 0;
+    visibility: hidden; /* keeps closed links out of the tab order */
     transition:
       translate var(--dur-base) var(--ease-hud),
-      opacity var(--dur-base) var(--ease-hud);
+      opacity var(--dur-base) var(--ease-hud),
+      visibility var(--dur-base);
   }
   :where(.vui .vui-sidebar[data-side='right']) {
     inset-inline: auto 0;
@@ -336,7 +340,16 @@
   :where(.vui .vui-sidebar:is([data-open='true'], .is-open)) {
     translate: 0 0;
     opacity: 1;
+    visibility: visible;
   }
+}
+
+:where(.vui .vui-aside) {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  border-block-start: var(--border-hair) solid var(--hairline);
+  background-color: var(--bg-void);
 }
 
 @media (min-width: 48rem) {
@@ -353,11 +366,8 @@
     border-inline-end: 0;
   }
   :where(.vui .vui-aside) {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-4);
+    border-block-start: 0;
     border-inline-start: var(--border-hair) solid var(--hairline);
-    background-color: var(--bg-void);
   }
 }
 

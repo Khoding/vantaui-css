@@ -121,9 +121,13 @@
 
 /* Honour reduced-motion: kill ambient loops + long transitions. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:has(.vui),
+  .vui,
+  .vui *,
+  .vui::before,
+  .vui::after,
+  .vui *::before,
+  .vui *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

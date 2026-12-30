@@ -11,13 +11,11 @@
   --_a-tone: var(--_tone, var(--accent));
   --_glyph: '\25C8'; /* ◈ */
   --bevel-md: 9px;
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  column-gap: var(--space-3);
-  row-gap: var(--space-1);
+  /* Block flow, not grid: a grid would turn every text run around an inline
+     link into its own cell. The glyph sits in the start padding instead. */
+  display: block;
   position: relative;
-  align-items: start;
-  padding-inline: var(--space-4) 14px;
+  padding-inline: calc(var(--space-4) + var(--fs-md) + var(--space-3)) 14px;
   padding-block: var(--space-3);
   border: var(--border-hair) solid color-mix(in oklch, var(--_a-tone) 65%, transparent);
   background-color: var(--surface-panel);
@@ -49,9 +47,11 @@
 }
 
 :where(.vui .vui-alert, .vui [role='status']:not(.vui-spinner), .vui [role='alert'])::after {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  align-self: start;
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-4);
+  inline-size: var(--fs-md);
+  text-align: center;
   content: var(--vui-alert-glyph, var(--_glyph));
   color: var(--_a-tone);
   font-weight: var(--fw-bold);
@@ -63,12 +63,17 @@
 
 :where(.vui .vui-alert, .vui [role='status'], .vui [role='alert']) :where(strong, b, h1, h2, h3, h4, h5, h6) {
   display: block;
+  margin-block-end: var(--space-1);
   color: var(--text-primary);
   font-weight: var(--fw-semibold);
   font-size: var(--fs-sm);
   font-family: var(--font-display);
   letter-spacing: var(--ls-wide);
   text-transform: uppercase;
+}
+
+:where(.vui .vui-alert, .vui [role='status'], .vui [role='alert']) > :where(button, .vui-btn, .vui-btn-group, menu) {
+  margin-block-start: var(--space-2);
 }
 
 /* Tone glyphs */

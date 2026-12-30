@@ -8,6 +8,9 @@
 :where(.vui.vui-toaster, .vui .vui-toaster) {
   position: fixed;
   z-index: 9999;
+  inset: auto; /* undo the UA [popover] box (inset, border, overflow) used inside modals */
+  overflow: visible;
+  border: 0;
   inset-block-end: var(--space-5);
   inset-inline-end: var(--space-5);
   display: flex;
@@ -16,6 +19,7 @@
   inline-size: min(92vw, 22rem);
   margin: 0;
   padding: 0;
+  background-color: transparent; /* the region carries .vui, which paints --bg-base */
   pointer-events: none;
 }
 :where(.vui.vui-toaster[data-position^='top'], .vui .vui-toaster[data-position^='top']) {
@@ -64,8 +68,11 @@
   content: '';
 }
 :where(.vui .vui-toast)::after {
+  /* Toasts carry role="status": undo the alert's out-of-flow glyph */
+  position: static;
   flex: none;
   order: -1;
+  inline-size: auto;
   content: var(--_glyph);
   color: var(--_t-tone);
   font-weight: var(--fw-bold);
@@ -91,6 +98,7 @@
 }
 :where(.vui .vui-toast) > :where([data-close], button:last-child) {
   flex: none;
+  margin-block-start: 0;
   margin-inline-start: auto;
   align-self: flex-start;
 }

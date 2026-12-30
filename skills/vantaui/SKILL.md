@@ -11,7 +11,7 @@ A dark, angular, tactical HUD CSS framework built for **dashboards, wikis, and c
 
 1. **Opt in with `.vui`**: Add `class="vui"` to `<body>` or your app root. Outside `.vui`, only `:root` tokens exist.
 2. **Explicit `vui-*` for chrome & layout, clean semantic HTML for content/controls**:
-   - **Chrome & widgets are always `vui-*`**: `.vui-shell`, `.vui-header`, `.vui-sidebar`, `.vui-rail`, `.vui-main`, `.vui-aside`, `.vui-footer`, `.vui-panel`, `.vui-section`, `.vui-badge`, `.vui-alert`, `.vui-icon`, `.vui-btn`, `.vui-modal`, etc.
+   - **Chrome & widgets are always `vui-*`**: `.vui-shell`, `.vui-header`, `.vui-sidebar`, `.vui-rail`, `.vui-main`, `.vui-aside`, `.vui-footer`, `.vui-panel`, `.vui-section`, `.vui-badge`, `.vui-alert`, `.vui-icon`, `.vui-btn`, etc.
    - **Semantic HTML works directly inside `.vui`**: `h1`-`h6`, `p`, `a`, `code`, `pre`, `blockquote`, `hr`, `ul`/`ol`/`dl`, `<button>`, `<input>`, `<textarea>`, `<select>`, checkboxes/radios/switches/ranges, `<fieldset>`, `<table>` (`table-layout: auto`), `<details>`, `<meter>`, `<progress>`, `<dialog>`.
    - Bare `<i>` is normal italic text. Always use `<span class="vui-icon" aria-hidden="true">name</span>` for Material Symbols icons.
 3. **Universal `data-*` attributes for variants** (mutually exclusive by construction, ideal for Vue/Nuxt bindings like `:data-tone="status"`):

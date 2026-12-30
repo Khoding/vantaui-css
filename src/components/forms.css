@@ -225,6 +225,15 @@
   transform: scale(1);
   opacity: 1;
 }
+:where(.vui input[type='checkbox']:not([role='switch']):indeterminate) {
+  border-color: var(--hairline-accent);
+}
+:where(.vui input[type='checkbox']:not([role='switch']):indeterminate)::before {
+  block-size: 2px;
+  transform: scale(1);
+  clip-path: none;
+  opacity: 1;
+}
 :where(.vui input[type='checkbox']:focus-visible, .vui input[type='radio']:focus-visible) {
   outline: none;
   box-shadow: var(--focus-ring);

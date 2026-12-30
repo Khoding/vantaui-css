@@ -36,6 +36,12 @@
   margin-inline-end: 5px;
   font-size: 1.1em;
 }
+:where(.vui .vui-badge) > :where(svg) {
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: 1.1em;
+  block-size: 1.1em;
+}
 :where(.vui .vui-badge[data-dot])::before {
   display: inline-block;
   vertical-align: 0.06em;

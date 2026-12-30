@@ -6,13 +6,20 @@
    Knobs: --size, --thickness.
    ============================================================ */
 
+/* Registered so the arc and its end dot animate from one shared angle */
+@property --_deg {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
 :where(.vui .vui-gauge) {
   --value: 0;
   --max: 100;
   --size: clamp(6rem, 4.8rem + 6vw, 11rem);
   --thickness: calc(var(--size) * 0.055);
   --_g-tone: var(--_tone, var(--accent));
-  --_deg: calc(var(--value) / var(--max) * 270deg);
+  --_deg: calc(clamp(0, var(--value) / var(--max), 1) * 270deg);
   display: inline-flex;
   position: relative;
   flex-direction: column;
@@ -22,6 +29,7 @@
   inline-size: var(--size);
   gap: calc(var(--size) * 0.016);
   font-family: var(--font-hud);
+  transition: --_deg var(--dur-slow) var(--ease-hud);
 }
 :where(.vui .vui-gauge)::before {
   position: absolute;
@@ -51,7 +59,6 @@
     #000 99.3%,
     transparent
   );
-  transition: background var(--dur-slow) var(--ease-hud);
 }
 :where(.vui .vui-gauge)::after {
   content: '';
@@ -66,7 +73,6 @@
   );
   transform: rotate(calc(225deg + var(--_deg)));
   filter: drop-shadow(0 0 5px color-mix(in oklch, var(--_g-tone) 70%, transparent));
-  transition: transform var(--dur-slow) var(--ease-hud);
   pointer-events: none;
 }
 :where(.vui .vui-gauge) > b {

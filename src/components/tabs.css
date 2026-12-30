@@ -120,13 +120,26 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-:where(.vui details > :not(summary)) {
-  padding-inline: var(--space-4);
-  padding-block: var(--space-3);
+:where(.vui details > p) {
   color: var(--text-muted);
-  font-size: var(--fs-sm);
-  line-height: var(--lh-mono);
-  font-family: var(--font-mono);
+}
+
+/* Body text styles are inherited, never set on the children: a panel, button or
+   <pre> placed directly in a <details> keeps its own padding, colour and font */
+@supports not selector(::details-content) {
+  :where(.vui details) {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-mono);
+    font-family: var(--font-mono);
+  }
+  :where(.vui details > :not(summary)) {
+    margin-inline: var(--space-4);
+    margin-block: var(--space-3);
+  }
+  :where(.vui details > table) {
+    inline-size: calc(100% - 2 * var(--space-4));
+  }
 }
 
 @supports selector(::details-content) {
@@ -150,9 +163,5 @@
   :where(.vui details[open])::details-content {
     block-size: auto;
     padding-block: var(--space-3);
-  }
-  :where(.vui details > :not(summary)) {
-    padding-inline: 0;
-    padding-block: 0;
   }
 }

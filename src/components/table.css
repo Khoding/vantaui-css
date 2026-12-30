@@ -64,9 +64,6 @@
 :where(.vui table tbody tr) {
   transition: background-color var(--dur-fast) var(--ease-hud);
 }
-:where(.vui table tbody tr:hover) {
-  background-color: color-mix(in oklch, var(--accent) 6%, transparent);
-}
 :where(.vui table tbody tr:last-child td) {
   border-block-end: 0;
 }
@@ -83,6 +80,10 @@
 }
 :where(.vui table[data-striped] tbody tr:nth-child(even)) {
   background-color: color-mix(in oklch, var(--ink-500) 25%, transparent);
+}
+/* After the stripes, so even rows highlight too */
+:where(.vui table tbody tr:hover) {
+  background-color: color-mix(in oklch, var(--accent) 6%, transparent);
 }
 :where(.vui table[data-nowrap] :is(th, td)) {
   white-space: nowrap;

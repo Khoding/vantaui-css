@@ -25,7 +25,6 @@
   }
 
   :where(.vui-prose > h1, .vui-prose > h2, .vui-prose > h3, .vui-prose > h4, .vui-prose > h5, .vui-prose > h6) {
-    margin-block-start: var(--space-7);
     margin-block-end: var(--space-2);
   }
 

@@ -37,27 +37,6 @@
   --bevel-lg: 16px;
   --bevel-xl: 24px;
 
-  /* Ready-made clip paths for chamfered corners.
-     Extend flat edges by 1px so Firefox does not sub-pixel clip 1px borders. */
-  --clip-chamfer: polygon(
-    var(--bevel-md) -1px,
-    calc(100% + 1px) -1px,
-    calc(100% + 1px) calc(100% - var(--bevel-md)),
-    calc(100% - var(--bevel-md)) calc(100% + 1px),
-    -1px calc(100% + 1px),
-    -1px var(--bevel-md)
-  );
-  --clip-notch: polygon(
-    var(--bevel-sm) -1px,
-    calc(100% - var(--bevel-sm)) -1px,
-    calc(100% + 1px) var(--bevel-sm),
-    calc(100% + 1px) calc(100% - var(--bevel-sm)),
-    calc(100% - var(--bevel-sm)) calc(100% + 1px),
-    var(--bevel-sm) calc(100% + 1px),
-    -1px calc(100% - var(--bevel-sm)),
-    -1px var(--bevel-sm)
-  );
-
   /* ---- Border widths ---- */
   --border-hair: 1px;
   --border-thin: 1.5px;
@@ -78,4 +57,33 @@
   --bp-m: 48rem; /* 768px  */
   --bp-l: 64rem; /* 1024px */
   --bp-xl: 80rem; /* 1280px */
+}
+
+/* Declared on every element, not only :root: a var() inside a custom property
+   resolves where it is declared, so a :root-only polygon would freeze at the
+   :root bevel and ignore a component's own --bevel-* */
+:root,
+:where(.vui, .vui *),
+:where(.vui, .vui *)::before,
+:where(.vui, .vui *)::after {
+  /* Ready-made clip paths for chamfered corners.
+     Extend flat edges by 1px so Firefox does not sub-pixel clip 1px borders. */
+  --clip-chamfer: polygon(
+    var(--bevel-md) -1px,
+    calc(100% + 1px) -1px,
+    calc(100% + 1px) calc(100% - var(--bevel-md)),
+    calc(100% - var(--bevel-md)) calc(100% + 1px),
+    -1px calc(100% + 1px),
+    -1px var(--bevel-md)
+  );
+  --clip-notch: polygon(
+    var(--bevel-sm) -1px,
+    calc(100% - var(--bevel-sm)) -1px,
+    calc(100% + 1px) var(--bevel-sm),
+    calc(100% + 1px) calc(100% - var(--bevel-sm)),
+    calc(100% - var(--bevel-sm)) calc(100% + 1px),
+    var(--bevel-sm) calc(100% + 1px),
+    -1px calc(100% - var(--bevel-sm)),
+    -1px var(--bevel-sm)
+  );
 }

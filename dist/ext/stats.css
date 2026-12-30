@@ -271,9 +271,8 @@
   }
 
   :where(.vui-donut) {
-    --vui-donut-size: 120px;
     --vui-donut-hole: 58%;
-    inline-size: var(--vui-donut-size);
+    inline-size: var(--vui-donut-size, 120px);
     aspect-ratio: 1;
     border-radius: var(--radius-pill);
     background-image: conic-gradient(from 0deg,
@@ -374,6 +373,7 @@
     box-shadow: 0 0 6px color-mix(in srgb, var(--_c) 50%, transparent);
     clip-path: polygon(2px 0, 100% 0, calc(100% - 2px) 100%, 0 100%);
     content: "";
+    position: static;
   }
 }
 

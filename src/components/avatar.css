@@ -28,7 +28,10 @@
   text-transform: uppercase;
   clip-path: var(--clip-chamfer);
 }
-:where(.vui img.vui-avatar, .vui .vui-avatar img) {
+:where(.vui img.vui-avatar) {
+  object-fit: cover;
+}
+:where(.vui .vui-avatar img) {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;

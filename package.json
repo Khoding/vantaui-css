@@ -44,6 +44,7 @@
       "default": "./dist/ext/prose.min.css"
     },
     "./js": "./js/vantaui.js",
+    "./js/core": "./js/behaviours.js",
     "./js/global": "./js/vantaui.global.js",
     "./vue": "./vue/index.js",
     "./nuxt": "./nuxt/module.mjs",
@@ -65,16 +66,18 @@
     "release:local": "node scripts/build.mjs && node scripts/release-local.mjs",
     "lint": "eslint .",
     "lint:css": "eslint \"src/**/*.css\"",
-    "lint:js": "eslint \"js/vantaui.js\" \"vue/**/*.js\"",
+    "lint:js": "eslint \"js/vantaui.js\" \"js/behaviours.js\" \"vue/**/*.js\"",
     "palette": "node scripts/palette-oklch.mjs",
     "shot": "node scripts/shot.mjs",
+    "lint:docs": "node scripts/lint-docs.mjs",
+    "test:regress": "node scripts/regress.mjs",
     "audit:overflow": "node scripts/audit-overflow.mjs",
     "prepare": "husky",
     "prepublishOnly": "node scripts/build.mjs"
   },
   "lint-staged": {
     "src/**/*.css": "eslint",
-    "js/vantaui.js": "eslint",
+    "js/{vantaui,behaviours}.js": "eslint",
     "vue/**/*.js": "eslint"
   },
   "devDependencies": {

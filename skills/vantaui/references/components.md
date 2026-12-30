@@ -9,12 +9,12 @@ Attributes: `data-sticky`, `data-glow`, `data-variant="bare | float"`, `data-siz
 - Brand: `.vui-brand` (or first direct `<a>`).
 - Nav: `<nav>` with `<a aria-current="page">` or `[data-active]`.
 - Actions: `<menu>` (pushed to trailing edge).
-- Mobile burger: `<button data-icon data-nav-toggle data-open="drawer-id">`.
+- Mobile burger: `<button data-icon data-nav-toggle data-open="drawer-id">` replaces the inline nav whenever the header itself is narrower than 52rem. Without a `data-nav-toggle`, the nav hides only on phones, so pair a `.vui-sidebar` with a `.vui-until-m` burger.
 
 ### Footer (`.vui-footer`)
 Attributes: `data-layout="status | columns"`, `data-glow`, `data-surface="base"`.
 - `data-layout="status"`: IDE/HUD telemetry bar; mark accented cells with `data-signal` and push apart with `.vui-spacer`.
-- `data-layout="columns"`: Multi-column sitemap; optional `.vui-footer-bottom` base row.
+- `data-layout="columns"`: Multi-column sitemap (never sticky in a shell); optional `.vui-footer-bottom` base row.
 
 ### Sidebar (`.vui-sidebar`), Side Rail (`.vui-rail`), Drawer (`<dialog class="vui-drawer">`), Bottom Bar (`.vui-bottombar`)
 - `data-side="left | right"` on `.vui-rail`, `.vui-sidebar`, and `dialog.vui-drawer`.
@@ -71,7 +71,7 @@ Attributes: `data-tone`, `data-variant="outline | solid | ghost"`, `data-size="s
 
 - **Badge (`.vui-badge`)**: `data-tone`, `data-variant="outline | solid"`, `data-size="sm | md | lg"`, `data-dot`.
 - **Alert (`.vui-alert`, `[role="alert"]`, `[role="status"]`)**: `data-tone` (`[role="alert"]` defaults to `danger`). Override glyph with `--vui-alert-glyph`.
-- **Toast (`.vui-toaster`, `.vui-toast`)**: Raise via `VantaUI.toast('Saved', { tone: 'success', title: 'Deploy', position: 'bottom-end' })`.
+- **Toast (`.vui-toaster`, `.vui-toast`)**: Raise via `VantaUI.toast('Saved', { tone: 'success', title: 'Deploy', position: 'bottom-end' })`. Each `position` gets its own region. Raised while a modal is open, a toast shows above it.
 - **Status Dot (`.vui-dot`)**: `data-tone` (defaults to `success`), `data-idle`.
 - **Avatar (`.vui-avatar`, `.vui-avatar-group`)**: `data-size="sm | md | lg"`, `data-shape="chamfer | round | hex"`, `data-status="online | busy | idle | offline"`.
 - **Key/Value (`.vui-kv`) & Description List (`<dl>`)**: `<div class="vui-kv"><span>Key</span><span>Val</span></div>`; `<dl data-layout="stacked">`.
@@ -79,7 +79,7 @@ Attributes: `data-tone`, `data-variant="outline | solid | ghost"`, `data-size="s
 - **Divider (`.vui-divider`)**: `<div class="vui-divider" data-label="SECTOR 04"></div>`.
 - **Modal (`<dialog>`)**: Native `<dialog>` (not `.vui-drawer`) with `<header>`, body `<div>`, and `<footer>`.
 - **Tooltip (`[data-tip]` or `.vui-tip` + `.vui-tip-content`)**: Plain text via `data-tip="Hint"`, rich HTML via hidden `.vui-tip-content` child; supports `data-tone`.
-- **Meter (`.vui-meter`, `<meter>`, `<progress>`)**: `<div class="vui-meter" data-tone="success" data-segmented style="--value: 78"><span>CPU</span><b></b></div>`.
+- **Meter (`.vui-meter`, `<meter>`, `<progress>`)**: `<div class="vui-meter" data-tone="success" data-segmented style="--value: 78"><span>CPU</span><b></b></div>`. An empty `<b>` prints the percentage of `--max`.
 - **Radial Gauge (`.vui-gauge`)**: `<div class="vui-gauge" data-tone="accent" style="--value: 72"><b></b><small>%</small><span>Load</span></div>` (knobs: `--size`, `--thickness`, `--max`).
 - **Spinner (`.vui-spinner`)**: `<span class="vui-spinner" role="status" data-tone="accent" data-size="sm | lg" data-block>Loading</span>`.
 - **Skeleton (`.vui-skeleton`)**: `data-shape="block | text | circle"`, `data-short`.

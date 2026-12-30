@@ -57,6 +57,6 @@ export default defineConfig([
 
   {
     ...compat.configs['flat/recommended'],
-    files: ['js/vantaui.js', 'vue/**/*.js'],
+    files: ['js/vantaui.js', 'js/behaviours.js', 'vue/**/*.js'],
   },
 ]);

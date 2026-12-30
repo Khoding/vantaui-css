@@ -91,7 +91,7 @@
   }
   & > :where(b):empty {
     /* calc() rounds: counters only accept integers, --value may be fractional */
-    counter-reset: vui-meter calc(var(--value));
+    counter-reset: vui-meter calc(var(--value) / var(--max) * 100);
   }
   & > :where(b):empty::after {
     content: counter(vui-meter) '%';

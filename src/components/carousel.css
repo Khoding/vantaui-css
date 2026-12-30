@@ -56,6 +56,7 @@
 @supports (scroll-marker-group: after) {
   :where(.vui .vui-carousel) {
     anchor-name: --vui-carousel;
+    anchor-scope: --vui-carousel; /* each carousel's arrows find their own track */
     scroll-marker-group: after;
   }
   :where(.vui .vui-carousel)::scroll-button(inline-start),

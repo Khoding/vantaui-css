@@ -94,6 +94,10 @@
   }
 }
 
+:where(.vui details.vui-dropdown > ul > li, .vui [popover].vui-menu > li)::before {
+  content: none;
+}
+
 /* Items */
 :where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(a, button)) {
   display: flex;
@@ -185,7 +189,9 @@
 }
 @supports (anchor-name: --vui) {
   :where(.vui [popover].vui-menu) {
+    inset: auto;
     position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     margin-block-start: 6px;
   }
   :where(.vui [popover].vui-menu[data-align='end']) {

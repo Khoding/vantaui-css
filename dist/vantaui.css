@@ -199,20 +199,6 @@
     --bevel-md: 10px;
     --bevel-lg: 16px;
     --bevel-xl: 24px;
-    --clip-chamfer: polygon(var(--bevel-md) -1px,
-    calc(100% + 1px) -1px,
-    calc(100% + 1px) calc(100% - var(--bevel-md)),
-    calc(100% - var(--bevel-md)) calc(100% + 1px),
-    -1px calc(100% + 1px),
-    -1px var(--bevel-md));
-    --clip-notch: polygon(var(--bevel-sm) -1px,
-    calc(100% - var(--bevel-sm)) -1px,
-    calc(100% + 1px) var(--bevel-sm),
-    calc(100% + 1px) calc(100% - var(--bevel-sm)),
-    calc(100% - var(--bevel-sm)) calc(100% + 1px),
-    var(--bevel-sm) calc(100% + 1px),
-    -1px calc(100% - var(--bevel-sm)),
-    -1px var(--bevel-sm));
     --border-hair: 1px;
     --border-thin: 1.5px;
     --border-bold: 2px;
@@ -228,6 +214,26 @@
     --bp-m: 48rem;
     --bp-l: 64rem;
     --bp-xl: 80rem;
+  }
+
+  :root, :where(.vui, .vui *), :where(.vui, .vui *):before, :where(.vui, .vui *):after {
+    --clip-chamfer: polygon(var(--bevel-md) -1px,
+    calc(100% + 1px) -1px,
+    calc(100% + 1px) calc(100% - var(--bevel-md)),
+    calc(100% - var(--bevel-md)) calc(100% + 1px),
+    -1px calc(100% + 1px),
+    -1px var(--bevel-md));
+    --clip-notch: polygon(var(--bevel-sm) -1px,
+    calc(100% - var(--bevel-sm)) -1px,
+    calc(100% + 1px) var(--bevel-sm),
+    calc(100% + 1px) calc(100% - var(--bevel-sm)),
+    calc(100% - var(--bevel-sm)) calc(100% + 1px),
+    var(--bevel-sm) calc(100% + 1px),
+    -1px calc(100% - var(--bevel-sm)),
+    -1px var(--bevel-sm));
+  }
+
+  :root {
     --glow-accent-sm: 0 0 6px color-mix(in oklch, var(--accent) 45%, transparent);
     --glow-accent-md: 0 0 14px color-mix(in oklch, var(--accent) 50%, transparent),
     0 0 2px color-mix(in oklch, var(--accent) 80%, transparent);
@@ -324,7 +330,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, :before, :after {
+    html:has(.vui), .vui, .vui *, .vui:before, .vui:after, .vui :before, .vui :after {
       scroll-behavior: auto !important;
       transition-duration: .001ms !important;
       animation-duration: .001ms !important;
@@ -334,7 +340,7 @@
 }
 
 @layer vui.reset {
-  :where(.vui, .vui *) {
+  :where(.vui, .vui *), :where(.vui, .vui *):before, :where(.vui, .vui *):after {
     box-sizing: border-box;
   }
 
@@ -350,6 +356,9 @@
   }
 
   :where(.vui) {
+    --lightningcss-light: ;
+    --lightningcss-dark: initial;
+    color-scheme: dark;
     background-color: var(--bg-base);
     color: var(--text-primary);
     font-size: var(--fs-base);
@@ -364,6 +373,10 @@
     block-size: auto;
     max-inline-size: 100%;
     display: block;
+  }
+
+  :where(.vui iframe) {
+    color-scheme: normal;
   }
 
   :where(.vui input, .vui button, .vui textarea, .vui select) {
@@ -1621,6 +1634,13 @@
     font-size: 1.1em;
   }
 
+  :where(.vui .vui-badge) > :where(svg) {
+    vertical-align: middle;
+    block-size: 1.1em;
+    inline-size: 1.1em;
+    display: inline-block;
+  }
+
   :where(.vui .vui-badge[data-dot]):before {
     vertical-align: .06em;
     border-radius: var(--radius-pill);
@@ -1846,6 +1866,17 @@
     transform: scale(1);
   }
 
+  :where(.vui input[type="checkbox"]:not([role="switch"]):indeterminate) {
+    border-color: var(--hairline-accent);
+  }
+
+  :where(.vui input[type="checkbox"]:not([role="switch"]):indeterminate):before {
+    clip-path: none;
+    opacity: 1;
+    block-size: 2px;
+    transform: scale(1);
+  }
+
   :where(.vui input[type="checkbox"]:focus-visible, .vui input[type="radio"]:focus-visible) {
     box-shadow: var(--focus-ring);
     outline: none;
@@ -2026,9 +2057,7 @@
     --_a-tone: var(--_tone, var(--accent));
     --_glyph: "◈";
     --bevel-md: 9px;
-    column-gap: var(--space-3);
-    row-gap: var(--space-1);
-    padding-inline: var(--space-4) 14px;
+    padding-inline: calc(var(--space-4) + var(--fs-md) + var(--space-3)) 14px;
     padding-block: var(--space-3);
     border: var(--border-hair) solid color-mix(in oklch, var(--_a-tone) 65%, transparent);
     background-color: var(--surface-panel);
@@ -2039,9 +2068,7 @@
     line-height: var(--lh-mono);
     font-family: var(--font-mono);
     clip-path: var(--clip-chamfer);
-    grid-template-columns: max-content 1fr;
-    align-items: start;
-    display: grid;
+    display: block;
     position: relative;
     overflow: clip;
   }
@@ -2062,6 +2089,8 @@
   }
 
   :where(.vui .vui-alert, .vui [role="status"]:not(.vui-spinner), .vui [role="alert"]):after {
+    inline-size: var(--fs-md);
+    text-align: center;
     content: var(--vui-alert-glyph, var(--_glyph));
     color: var(--_a-tone);
     font-weight: var(--fw-bold);
@@ -2069,8 +2098,9 @@
     line-height: 1.3;
     font-family: var(--font-display);
     text-shadow: 0 0 10px color-mix(in oklch, var(--_a-tone) 60%, transparent);
-    grid-area: 1 / 1 / span 2;
-    align-self: start;
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--space-4);
   }
 
   :where(.vui .vui-alert, .vui [role="status"], .vui [role="alert"]) :where(strong, b, h1, h2, h3, h4, h5, h6) {
@@ -2080,7 +2110,12 @@
     font-family: var(--font-display);
     letter-spacing: var(--ls-wide);
     text-transform: uppercase;
+    margin-block-end: var(--space-1);
     display: block;
+  }
+
+  :where(.vui .vui-alert, .vui [role="status"], .vui [role="alert"]) > :where(button, .vui-btn, .vui-btn-group, menu) {
+    margin-block-start: var(--space-2);
   }
 
   :where(.vui :is(.vui-alert, [role="status"], [role="alert"])[data-tone="warn"]) {
@@ -2190,7 +2225,7 @@
   }
 
   :where(.vui .vui-meter) > :where(b):empty {
-    counter-reset: vui-meter calc(var(--value));
+    counter-reset: vui-meter calc(var(--value) / var(--max) * 100);
   }
 
   :where(.vui .vui-meter) > :where(b):empty:after {
@@ -2218,19 +2253,26 @@
       linear-gradient(90deg, var(--_m-tone) 0 var(--_fill), transparent var(--_fill));
   }
 
+  @property --_deg {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0deg;
+  }
+
   :where(.vui .vui-gauge) {
     --value: 0;
     --max: 100;
     --size: clamp(6rem, 4.8rem + 6vw, 11rem);
     --thickness: calc(var(--size) * .055);
     --_g-tone: var(--_tone, var(--accent));
-    --_deg: calc(var(--value) / var(--max) * 270deg);
+    --_deg: calc(clamp(0, var(--value) / var(--max), 1) * 270deg);
     aspect-ratio: 1;
     inline-size: var(--size);
     justify-content: center;
     align-items: center;
     gap: calc(var(--size) * .016);
     font-family: var(--font-hud);
+    transition: --_deg var(--dur-slow) var(--ease-hud);
     flex-direction: column;
     display: inline-flex;
     position: relative;
@@ -2260,7 +2302,6 @@
     #000 calc(100% - var(--thickness) + .7px),
     #000 99.3%,
     transparent);
-    transition: background var(--dur-slow) var(--ease-hud);
     border-radius: 50%;
     position: absolute;
     inset: 0;
@@ -2274,7 +2315,6 @@
     transparent calc(var(--thickness) / 2 + .2px));
     transform: rotate(calc(225deg + var(--_deg)));
     filter: drop-shadow(0 0 5px color-mix(in oklch, var(--_g-tone) 70%, transparent));
-    transition: transform var(--dur-slow) var(--ease-hud);
     pointer-events: none;
     border-radius: 50%;
     position: absolute;
@@ -2443,13 +2483,26 @@
     outline: none;
   }
 
-  :where(.vui details > :not(summary)) {
-    padding-inline: var(--space-4);
-    padding-block: var(--space-3);
+  :where(.vui details > p) {
     color: var(--text-muted);
-    font-size: var(--fs-sm);
-    line-height: var(--lh-mono);
-    font-family: var(--font-mono);
+  }
+
+  @supports not selector(::details-content) {
+    :where(.vui details) {
+      color: var(--text-muted);
+      font-size: var(--fs-sm);
+      line-height: var(--lh-mono);
+      font-family: var(--font-mono);
+    }
+
+    :where(.vui details > :not(summary)) {
+      margin-inline: var(--space-4);
+      margin-block: var(--space-3);
+    }
+
+    :where(.vui details > table) {
+      inline-size: calc(100% - 2 * var(--space-4));
+    }
   }
 
   @supports selector(::details-content) {
@@ -2474,11 +2527,6 @@
     :where(.vui details[open])::details-content {
       block-size: auto;
       padding-block: var(--space-3);
-    }
-
-    :where(.vui details > :not(summary)) {
-      padding-block: 0;
-      padding-inline: 0;
     }
   }
 
@@ -2539,10 +2587,6 @@
     transition: background-color var(--dur-fast) var(--ease-hud);
   }
 
-  :where(.vui table tbody tr:hover) {
-    background-color: color-mix(in oklch, var(--accent) 6%, transparent);
-  }
-
   :where(.vui table tbody tr:last-child td) {
     border-block-end: 0;
   }
@@ -2558,6 +2602,10 @@
 
   :where(.vui table[data-striped] tbody tr:nth-child(2n)) {
     background-color: color-mix(in oklch, var(--ink-500) 25%, transparent);
+  }
+
+  :where(.vui table tbody tr:hover) {
+    background-color: color-mix(in oklch, var(--accent) 6%, transparent);
   }
 
   :where(.vui table[data-nowrap] :is(th, td)) {
@@ -2652,11 +2700,11 @@
     content: none;
   }
 
-  :where(.vui [data-tip]) {
+  :where(:root:not(.vui-js-tips) .vui [data-tip]) {
     position: relative;
   }
 
-  :where(.vui [data-tip]):after {
+  :where(:root:not(.vui-js-tips) .vui [data-tip]):after {
     --bevel-sm: 5px;
     z-index: 50;
     border: var(--border-hair) solid var(--hairline-accent);
@@ -2680,12 +2728,8 @@
     translate: -50%;
   }
 
-  :where(.vui [data-tip]:hover):after, :where(.vui [data-tip]:focus-visible):after {
+  :where(:root:not(.vui-js-tips) .vui [data-tip]:hover):after, :where(:root:not(.vui-js-tips) .vui [data-tip]:focus-visible):after {
     opacity: 1;
-  }
-
-  :where(.vui-js-tips .vui [data-tip]):after {
-    display: none;
   }
 
   :where(.vui-tip) {
@@ -2717,9 +2761,12 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-fast) var(--ease-hud);
+    margin: 0;
     padding-block: 6px;
     padding-inline: 10px;
     position: fixed;
+    inset: auto;
+    overflow: visible;
     translate: -50% calc(-100% - 8px);
   }
 
@@ -2825,6 +2872,7 @@
     font-family: var(--font-ui);
     grid-template: "top"
                    "main" 1fr
+                   "aside"
                    "foot"
                    / 1fr;
     scroll-padding-block-start: var(--frame-header-h);
@@ -2863,6 +2911,13 @@
     position: relative;
   }
 
+  :where(.vui-shell > .vui-aside) {
+    z-index: 1;
+    grid-area: aside;
+    min-inline-size: 0;
+    position: relative;
+  }
+
   :where(.vui-shell > :where(.vui-footer, .vui-bottombar, .vui-rail)) {
     z-index: 20;
     grid-area: foot;
@@ -2870,10 +2925,15 @@
     inset-block-end: 0;
   }
 
+  :where(.vui-shell > .vui-footer[data-layout="columns"]) {
+    position: relative;
+  }
+
   :where(.vui-shell:has( > .vui-footer):has( > .vui-rail,  > .vui-bottombar)) {
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-rows: auto 1fr auto auto auto;
     grid-template-areas: "top"
                          "main"
+                         "aside"
                          "status"
                          "foot";
   }
@@ -3178,6 +3238,17 @@
 
     :where(.vui .vui-header) > :where([data-nav-toggle]) {
       display: inline-flex;
+    }
+
+    @media (width >= 48rem) {
+      :where(.vui .vui-header):where(:not(:has( > [data-nav-toggle]))) > :where(nav) {
+        scrollbar-width: none;
+        flex: 0 auto;
+        min-inline-size: 0;
+        padding-block-end: 1px;
+        display: flex;
+        overflow: auto hidden;
+      }
     }
   }
 
@@ -3547,6 +3618,8 @@
 
   :where(.vui dialog.vui-drawer[open]) {
     opacity: 1;
+    flex-direction: column;
+    display: flex;
     translate: 0;
   }
 
@@ -3710,8 +3783,10 @@
       color: var(--text-primary);
       clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
       opacity: 0;
+      visibility: hidden;
       transition: translate var(--dur-base) var(--ease-hud),
-      opacity var(--dur-base) var(--ease-hud);
+      opacity var(--dur-base) var(--ease-hud),
+      visibility var(--dur-base);
       flex-direction: column;
       margin: 0;
       padding: 0;
@@ -3732,8 +3807,17 @@
 
     :where(.vui .vui-sidebar:is([data-open="true"], .is-open)) {
       opacity: 1;
+      visibility: visible;
       translate: 0;
     }
+  }
+
+  :where(.vui .vui-aside) {
+    padding: var(--space-4);
+    border-block-start: var(--border-hair) solid var(--hairline);
+    background-color: var(--bg-void);
+    flex-direction: column;
+    display: flex;
   }
 
   @media (width >= 48rem) {
@@ -3752,11 +3836,8 @@
     }
 
     :where(.vui .vui-aside) {
-      padding: var(--space-4);
+      border-block-start: 0;
       border-inline-start: var(--border-hair) solid var(--hairline);
-      background-color: var(--bg-void);
-      flex-direction: column;
-      display: flex;
     }
   }
 
@@ -3925,7 +4006,11 @@
     overflow: hidden;
   }
 
-  :where(.vui img.vui-avatar, .vui .vui-avatar img) {
+  :where(.vui img.vui-avatar) {
+    object-fit: cover;
+  }
+
+  :where(.vui .vui-avatar img) {
     object-fit: cover;
     block-size: 100%;
     inline-size: 100%;
@@ -4546,6 +4631,10 @@
     }
   }
 
+  :where(.vui details.vui-dropdown > ul > li, .vui [popover].vui-menu > li):before {
+    content: none;
+  }
+
   :where(.vui :is(details.vui-dropdown, [popover].vui-menu) :where(a, button)) {
     align-items: center;
     gap: var(--space-3);
@@ -4644,7 +4733,9 @@
   @supports (anchor-name: --vui) {
     :where(.vui [popover].vui-menu) {
       position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
       margin-block-start: 6px;
+      inset: auto;
     }
 
     :where(.vui [popover].vui-menu[data-align="end"]) {
@@ -4815,6 +4906,13 @@
     padding: 0;
   }
 
+  @supports not selector(::details-content) {
+    :where(.vui .vui-tree details > :not(summary)) {
+      margin-block: 0;
+      margin-inline: 11px 0;
+    }
+  }
+
   @supports selector(::details-content) {
     :where(.vui .vui-tree details)::details-content {
       padding: 0;
@@ -4877,6 +4975,7 @@
   @supports (scroll-marker-group: after) {
     :where(.vui .vui-carousel) {
       anchor-name: --vui-carousel;
+      anchor-scope: --vui-carousel;
       scroll-marker-group: after;
     }
 
@@ -5124,14 +5223,18 @@
     z-index: 9999;
     gap: var(--space-3);
     pointer-events: none;
+    background-color: #0000;
+    border: 0;
     flex-direction: column;
     inline-size: min(92vw, 22rem);
     margin: 0;
     padding: 0;
     display: flex;
     position: fixed;
+    inset: auto;
     inset-block-end: var(--space-5);
     inset-inline-end: var(--space-5);
+    overflow: visible;
   }
 
   :where(.vui.vui-toaster[data-position^="top"], .vui .vui-toaster[data-position^="top"]) {
@@ -5184,6 +5287,7 @@
 
   :where(.vui .vui-toast):after {
     content: var(--_glyph);
+    inline-size: auto;
     color: var(--_t-tone);
     font-weight: var(--fw-bold);
     font-size: var(--fs-md);
@@ -5192,6 +5296,7 @@
     text-shadow: 0 0 10px color-mix(in oklch, var(--_t-tone) 60%, transparent);
     flex: none;
     order: -1;
+    position: static;
   }
 
   :where(.vui .vui-toast) > :where(div, p) {
@@ -5214,6 +5319,7 @@
   :where(.vui .vui-toast) > :where([data-close], button:last-child) {
     flex: none;
     align-self: flex-start;
+    margin-block-start: 0;
     margin-inline-start: auto;
   }
 
@@ -5256,7 +5362,7 @@
       border-end-end-radius: var(--bevel-md);
     }
 
-    :where(.vui :is(:is(button, .vui-btn)[data-icon], :is(button, .vui-btn)[data-shape="notch"], .vui-panel[data-shape="notch"], input[type="checkbox"]:not([role="switch"]), .vui-badge, .vui-segmented, .vui-pagination :is(a, button), [role="toolbar"], .vui-toolbar):not(.vui-clip, .vui-clip *)), :where(.vui input[type="checkbox"]:not([role="switch"])):before, :where(.vui .vui-stepper:not(.vui-clip):not(.vui-clip *) > li):before, :where(.vui [data-tip]):after, #vui-tooltip {
+    :where(.vui :is(:is(button, .vui-btn)[data-icon], :is(button, .vui-btn)[data-shape="notch"], .vui-panel[data-shape="notch"], input[type="checkbox"]:not([role="switch"]), .vui-badge, .vui-segmented, .vui-pagination :is(a, button), [role="toolbar"], .vui-toolbar):not(.vui-clip, .vui-clip *)), :where(.vui input[type="checkbox"]:not([role="switch"])):before, :where(.vui .vui-stepper:not(.vui-clip):not(.vui-clip *) > li):before, :where(:root:not(.vui-js-tips) .vui [data-tip]):after, #vui-tooltip {
       clip-path: none;
       border-radius: var(--bevel-sm);
       corner-shape: bevel;
@@ -5685,6 +5791,14 @@
     margin: var(--space-8);
   }
 
+  .vui-m-10 {
+    margin: var(--space-10);
+  }
+
+  .vui-m-12 {
+    margin: var(--space-12);
+  }
+
   .vui-m-auto {
     margin: auto;
   }
@@ -5761,12 +5875,24 @@
     margin-block-start: var(--space-4);
   }
 
+  .vui-mbs-5 {
+    margin-block-start: var(--space-5);
+  }
+
   .vui-mbs-6 {
     margin-block-start: var(--space-6);
   }
 
   .vui-mbs-8 {
     margin-block-start: var(--space-8);
+  }
+
+  .vui-mbs-10 {
+    margin-block-start: var(--space-10);
+  }
+
+  .vui-mbs-12 {
+    margin-block-start: var(--space-12);
   }
 
   .vui-mbe-0 {
@@ -5789,12 +5915,24 @@
     margin-block-end: var(--space-4);
   }
 
+  .vui-mbe-5 {
+    margin-block-end: var(--space-5);
+  }
+
   .vui-mbe-6 {
     margin-block-end: var(--space-6);
   }
 
   .vui-mbe-8 {
     margin-block-end: var(--space-8);
+  }
+
+  .vui-mbe-10 {
+    margin-block-end: var(--space-10);
+  }
+
+  .vui-mbe-12 {
+    margin-block-end: var(--space-12);
   }
 
   .vui-text-start {

@@ -1,7 +1,7 @@
 /* GENERATED from js/vantaui.js by scripts/build.mjs. Do not edit by hand.
    Classic-script build: <script src="vantaui.global.js"> exposes window.vui and auto-inits. */
 (() => {
-  // js/vantaui.js
+  // js/behaviours.js
   var isBrowser = typeof document !== "undefined";
   function tabs(root = document) {
     root.querySelectorAll('[role="tablist"]').forEach((list) => {
@@ -38,10 +38,12 @@
       }
     });
   }
+  var valueFrames = /* @__PURE__ */ new WeakMap();
   function setValue(el, target, duration = 600) {
     const max = parseFloat(el.style.getPropertyValue("--max") || el.dataset.max || 100);
     const from = parseFloat(el.style.getPropertyValue("--value")) || 0;
     const to = Math.max(0, Math.min(max, target));
+    cancelAnimationFrame(valueFrames.get(el));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || duration <= 0) {
       el.style.setProperty("--value", String(to));
       return;
@@ -51,13 +53,17 @@
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       el.style.setProperty("--value", String(Number((from + (to - from) * eased).toFixed(2))));
-      if (t < 1) requestAnimationFrame(step);
+      if (t < 1) valueFrames.set(el, requestAnimationFrame(step));
     };
-    requestAnimationFrame(step);
+    valueFrames.set(el, requestAnimationFrame(step));
   }
+  var revealed = /* @__PURE__ */ new WeakMap();
   function animateOnView(root = document) {
-    const targets = root.querySelectorAll("[data-value][data-animate]");
+    const targets = [...root.querySelectorAll("[data-value][data-animate]")].filter(
+      (el) => revealed.get(el) !== el.dataset.value
+    );
     if (!targets.length) return;
+    targets.forEach((el) => revealed.set(el, el.dataset.value));
     const reveal = (el) => setValue(el, parseFloat(el.dataset.value));
     if (!("IntersectionObserver" in window)) {
       targets.forEach(reveal);
@@ -76,28 +82,34 @@
     );
     targets.forEach((el) => io.observe(el));
   }
+  var clockTimer = 0;
   function clocks(root = document) {
-    const els = root.querySelectorAll("[data-vui-clock]");
-    if (!els.length) return;
+    if (!root.querySelector("[data-vui-clock]")) return;
     const pad = (n) => String(n).padStart(2, "0");
     const tick = () => {
       const d = /* @__PURE__ */ new Date();
       const t = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-      els.forEach((el) => el.textContent = t);
+      document.querySelectorAll("[data-vui-clock]").forEach((el) => el.textContent = t);
     };
     tick();
-    clearInterval(window.__vuiClock);
-    window.__vuiClock = setInterval(tick, 1e3);
+    clearInterval(clockTimer);
+    clockTimer = setInterval(tick, 1e3);
   }
   var tipAnchor = null;
-  function tooltips(root = document) {
+  function ensureTip() {
     let tip = document.getElementById("vui-tooltip");
     if (!tip) {
       tip = document.createElement("div");
       tip.id = "vui-tooltip";
+      tip.className = "vui";
       tip.setAttribute("role", "tooltip");
+      if (typeof tip.showPopover === "function") tip.setAttribute("popover", "manual");
       document.body.appendChild(tip);
     }
+    return tip;
+  }
+  function tooltips(root = document) {
+    let tip = ensureTip();
     document.documentElement.classList.add("vui-js-tips");
     if (document.__vuiTipsWired) return;
     document.__vuiTipsWired = true;
@@ -117,6 +129,7 @@
       tip.style.top = (below ? r.bottom : r.top) + "px";
     };
     const show = (el) => {
+      tip = ensureTip();
       tipAnchor = el;
       const content = el.matches(".vui-tip") ? el.querySelector(":scope > .vui-tip-content") : null;
       tip.classList.toggle("is-rich", !!content);
@@ -125,6 +138,10 @@
       else tip.removeAttribute("data-tone");
       if (content) tip.replaceChildren(...[...content.childNodes].map((n) => n.cloneNode(true)));
       else tip.textContent = el.dataset.tip || "";
+      if (tip.hasAttribute("popover")) {
+        if (tip.matches(":popover-open")) tip.hidePopover();
+        tip.showPopover();
+      }
       place(el);
       tip.classList.add("is-visible");
       if (untrack) untrack();
@@ -158,6 +175,9 @@
     document.addEventListener("focusout", () => {
       if (tipAnchor) hide();
     });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && tipAnchor) hide();
+    });
     document.addEventListener("pointerup", (e) => {
       if (e.pointerType === "mouse") return;
       const el = triggerOf(e.target);
@@ -178,6 +198,19 @@
     const targetEl = root.documentElement || root;
     if (targetEl.dataset.vuiDrawersReady) return;
     targetEl.dataset.vuiDrawersReady = "1";
+    const isOutside = (dlg, e) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedInside = false;
+    root.addEventListener(
+      "pointerdown",
+      (e) => {
+        const dlg = e.target.closest("dialog");
+        pressedInside = !!dlg && !(e.target === dlg && isOutside(dlg, e));
+      },
+      true
+    );
     root.addEventListener("click", (e) => {
       if (!NATIVE_INVOKERS) {
         const invoker = e.target.closest("[commandfor]");
@@ -203,7 +236,9 @@
           }
         }
       }
-      const opener = e.target.closest('[data-open]:not([data-open="true"])');
+      const opener = e.target.closest(
+        '[data-open]:not(.vui-sidebar, [data-open="true"], [data-open="false"])'
+      );
       if (opener) {
         const targetId = opener.getAttribute("data-open");
         const target = document.getElementById(targetId);
@@ -220,6 +255,7 @@
       }
       const closer = e.target.closest("[data-close]");
       if (closer) {
+        if (closer.closest(".vui-toast")) return;
         const dlg = closer.closest("dialog");
         if (dlg) {
           e.preventDefault();
@@ -235,9 +271,7 @@
         return;
       }
       if (e.target.tagName === "DIALOG" && e.target.open && !e.target.hasAttribute("data-no-dismiss")) {
-        const r = e.target.getBoundingClientRect();
-        const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-        if (!inside) {
+        if (!pressedInside && isOutside(e.target, e)) {
           e.target.close();
           return;
         }
@@ -267,16 +301,22 @@
   }
   function placePopover(panel, anchor, opts = {}) {
     const { align = "start", gap = 6, matchWidth = false } = opts;
+    const EDGE = 8;
+    const { clientWidth: vw, clientHeight: vh } = document.documentElement;
     const r = anchor.getBoundingClientRect();
-    panel.style.top = r.bottom + gap + "px";
-    if (matchWidth) panel.style.minInlineSize = r.width + "px";
-    if (align === "end") {
-      panel.style.left = "";
-      panel.style.right = window.innerWidth - r.right + "px";
-    } else {
-      panel.style.right = "";
-      panel.style.left = r.left + "px";
-    }
+    const s = panel.style;
+    s.setProperty("position-area", "none");
+    s.margin = "0";
+    s.right = s.bottom = "auto";
+    if (matchWidth) s.minInlineSize = r.width + "px";
+    const w = panel.offsetWidth;
+    const h = panel.offsetHeight;
+    const roomBelow = vh - r.bottom - gap;
+    const roomAbove = r.top - gap;
+    const above = h > roomBelow && roomAbove > roomBelow;
+    s.top = (above ? r.top - gap - h : r.bottom + gap) + "px";
+    const left = align === "end" ? r.right - w : r.left;
+    s.left = Math.max(EDGE, Math.min(left, vw - w - EDGE)) + "px";
   }
   function trackAnchor(reposition, isOpen) {
     const onMove = () => {
@@ -315,6 +355,7 @@
           if (panel.matches(":popover-open")) {
             panel.hidePopover();
           } else if (!wasOpen) {
+            details.setAttribute("open", "");
             panel.showPopover();
             placePanel();
             untrack = trackAnchor(placePanel, () => panel.matches(":popover-open"));
@@ -405,16 +446,43 @@
       });
     });
   }
+  function currentModal() {
+    const modals = [...document.querySelectorAll("dialog:modal")];
+    const active = document.activeElement;
+    return modals.findLast((d) => d.contains(active)) || modals.at(-1) || null;
+  }
   function ensureToaster(position) {
-    let region = document.querySelector(".vui.vui-toaster, .vui .vui-toaster");
-    if (!region) {
-      region = document.createElement("div");
-      region.className = "vui vui-toaster";
-      if (position) region.setAttribute("data-position", position);
-      region.setAttribute("aria-live", "polite");
-      region.setAttribute("aria-atomic", "false");
+    const regions = [...document.querySelectorAll(".vui.vui-toaster, .vui .vui-toaster")];
+    const at = (r) => r.getAttribute("data-position") || "bottom-end";
+    const onPage = regions.filter((r) => !r.hasAttribute("popover"));
+    const modal = typeof HTMLElement.prototype.showPopover === "function" ? currentModal() : null;
+    const placed = !position && onPage.find((r) => !r.hasAttribute("data-vui-auto"));
+    if (placed && (!modal || modal.contains(placed))) return placed;
+    const where = position || (placed ? at(placed) : "bottom-end");
+    const candidates = modal ? regions.filter((r) => r.parentNode === modal) : onPage;
+    let region = candidates.find((r) => at(r) === where);
+    if (region) return region;
+    region = document.createElement("div");
+    region.className = "vui vui-toaster";
+    region.setAttribute("data-vui-auto", "");
+    region.setAttribute("data-position", where);
+    region.setAttribute("aria-live", "polite");
+    region.setAttribute("aria-atomic", "false");
+    if (!modal) {
       document.body.appendChild(region);
+      return region;
     }
+    region.setAttribute("popover", "manual");
+    modal.appendChild(region);
+    region.showPopover();
+    modal.addEventListener(
+      "close",
+      () => {
+        region.remove();
+        if (region.children.length) ensureToaster(position).append(...region.children);
+      },
+      { once: true }
+    );
     return region;
   }
   function toast(message, options = {}) {
@@ -585,13 +653,16 @@
     carousels,
     toast
   };
-  var vantaui_default = VantaUI;
-  if (isBrowser) {
+  var behaviours_default = VantaUI;
+
+  // js/vantaui.js
+  var vantaui_default = behaviours_default;
+  if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => init());
+      document.addEventListener("DOMContentLoaded", () => behaviours_default.init());
     } else {
-      init();
+      behaviours_default.init();
     }
-    window.vui = VantaUI;
+    window.vui = behaviours_default;
   }
 })();
