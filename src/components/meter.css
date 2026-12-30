@@ -90,7 +90,8 @@
     text-shadow: 0 0 10px color-mix(in oklch, var(--_m-tone) 55%, transparent);
   }
   & > :where(b):empty {
-    counter-reset: vui-meter var(--value);
+    /* calc() rounds: counters only accept integers, --value may be fractional */
+    counter-reset: vui-meter calc(var(--value));
   }
   & > :where(b):empty::after {
     content: counter(vui-meter) '%';

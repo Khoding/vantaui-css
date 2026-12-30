@@ -78,7 +78,8 @@
   text-shadow: 0 0 12px color-mix(in oklch, var(--_g-tone) 55%, transparent);
 }
 :where(.vui .vui-gauge) > b:empty {
-  counter-reset: vui-gauge var(--value);
+  /* calc() rounds: counters only accept integers, --value may be fractional */
+  counter-reset: vui-gauge calc(var(--value));
 }
 :where(.vui .vui-gauge) > b:empty::after {
   content: counter(vui-gauge);

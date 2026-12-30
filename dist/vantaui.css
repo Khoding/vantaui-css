@@ -1770,6 +1770,7 @@
 
   :where(.vui form :is(.vui-row, .vui-cluster) > :is(label:has( > input:not([type="checkbox"], [type="radio"]),  > textarea,  > select), .vui-field)) {
     flex: 1;
+    align-self: stretch;
     min-inline-size: 0;
   }
 
@@ -2189,7 +2190,7 @@
   }
 
   :where(.vui .vui-meter) > :where(b):empty {
-    counter-reset: vui-meter var(--value);
+    counter-reset: vui-meter calc(var(--value));
   }
 
   :where(.vui .vui-meter) > :where(b):empty:after {
@@ -2290,7 +2291,7 @@
   }
 
   :where(.vui .vui-gauge) > b:empty {
-    counter-reset: vui-gauge var(--value);
+    counter-reset: vui-gauge calc(var(--value));
   }
 
   :where(.vui .vui-gauge) > b:empty:after {

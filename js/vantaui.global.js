@@ -50,7 +50,7 @@
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      el.style.setProperty("--value", (from + (to - from) * eased).toFixed(2));
+      el.style.setProperty("--value", String(Number((from + (to - from) * eased).toFixed(2))));
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -203,7 +203,7 @@
           }
         }
       }
-      const opener = e.target.closest("[data-open]");
+      const opener = e.target.closest('[data-open]:not([data-open="true"])');
       if (opener) {
         const targetId = opener.getAttribute("data-open");
         const target = document.getElementById(targetId);
@@ -304,11 +304,17 @@
           align: details.getAttribute("data-align") === "end" ? "end" : "start"
         });
         let untrack = null;
+        let openOnPress = false;
+        summary.addEventListener("pointerdown", () => {
+          openOnPress = panel.matches(":popover-open");
+        });
         summary.addEventListener("click", (e) => {
           e.preventDefault();
+          const wasOpen = e.detail > 0 && openOnPress;
+          openOnPress = false;
           if (panel.matches(":popover-open")) {
             panel.hidePopover();
-          } else {
+          } else if (!wasOpen) {
             panel.showPopover();
             placePanel();
             untrack = trackAnchor(placePanel, () => panel.matches(":popover-open"));
@@ -350,7 +356,12 @@
       const item = e.target.closest("details.vui-dropdown a, details.vui-dropdown button");
       if (item && !e.target.closest("summary")) {
         const d = item.closest("details.vui-dropdown");
-        if (d) setTimeout(() => d.open = false, 80);
+        if (d)
+          setTimeout(() => {
+            const panel = hasPopover && d.querySelector(":scope > [popover]");
+            if (panel && panel.matches(":popover-open")) panel.hidePopover();
+            else d.open = false;
+          }, 80);
       }
     });
     document.addEventListener("keydown", (e) => {

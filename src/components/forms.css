@@ -151,6 +151,8 @@
   .vui form :is(.vui-row, .vui-cluster) > :is(label:has(> input:not([type='checkbox'], [type='radio']), > textarea, > select), .vui-field)
 ) {
   flex: 1 1 0%;
+  /* Rows center their items, which would misalign fields when only one has a hint */
+  align-self: stretch;
   min-inline-size: 0;
 }
 

@@ -77,7 +77,8 @@ export function setValue(el, target, duration = 600) {
   const step = now => {
     const t = Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - t, 3); // ease-out cubic
-    el.style.setProperty('--value', (from + (to - from) * eased).toFixed(2));
+    // Number() drops trailing zeros: the CSS counters need "72", not "72.00"
+    el.style.setProperty('--value', String(Number((from + (to - from) * eased).toFixed(2))));
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -298,8 +299,9 @@ export function drawers(root = document) {
       }
     }
 
-    // 1. Trigger Open
-    const opener = e.target.closest('[data-open]');
+    // 1. Trigger Open. data-open="true" is the state flag set on an open sidebar
+    //    below, not a trigger: skip it or every click inside would stop here.
+    const opener = e.target.closest('[data-open]:not([data-open="true"])');
     if (opener) {
       const targetId = opener.getAttribute('data-open');
       const target = document.getElementById(targetId);
@@ -454,11 +456,19 @@ export function menus(root = document) {
 
         // Drive state via Popover API; prevent <details> native toggle.
         let untrack = null;
+        // A press on the summary light-dismisses the open popover before `click`
+        // fires, so remember the state at pointerdown or the click would reopen it.
+        let openOnPress = false;
+        summary.addEventListener('pointerdown', () => {
+          openOnPress = panel.matches(':popover-open');
+        });
         summary.addEventListener('click', e => {
           e.preventDefault();
+          const wasOpen = e.detail > 0 && openOnPress; // detail 0 = keyboard
+          openOnPress = false;
           if (panel.matches(':popover-open')) {
             panel.hidePopover();
-          } else {
+          } else if (!wasOpen) {
             panel.showPopover();
             placePanel();
             // Follow the trigger while the page scrolls; never close on scroll.
@@ -510,7 +520,13 @@ export function menus(root = document) {
     const item = e.target.closest('details.vui-dropdown a, details.vui-dropdown button');
     if (item && !e.target.closest('summary')) {
       const d = item.closest('details.vui-dropdown');
-      if (d) setTimeout(() => (d.open = false), 80);
+      if (d)
+        setTimeout(() => {
+          // Upgraded panels: hide the popover itself (its toggle event syncs `open`)
+          const panel = hasPopover && d.querySelector(':scope > [popover]');
+          if (panel && panel.matches(':popover-open')) panel.hidePopover();
+          else d.open = false;
+        }, 80);
     }
   });
 
