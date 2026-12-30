@@ -1,15 +1,51 @@
 # Changelog
 
-## Unreleased
+## 4.0.0 (2026-12-30)
+
+Explicit chrome, one variant grammar. Structural widgets are now named `vui-*`
+classes, variants are `data-*` attributes, and bare HTML inside `.vui` only
+styles content and controls. Layouts work at any DOM depth, including Vue
+`#app` and Nuxt `#__nuxt`.
+
+### Breaking
+
+| v3.x wrote | v4.0 writes |
+| --- | --- |
+| `.vui` with a direct `<main>` (implicit app frame) | `<div class="vui vui-shell">` with `<main class="vui-main">` |
+| bare `<header>` / `<footer>` as chrome | `.vui-header` / `.vui-footer`, brand link `.vui-brand` |
+| `<aside class="drawer">` | `<aside class="vui-sidebar">` |
+| `<nav class="left">`, `<nav class="bottom">` | `.vui-rail`, `.vui-bottombar` |
+| `<dialog class="left">` / `right` | `<dialog class="vui-drawer" data-side="left">` / `right` |
+| `<i>menu</i>` icons | `<span class="vui-icon" aria-hidden="true">menu</span>` (bare `<i>` is italic text) |
+| header `<button><i>menu</i></button>` burger | `<button data-icon data-nav-toggle data-open="drawer-id">` with a `.vui-icon` |
+| `.badge.green.dot` | `.vui-badge` with `data-tone="success" data-dot` |
+| `.vui-panel.amber.raised.glow.brackets` | `.vui-panel` with `data-tone="warn" data-surface="raised" data-glow data-brackets` |
+| tone words `cyan`, `amber`, `red`, `green`, `neutral` | `data-tone="info"` (or `accent`), `warn`, `danger`, `success`, `muted` |
+| button words `fill`, `ghost`, `small`, `large`, `block`, `icon` | `data-variant="solid"` / `"ghost"`, `data-size="sm"` / `"lg"`, `data-block`, `data-icon` |
+| `.scroll` around a table, `table.opaque`, `table.nowrap` | `.vui-table-scroll`, `data-surface="opaque"`, `data-nowrap` |
+| `.label` | `.vui-label` |
+| `--space-*` and `vui-p-*` / `vui-gap-*` on the old scale (`--space-4` = 12px) | 4px multiplier: `--space-4` = 16px. Same pixels: old 2, 3, 4, 5 are now 1, 2, 3, 4 |
+
+- Core has no remote font `@import`. Load `vantaui-css/fonts`, or bring your own.
+- `<table>` defaults to `table-layout: auto`. Use `data-layout="fixed"` for even columns.
+- `reset.css` only applies inside `.vui`.
+- Removed the runtime DOM linter (`vantaui-css/lint`) and `vantaui-css/dev`.
 
 ### Added
 
+- Official AI skill in `skills/vantaui/`, also generated as `docs/llms-full.txt`.
+- Glows, borders, focus rings and tints derive from `--accent` in OKLCH.
+- `vantaui-css/fonts`: opt-in Google Fonts.
+- `.vui-wiki` + `.vui-toc` in `vantaui-css/prose`, `.vui-row[data-stack]`, and `vui-xl1..12` grid spans.
+- Fluid type scale `--fs-1` to `--fs-5`, working in Firefox too.
+- Recipes page and a rebuilt Builder in the docs.
 - `vantaui-css/js/core`: the behaviours without auto-init, for SSR and frameworks.
 - `npm run test:regress` (Chromium, Firefox, WebKit) and `npm run lint:docs`.
 - Spacing utilities `vui-m-{10,12}`, `vui-mbs-{5,10,12}`, `vui-mbe-{5,10,12}`.
 
 ### Fixed
 
+- The Vue plugin and Nuxt module import the right package name (`vantaui-css`).
 - **Vue / Nuxt:** the Vue plugin wires behaviours after `mount()` and after route changes, `behaviours: false` is respected, and Nuxt no longer touches the DOM before hydration.
 - **Tooltips** show above modal dialogs, close on Escape, and no longer remove a component's own `::after` (meter bars, gauge dots).
 - **Dropdowns** flip and shift to stay inside the viewport. `<ul>` menus lose their stray bullets.
