@@ -298,7 +298,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-block-end: var(--space-7);
+  margin-block-end: var(--space-6);
 }
 
 /* A scannable grid of utility/token chips: class name + a swatch/sample. */

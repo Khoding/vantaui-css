@@ -97,13 +97,13 @@ body {
 /* ---------- Hero ---------- */
 .doc-hero {
   position: relative;
-  padding: clamp(var(--space-8), 6vw, var(--space-11)) clamp(var(--space-6), 5vw, var(--space-8))
-    clamp(var(--space-7), 5vw, var(--space-10));
+  padding: clamp(var(--space-8), 6vw, var(--space-12)) clamp(var(--space-6), 5vw, var(--space-8))
+    clamp(var(--space-6), 5vw, var(--space-10));
   overflow: hidden;
   border: 1px solid var(--hairline);
   --bevel-md: 16px;
   /* shape from the .vui-chamfer class in markup */
-  margin-block-end: var(--space-9);
+  margin-block-end: var(--space-10);
   background-image: var(--grid-fine);
   background-size: var(--grid-fine-size);
   background-color: var(--bg-void);
@@ -158,7 +158,11 @@ body {
 :is(#doc-main > article, #doc-main, #compat-main) > section {
   --prose-width: 72ch;
   --bleed-width: 1100px;
-  row-gap: var(--space-7);
+  row-gap: var(--space-6);
+}
+
+:is(#doc-main > article, #doc-main, #compat-main) > section > p code {
+  white-space: nowrap;
 }
 
 :is(#doc-main > article, #doc-main, #compat-main) > section > * {
@@ -192,7 +196,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(var(--space-5), 3vw, var(--space-7));
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
   gap: 14px;
 }
 
@@ -200,20 +204,18 @@ body {
   max-inline-size: 100%;
 }
 
-/* Full-bleed chrome (header/footer) must stretch to a definite width:
-   the demo column is align-items:flex-start, and a header is a size
-   container (container-type:inline-size), so without a definite width it
-   would collapse while its content overflows. Stretch fixes both. */
 .doc-demo > header,
 .doc-demo > footer,
 .doc-demo > .vui-prose,
+.doc-demo > .vui-wiki,
+.doc-demo > .vui-stack,
+.doc-demo > .vui-row,
+.doc-demo > .vui-table-scroll,
+.doc-demo > .vui-stepper,
+.doc-demo > form,
 .doc-demo > nav,
-/* Disclosure widgets shrink-wrap in this flex-start column, so opening one
-   resizes its width instantly (only block-size transitions). Stretching them
-   to a definite width keeps the open/close animation purely vertical. The
-   dropdown is an inline-block menu trigger, so it stays out. */
-.doc-demo > details:not(.dropdown),
-.doc-demo > ul.tree {
+.doc-demo > details:not(.vui-dropdown),
+.doc-demo > ul.vui-tree {
   align-self: stretch;
   inline-size: auto;
 }
@@ -335,7 +337,7 @@ body {
 .doc-spaces {
   display: flex;
   flex-direction: column;
-  margin-block-end: var(--space-7);
+  margin-block-end: var(--space-6);
   gap: 6px;
 }
 
@@ -381,7 +383,7 @@ body {
    into illegibility. Layout reflows; gutters stay. */
 @media (max-width: 40rem) {
   :is(#doc-main > article, #doc-main, #compat-main) > section {
-    padding-block: var(--space-7);
+    padding-block: var(--space-6);
   }
 
   .doc-geo {

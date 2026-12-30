@@ -103,12 +103,37 @@
     return html.replace(/></g, '>\n<').trim();
   }
 
-  function syncCode() {
-    if (!canvas || !codeOutEl) return;
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function hlHTML(code) {
+    const tk = (c, t) => '<span class="tk-' + c + '">' + esc(t) + '</span>';
+    const hlAttrs = s =>
+      s.replace(/([\w-]+)(?:(=)("[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g, (_, n, eq, v) =>
+        tk('attr', n) + (eq ? tk('pun', '=') : '') + (v ? tk('str', v) : ''),
+      );
+    const re = /(<!--[\s\S]*?-->)|(<\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^<>])*?)(\/?>)/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      last = re.lastIndex;
+      out += m[1] ? tk('com', m[1]) : tk('pun', m[2]) + tk('tag', m[3]) + hlAttrs(m[4]) + tk('pun', m[5]);
+    }
+    return out + esc(code.slice(last));
+  }
+
+  function getCleanHtml() {
+    if (!canvas) return '';
     const clean = canvas.cloneNode(true);
     clean.querySelectorAll('[data-vui-selected]').forEach(el => el.removeAttribute('data-vui-selected'));
     clean.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
-    codeOutEl.textContent = formatHtml(clean.innerHTML) || '<!-- Drop or click a block to begin -->';
+    return formatHtml(clean.innerHTML);
+  }
+
+  function syncCode() {
+    if (!canvas || !codeOutEl) return;
+    const raw = getCleanHtml();
+    codeOutEl.innerHTML = raw ? hlHTML(raw) : '<span class="tk-com">&lt;!-- Click a block to begin --&gt;</span>';
   }
 
   function select(el) {
@@ -313,12 +338,12 @@
 
   document.getElementById('builder-export')?.addEventListener('click', () => {
     if (!exportDlg || !exportCodeEl) return;
-    exportCodeEl.textContent = codeOutEl.textContent;
+    exportCodeEl.innerHTML = hlHTML(getCleanHtml());
     exportDlg.showModal();
   });
 
   document.getElementById('export-copy')?.addEventListener('click', () => {
-    navigator.clipboard?.writeText(exportCodeEl.textContent || '');
+    navigator.clipboard?.writeText(getCleanHtml());
     window.vui?.toast('HTML copied to clipboard', {tone: 'success', title: 'Export'});
   });
 

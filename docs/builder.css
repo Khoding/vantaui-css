@@ -141,6 +141,25 @@ body {
   background-color: var(--ink-1000);
 }
 
+.builder-code pre {
+  max-block-size: 46svh;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-3);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  clip-path: none;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.tk-tag { color: var(--accent); }
+.tk-attr { color: var(--amber-400); }
+.tk-str { color: var(--green-400); }
+.tk-pun { color: var(--text-faint); }
+.tk-com { color: var(--text-faint); font-style: italic; }
+
 .builder-code > summary {
   padding-block: 8px;
   padding-inline: 12px;
